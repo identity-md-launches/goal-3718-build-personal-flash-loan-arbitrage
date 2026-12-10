@@ -1,0 +1,4 @@
+started=2026-12-10T11:31:36.783Z
+command=env TMPDIR=<checkout>/test/scratch/tmp npm test 
+exit=1
+finished=2026-12-10T11:31:38.863Z

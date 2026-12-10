@@ -96,7 +96,8 @@ export function fixture(options = {}) {
         ]);
         if (tx.to === executor) {
           decodeCall('execute(uint256,address,address,uint256,uint256)', tx.data);
-          return encodeParameters(['uint256'], [options.returnedBalance ?? 100n]);
+          return encodeParameters(['uint256'], [estimates && options.finalReturnedBalance !== undefined
+            ? options.finalReturnedBalance : options.returnedBalance ?? 100n]);
         }
         const [account] = decodeCall('balanceOf(address)', tx.data);
         const value = account.toLowerCase() === address(4) ? (options.liquidity ?? 10_000n) : (options.initialInventory ?? 0n);

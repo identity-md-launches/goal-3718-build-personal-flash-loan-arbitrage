@@ -1,0 +1,4 @@
+started=2026-12-10T11:31:54.172Z
+command=curl --fail --silent --show-error --location --max-time 40 --output test/scratch/solc-0.8.30 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30+commit.73712a01 
+exit=0
+finished=2026-12-10T11:31:55.750Z

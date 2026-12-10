@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:09.557Z
+command=timeout 195s env -u BASE_RPC_URL NODE_USE_ENV_PROXY=1 FOUNDRY_SOLC=test/scratch/solc-0.8.30 node bin/flashscan.mjs fork-test --config evidence/smoke/episode-004/config.json --quote-id ea2079209f96d93f9bfc7e2df7c6ae88f502720f31b1665a9ae26dd0c499a2ef 
+exit=1
+finished=2026-12-10T11:32:13.268Z

@@ -16,6 +16,12 @@ const UNI_CAPTURE = 'evidence/uniswap-v3.json';
 const SLIP_CAPTURE = 'evidence/slipstream.json';
 const CHAIN_CAPTURE = 'evidence/chain.json';
 const ABI = 'evidence/abi';
+const CURRENT_UNISWAP_BASE_DEPLOYMENTS =
+  'https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments';
+const CAPTURES = new Map([
+  [TOKEN_CAPTURE, tokens], [MORPHO_CAPTURE, morpho], [UNI_CAPTURE, uniswap],
+  [SLIP_CAPTURE, slipstream], [CHAIN_CAPTURE, chain],
+]);
 
 function requireValid(condition, field, reason) {
   if (!condition) throw new Error(`Invalid registry ${field}: ${reason}`);
@@ -44,19 +50,42 @@ function sameAddress(a, b) {
 
 function evidenceRefs(refs, entry, capturePath, additionalRefs, field) {
   const sources = new Set([capturePath, ...entry.sources, ...additionalRefs]);
-  requireValid(Array.isArray(refs) && refs.length > 0 && refs.every((ref) => sources.has(ref)),
-    field, 'expected nonempty references to sources for this entry');
-  // The capture reference identifies the block number and hash for this entry.
-  return [...new Set([capturePath, ...refs])];
+  requireValid(Array.isArray(refs) && refs.includes(capturePath) &&
+    refs.every((ref) => sources.has(ref)),
+  field, 'expected nonempty references to sources for this entry, including the matching capture');
+  return [...new Set(refs)];
+}
+
+function provenance(value, capturePath, field) {
+  const capture = CAPTURES.get(capturePath);
+  requireValid(capture?.chainId === CHAIN_ID && Number.isSafeInteger(capture.block?.number) &&
+    capture.block.number > 0 && /^0x[0-9a-f]{64}$/i.test(capture.block.hash),
+  field, 'invalid committed Base capture block');
+  const expected = {
+    capture: capturePath,
+    block: { number: String(capture.block.number), hash: capture.block.hash.toLowerCase() },
+  };
+  // The field is optional for existing owner registries. The returned entry always
+  // carries the actual capture pin, even when an older input omits it.
+  if (value !== undefined) {
+    requireShape(value, ['capture', 'block'], `${field}.provenance`);
+    requireShape(value.block, ['number', 'hash'], `${field}.provenance.block`);
+    requireValid(value.capture === expected.capture && value.block.number === expected.block.number &&
+      value.block.hash === expected.block.hash,
+    `${field}.provenance`, 'capture path or block number/hash differs from the committed capture');
+  }
+  return expected;
 }
 
 function verifiedAddress(value, entry, capturePath, additionalRefs, field, extraKeys = []) {
-  requireShape(value, ['address', 'evidenceRefs', ...extraKeys], field);
+  requireShape(value, ['address', 'evidenceRefs', ...extraKeys,
+    ...(Object.hasOwn(value ?? {}, 'provenance') ? ['provenance'] : [])], field);
   const normalized = address(value.address, field);
   requireValid(sameAddress(normalized, entry.address), field, 'address is absent from the capture');
   return {
     address: normalized,
     evidenceRefs: evidenceRefs(value.evidenceRefs, entry, capturePath, additionalRefs, field),
+    provenance: provenance(value.provenance, capturePath, field),
   };
 }
 
@@ -106,9 +135,11 @@ function loadVenue(value, name, weth) {
   const dir = `${ABI}/${isUni ? 'uniswap-v3' : 'slipstream'}`;
   return {
     factory: verifiedAddress(value.factory, factory, capturePath,
-      [`${dir}/${isUni ? 'UniswapV3Factory' : 'factory'}.json`], `${field}.factory`),
+      [`${dir}/${isUni ? 'UniswapV3Factory' : 'factory'}.json`,
+        ...(isUni ? [CURRENT_UNISWAP_BASE_DEPLOYMENTS] : [])], `${field}.factory`),
     quoter: verifiedAddress(value.quoter, quoter, capturePath,
-      [`${dir}/${isUni ? 'QuoterV2' : 'quoter'}.json`], `${field}.quoter`),
+      [`${dir}/${isUni ? 'QuoterV2' : 'quoter'}.json`,
+        ...(isUni ? [CURRENT_UNISWAP_BASE_DEPLOYMENTS] : [])], `${field}.quoter`),
   };
 }
 
@@ -124,7 +155,8 @@ function loadPools(pools, assets, venues) {
     requireValid(VENUES.includes(venue), field, 'unknown venue');
     const isUni = venue === 'uniswapV3';
     const key = isUni ? 'fee' : 'tickSpacing';
-    requireShape(pool, ['address', 'token0', 'token1', 'evidenceRefs', 'venue', key], field);
+    requireShape(pool, ['address', 'token0', 'token1', 'evidenceRefs', 'venue', key,
+      ...(Object.hasOwn(pool ?? {}, 'provenance') ? ['provenance'] : [])], field);
     const poolAddress = address(pool.address, field);
     const token0 = address(pool.token0, `${field}.token0`);
     const token1 = address(pool.token1, `${field}.token1`);
@@ -157,7 +189,8 @@ function loadPools(pools, assets, venues) {
     const capturePath = isUni ? UNI_CAPTURE : SLIP_CAPTURE;
     const poolAbi = `${ABI}/${isUni ? 'uniswap-v3/UniswapV3Pool' : 'slipstream/pool'}.json`;
     const refs = evidenceRefs(pool.evidenceRefs, entry, capturePath, [poolAbi], field);
-    return { address: poolAddress, token0, token1, evidenceRefs: refs, venue, [key]: value };
+    return { address: poolAddress, token0, token1, evidenceRefs: refs,
+      provenance: provenance(pool.provenance, capturePath, field), venue, [key]: value };
   });
 }
 

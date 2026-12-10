@@ -10,7 +10,8 @@ import { acquireWriterLock, main } from '../../src/cli.mjs';
 import { makeExecutionInputsProvider } from '../../src/execution.mjs';
 import { createClient } from '../../src/rpc/index.mjs';
 import { loadRegistry } from '../../src/registry/index.mjs';
-import { openStore } from '../../src/store/index.mjs';
+import { openStore, readJournal } from '../../src/store/index.mjs';
+import { decodeCall, selector } from '../../src/codec/index.mjs';
 import { hash, transport } from './rpc-fixture.mjs';
 
 async function workspace(t, source = defaultRegistry) {
@@ -71,13 +72,32 @@ test('OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, d
   assert.equal(quote.execution.gas.gasUsed, '200001');
   assert.equal(quote.execution.tx.data, quote.cost.txEnvelope.data);
   assert.equal(quote.execution.provenance.origin.hash, hash(100));
+  assert.equal(quote.execution.provenance.simulationBlock.hash, hash(100));
+  assert.equal(quote.execution.provenance.simulationBlock.transactions, undefined);
   assert(quote.cost.serializedTxBytes > 0);
+  assert.equal(quote.cost.l1FeeMethod, 'getL1FeeUpperBound(uint256)');
+  assert.equal(quote.cost.l1FeeInputBytes, quote.cost.serializedTxBytes);
+  assert.equal(quote.cost.l1FeeOracleSignatureBytes, 68);
+  assert.equal(quote.cost.l1FeeSignedSizeBoundBytes, quote.cost.serializedTxBytes + 68);
+  const l1Calls = fixture.requests.filter(({ method, params }) => method === 'eth_call' &&
+    params[0].data.startsWith(selector(quote.cost.l1FeeMethod)));
+  assert.equal(l1Calls.length, 2);
+  assert.deepEqual(decodeCall(quote.cost.l1FeeMethod, l1Calls[0].params[0].data),
+    [BigInt(quote.cost.serializedTxBytes)]);
+  assert.deepEqual(l1Calls[0].params[1], { blockHash: hash(100), requireCanonical: true });
   assert.equal(quote.cost.loanFeeWei, '0');
   assert.equal(quote.cost.l1FeeWithMarginWei, '50');
   assert.equal(quote.cost.operatorFeeWei, '8');
   assert.equal(quote.cost.totalCostWei, String(240002n * (7n + 1_000_000n) + 50n + 8n));
   assert.equal(BigInt(quote.netWei), BigInt(quote.secondQuote.amountOut) -
     BigInt(quote.amountInWei) - BigInt(quote.cost.totalCostWei));
+  const [restored] = await Array.fromAsync(readJournal(store, { kind: 'quote' }));
+  assert.equal(restored.cost.calldataGasFloor, BigInt(quote.cost.calldataGasFloor));
+  assert.equal(restored.cost.configuredPriorityFeePerGasWei, 1_000_000n);
+  assert.equal(restored.cost.priorityFeePerGasWei, 1_000_000n);
+  assert.equal(restored.cost.txEnvelope.chainId, 8453n);
+  assert.equal(restored.execution.tx.chainId, 8453n);
+  assert.equal(restored.execution.provenance.afterRepayWethWei, restored.grossDeltaWei);
   duplicate(store, quote);
 
   const same = await invoke('scan', { overrides });
@@ -133,6 +153,40 @@ test('OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, d
   assert.match(lines, /,incomplete\r?\n/);
   assert.match(lines, /,orphaned\r?\n/);
   assert.match(lines, /realized_live,,,,,,,0,no_live_trades/);
+});
+
+test('OFFLINE fee failures stay unpriced through new quotes and delayed rechecks', async t => {
+  const source = structuredClone(defaultRegistry);
+  source.pools = [source.pools[0], source.pools[2]];
+  const { fixture, invoke, store } = await workspace(t, source);
+  const overrides = { loanSizesWeth: ['0.1'], requestsPerSecond: 100 };
+  fixture.head(100);
+  fixture.mode = 'gain';
+  assert.equal((await invoke('scan', { overrides })).qualifiedCount, 2);
+  for (const [height, failure, missing] of [
+    [101, 'badUpperBound', 'l1FeeWei'], [103, 'badOperator', 'operatorFeeWei'],
+  ]) {
+    fixture.head(height);
+    fixture[failure] = true;
+    const result = await invoke('scan', { overrides });
+    fixture[failure] = false;
+    assert.equal(result.status, 'partial');
+    assert.equal(result.qualifiedCount, 0);
+    assert.equal(result.recheckCount, 2);
+    const records = (await Array.fromAsync(readJournal(store)))
+      .filter(row => ['quote', 'delayed_recheck'].includes(row.kind) && row.snapshot.number === BigInt(height));
+    assert.deepEqual(records.map(row => row.kind).sort(), ['delayed_recheck', 'delayed_recheck', 'quote', 'quote']);
+    for (const row of records) {
+      assert.equal(row.cost.incomplete, true);
+      assert.deepEqual(row.cost.missing, [missing]);
+      assert.equal(row.cost.totalCostWei, null);
+      assert.equal(row.netWei, null);
+      assert.equal(row.qualifies, false);
+      assert.equal(row.execution.provenance.origin.hash, hash(height));
+      assert.equal(row.execution.provenance.afterRepayWethWei, row.grossDeltaWei);
+      if (row.kind === 'delayed_recheck') assert.equal(row.outcome, 'incomplete');
+    }
+  }
 });
 
 test('OFFLINE default four-pool scan completes at default rate and freshness with no opportunities', async t => {

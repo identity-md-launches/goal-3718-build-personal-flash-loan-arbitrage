@@ -210,27 +210,21 @@ estimateCost(args: {
 }): Promise<Cost>;
 ```
 
-Serialize the unsigned Base EIP-1559 envelope including the type byte, Base
-chain ID and empty access list. Record the byte count of the exact input to
-`getL1Fee(bytes)`, with transaction assumptions and the markup recorded
-separately. The owner-selected tip applies only if the envelope can pay
-snapshot base fee plus that tip. Record a missing component for incompatible
-fee caps or gas limits. `ethCall` is bound to the same canonical snapshot
-as the quotes. Use measured or estimated full execution gas including the
-transaction intrinsic gas, callback, approvals, both swaps and repayment.
-Fork test function gas and the sum of the two quoter gas estimates are
-insufficient for complete costs.
+The execution inputs provider requires a validated
+`out/FlashArb.sol/FlashArb.json` with `storageLayout`.
+Use the [offline build checklist](OPERATIONS.md#quickstart-from-the-checkout)
+before costing. Gas should represent the full transaction, including
+intrinsic gas, callbacks, approvals, swaps and repayment. Keep fork setup
+gas separate. Apply the gas margin before computing the base fee, effective
+tip and operator fee. Record the transaction assumptions and the block hash
+of the measurement and fee reads.
 
-Apply the gas margin to gas used, then multiply by base fee and tip
-separately. Query `getOperatorFee(uint256)` for the padded gas applicable at
-that block. An oracle result of zero is valid, and a missing method requires
-captured proof of non-applicability to count as zero. Apply the L1 margin to
-the oracle fee `getL1Fee`. Round markups upward to whole units. Sum loan fee,
-both execution components, padded L1 fee and operator fee only when all
-inputs are verified or supported by recorded assumptions. Incomplete costs
-produce `totalCostWei: null`. With no full-transaction sample or concrete
-envelope for the route, publish the quote with incomplete costing.
-[Base fee components and oracle methods](https://basehub.org/network/network-fees/)
+The cost shape above describes the starting source. Its unsigned
+`getL1Fee(bytes)` input and percentage markup leave the signature and
+compression allowance unresolved. Before treating cost as complete, verify
+a pinned conservative L1 bound, effective tip, adequate gas limit and the
+remaining [cost inputs](ECONOMICS.md#costs-in-integer-units). Missing or
+unverified inputs leave usable total cost and net unknown.
 
 ### Scan
 
@@ -258,7 +252,9 @@ runScan(ctx: ScanContext & {
 The CLI binds `request`, journal operations and attempt counting to the
 adjacent RPC and store modules. Read their source for their exports. Capture
 `latest` as a complete L2 block with a number, hash and timestamp. On Base
-this head may still reorg. Exclude Flashblocks `pending` state from evidence.
+this head may still reorg. Denim retired Flashblocks and reduced the full
+L2 block cadence to 200 ms. Use `latest` explicitly. The two-second future
+timestamp tolerance permits wall-clock skew. [Captured Base semantics](../evidence/chain.json)
 Pin code, balances, factory lookups, quotes and fee reads to its hash with
 `requireCanonical: true`. If the provider lacks hash pinning, fail closed for
 candidate reads. Re-read the header by number before publishing and reject on
@@ -444,15 +440,16 @@ pinned block hash locally and at the source, before and after execution. Do
 not forward transaction submission, mining or state mutation methods to
 upstream. Run the Forge test with local execution and clean up the temporary
 processes. The explicit opt-in harness can also use a read-only archive
-endpoint directly through Forge's local EVM.
+endpoint directly through Forge's local EVM. Use the managed wrapper for
+canonical per-state reads, shared RPC accounting and sanitized failures.
+[Direct Forge limits](OPERATIONS.md#reproduce-a-local-fork-result)
 
 ```sh
-FLASHSCAN_FORK=1 forge test --match-path contracts/test/BaseFork.t.sol \
-  --match-test '^testPinnedFlashLoanRoundTrip$' -vv
+FLASHSCAN_FORK=1 forge test --offline --no-storage-caching --match-path contracts/test/BaseFork.t.sol \
+  --match-test '^testPinnedFlashLoanRoundTrip\(\)$' -vv
 ```
 
-Set the remaining variables in the table before invoking that command. For the
-CLI path the positional choice comes from the selected quote:
+Set the remaining variables in the table before invoking that command. For the CLI path, pass the selected journal quote ID:
 
 ```sh
 node bin/flashscan.mjs fork-test --config config/config.example.json --quote-id "$QUOTE_ID"

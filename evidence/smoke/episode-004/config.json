@@ -1,0 +1,31 @@
+{
+  "rpcUrl": "https://mainnet.base.org",
+  "requestsPerSecond": 4,
+  "maxConcurrentRequests": 2,
+  "requestTimeoutMs": 10000,
+  "maxAttempts": 3,
+  "retryBaseDelayMs": 250,
+  "retryMaxDelayMs": 4000,
+  "maxRequestsPerRun": 150,
+  "loanSizesWeth": [
+    "0.1",
+    "0.5",
+    "1"
+  ],
+  "minNetMarginWeth": "0.001",
+  "registryPath": "src/registry/base.json",
+  "dataDirectory": "evidence/smoke/episode-004/journal",
+  "recheckBlockOffsets": [
+    1,
+    3,
+    10
+  ],
+  "maxSnapshotAgeSeconds": 30,
+  "gasSafetyMarginBps": 2000,
+  "l1FeeSafetyMarginBps": 2500,
+  "priorityFee": {
+    "mode": "fixed",
+    "wei": "1000000"
+  },
+  "rpcUsdPerRequest": null
+}

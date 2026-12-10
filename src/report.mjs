@@ -1,14 +1,27 @@
 import { createHash } from 'node:crypto';
+import { serializeUnsignedTx } from './cost.mjs';
 import { JOURNAL_BIGINT_FIELDS, restoreBigInts, toCsv } from './store/index.mjs';
 
 const CSV_COLUMNS = [
   'kind', 'id', 'block_number', 'block_hash', 'route_key', 'amount_in_wei',
-  'gross_delta_wei', 'net_wei', 'status',
+  'gross_delta_wei', 'net_wei', 'status', 'qualifies', 'reported_qualifies',
+  'selected', 'exclusive_group_id', 'canonicality',
+  'missing_cost', 'validation_errors', 'error', 'first_amount_out', 'second_amount_out',
+  'loan_fee_wei', 'l2_base_fee_wei', 'l2_priority_fee_wei', 'l1_data_fee_wei',
+  'operator_fee_wei', 'total_cost_wei', 'fork_delta_weth_wei', 'original_quote_id',
+  'original_canonical', 'recheck_offset_blocks', 'recheck_target_block', 'recorded_at',
+  'coverage_first_recorded_at', 'coverage_last_recorded_at',
+  'coverage_observed_utc_days', 'coverage_distinct_block_count',
+  'coverage_distinct_snapshot_count', 'coverage_first_block', 'coverage_last_block',
+  'journal_first_recorded_at', 'journal_last_recorded_at',
+  'scan_distinct_block_count', 'scan_first_block', 'scan_last_block',
+  'rpc_attempts', 'rpc_priced_attempts',
+  'rpc_unpriced_attempts', 'rpc_spend_nano_usd', 'rpc_unpriced_run_count',
 ];
 
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const poolAddresses = (quote) => [quote.firstPool.toLowerCase(), quote.secondPool.toLowerCase()];
-const quoteKey = (quote) => [quote.snapshot.hash, quote.amountInWei, ...poolAddresses(quote)].join(':');
+const quoteKey = (quote) => [quote.snapshot.hash.toLowerCase(), quote.amountInWei, ...poolAddresses(quote)].join(':');
 const orderedRoute = (quote) => [quote.chainId, ...poolAddresses(quote)].join(':');
 
 function recordTime(record) {
@@ -43,23 +56,122 @@ function deduplicate(records, keyOf) {
   return [...unique.values()].sort(compareCopies);
 }
 
+const uint = (value) => typeof value === 'bigint' && value >= 0n;
+const positive = (value) => uint(value) && value > 0n;
+const COST_PARTS = ['loanFeeWei', 'l2BaseFeeWei', 'l2PriorityFeeWei', 'l1FeeWithMarginWei', 'operatorFeeWei'];
+
+// Validate the record's arithmetic before its own `qualifies` flag can affect selection.
+// Missing measurements stay missing; a losing gross quote need not have an execution estimate.
+function assessQuote(quote) {
+  const errors = new Set();
+  const missingCost = new Set();
+  if (quote.chainId !== 8453) errors.add('wrong_chain');
+  if (typeof quote.firstPool === 'string' && typeof quote.secondPool === 'string' &&
+      quote.firstPool.toLowerCase() === quote.secondPool.toLowerCase()) errors.add('same_pool');
+  if (!positive(quote.amountInWei)) errors.add('invalid_principal');
+  if (!positive(quote.firstQuote?.amountOut)) errors.add('first_output_unavailable');
+  if (!uint(quote.secondQuote?.amountOut)) errors.add('second_output_unavailable');
+  if (typeof quote.grossDeltaWei !== 'bigint') errors.add('gross_unavailable');
+  if (positive(quote.amountInWei) && uint(quote.secondQuote?.amountOut) &&
+      typeof quote.grossDeltaWei === 'bigint' &&
+      quote.grossDeltaWei !== quote.secondQuote.amountOut - quote.amountInWei) errors.add('gross_mismatch');
+
+  const needsCost = quote.grossDeltaWei == null || quote.grossDeltaWei > 0n ||
+    quote.netWei != null || quote.qualifies === true;
+  if (needsCost) {
+    const cost = quote.cost;
+    if (cost == null) missingCost.add('cost_unavailable');
+    else {
+      for (const reason of Array.isArray(cost.missing) ? cost.missing : []) missingCost.add(reason);
+      if (!Array.isArray(cost.missing)) missingCost.add('costMissingReasons');
+      if (cost.incomplete !== false) missingCost.add('cost_incomplete');
+      for (const field of COST_PARTS) if (!uint(cost[field])) missingCost.add(field);
+      if (!uint(cost.totalCostWei)) missingCost.add('totalCostWei');
+      if (!positive(cost.gasUsed)) missingCost.add('gasUsed');
+      if (!positive(cost.gasWithMargin)) missingCost.add('gasWithMargin');
+      if (!Number.isSafeInteger(cost.gasSafetyMarginBps) || cost.gasSafetyMarginBps < 0) missingCost.add('gasSafetyMarginBps');
+      if (!Number.isSafeInteger(cost.l1FeeSafetyMarginBps) || cost.l1FeeSafetyMarginBps < 0) missingCost.add('l1FeeSafetyMarginBps');
+      if (!uint(cost.baseFeePerGasWei)) missingCost.add('baseFeePerGasWei');
+      if (!uint(quote.snapshot.baseFeePerGas)) missingCost.add('snapshotBaseFeePerGas');
+      if (!uint(cost.priorityFeePerGasWei)) missingCost.add('priorityFeePerGasWei');
+      if (!uint(cost.l1FeeWei)) missingCost.add('l1FeeWei');
+      if (!Number.isSafeInteger(cost.serializedTxBytes) || cost.serializedTxBytes <= 0) missingCost.add('serializedTxBytes');
+      if (cost.txEnvelope == null) missingCost.add('txEnvelope');
+      if (!['forkTransaction', 'pinnedEstimateGas'].includes(cost.gasSource) ||
+          typeof cost.gasSourceBlockHash !== 'string' ||
+          cost.gasSourceBlockHash.toLowerCase() !== quote.snapshot.hash.toLowerCase()) missingCost.add('gasProvenance');
+      if (COST_PARTS.every(field => uint(cost[field])) && uint(cost.totalCostWei) &&
+          cost.totalCostWei !== COST_PARTS.reduce((sum, field) => sum + cost[field], 0n)) errors.add('total_cost_mismatch');
+      if (uint(cost.baseFeePerGasWei) && uint(quote.snapshot.baseFeePerGas) &&
+          cost.baseFeePerGasWei !== quote.snapshot.baseFeePerGas) errors.add('base_fee_mismatch');
+      if (uint(cost.gasUsed) && uint(quote.execution?.gas?.gasUsed) &&
+          cost.gasUsed !== quote.execution.gas.gasUsed) errors.add('execution_gas_mismatch');
+      if (quote.execution?.gas && (quote.execution.gas.source !== cost.gasSource ||
+          typeof quote.execution.gas.sourceBlockHash !== 'string' ||
+          quote.execution.gas.sourceBlockHash.toLowerCase() !== quote.snapshot.hash.toLowerCase())) {
+        errors.add('execution_gas_provenance_mismatch');
+      }
+      if (cost.txEnvelope != null) {
+        if (String(cost.txEnvelope.chainId) !== '8453') errors.add('tx_chain_mismatch');
+        try {
+          const bytes = (serializeUnsignedTx(cost.txEnvelope).length - 2) / 2;
+          if (Number.isSafeInteger(cost.serializedTxBytes) && cost.serializedTxBytes !== bytes) errors.add('serialized_size_mismatch');
+        } catch { errors.add('invalid_tx_envelope'); }
+        if (quote.execution?.tx && sortedJson(cost.txEnvelope) !== sortedJson(quote.execution.tx)) errors.add('execution_envelope_mismatch');
+        if (positive(cost.gasWithMargin) && uint(cost.txEnvelope.gasLimit) &&
+            cost.txEnvelope.gasLimit < cost.gasWithMargin) errors.add('gas_limit_below_margin');
+        if (uint(cost.priorityFeePerGasWei) && uint(cost.txEnvelope.maxPriorityFeePerGas) &&
+            cost.txEnvelope.maxPriorityFeePerGas < cost.priorityFeePerGasWei) errors.add('priority_cap_too_low');
+        if (uint(cost.baseFeePerGasWei) && uint(cost.priorityFeePerGasWei) && uint(cost.txEnvelope.maxFeePerGas) &&
+            cost.txEnvelope.maxFeePerGas < cost.baseFeePerGasWei + cost.priorityFeePerGasWei) errors.add('fee_cap_too_low');
+      }
+      if (positive(cost.gasWithMargin) && uint(cost.baseFeePerGasWei) && uint(cost.l2BaseFeeWei) &&
+          cost.l2BaseFeeWei !== cost.gasWithMargin * cost.baseFeePerGasWei) errors.add('l2_base_fee_mismatch');
+      if (positive(cost.gasWithMargin) && uint(cost.priorityFeePerGasWei) && uint(cost.l2PriorityFeeWei) &&
+          cost.l2PriorityFeeWei !== cost.gasWithMargin * cost.priorityFeePerGasWei) errors.add('l2_priority_fee_mismatch');
+      if (positive(cost.gasUsed) && positive(cost.gasWithMargin) && cost.gasWithMargin < cost.gasUsed) errors.add('gas_margin_mismatch');
+      if (uint(cost.l1FeeWei) && uint(cost.l1FeeWithMarginWei) && cost.l1FeeWithMarginWei < cost.l1FeeWei) errors.add('l1_margin_mismatch');
+      if (positive(cost.gasUsed) && positive(cost.gasWithMargin) &&
+          Number.isSafeInteger(cost.gasSafetyMarginBps) && cost.gasSafetyMarginBps >= 0 &&
+          cost.gasWithMargin !== (cost.gasUsed * (10000n + BigInt(cost.gasSafetyMarginBps)) + 9999n) / 10000n) {
+        errors.add('gas_margin_mismatch');
+      }
+      if (uint(cost.l1FeeWei) && uint(cost.l1FeeWithMarginWei) &&
+          Number.isSafeInteger(cost.l1FeeSafetyMarginBps) && cost.l1FeeSafetyMarginBps >= 0 &&
+          cost.l1FeeWithMarginWei !== (cost.l1FeeWei * (10000n + BigInt(cost.l1FeeSafetyMarginBps)) + 9999n) / 10000n) {
+        errors.add('l1_margin_mismatch');
+      }
+    }
+    if (quote.execution?.incomplete !== false || !quote.execution?.gas || !quote.execution?.tx) {
+      missingCost.add('execution_unavailable');
+    }
+    if (typeof quote.execution?.provenance?.origin?.hash !== 'string' ||
+        quote.execution.provenance.origin.hash.toLowerCase() !== quote.snapshot.hash.toLowerCase()) {
+      missingCost.add('executionProvenance');
+    }
+    if (quote.netWei == null) missingCost.add('net_unavailable');
+    else if (typeof quote.netWei !== 'bigint') errors.add('invalid_net');
+    else if (typeof quote.grossDeltaWei === 'bigint' && uint(cost?.totalCostWei) &&
+        quote.netWei !== quote.grossDeltaWei - cost.totalCostWei) errors.add('net_mismatch');
+  } else if (quote.netWei != null) errors.add('net_without_cost');
+  if (quote.minNetMarginWei == null) errors.add('min_margin_unavailable');
+  else if (!uint(quote.minNetMarginWei)) errors.add('invalid_min_margin');
+  return { errors: [...errors].sort(), missingCost: [...missingCost].sort() };
+}
+
 function incompleteReasons(quote) {
-  const reasons = new Set(quote.cost?.missing ?? []);
-  if (quote.error) reasons.add(quote.error);
-  // No execution estimate is needed when even the gross round trip loses WETH.
-  if (quote.cost == null && quote.grossDeltaWei != null && quote.grossDeltaWei <= 0n) return [];
-  if (!quote.cost) reasons.add('cost_unavailable');
-  else if ((quote.cost.incomplete !== false || quote.cost.totalCostWei == null) &&
-           reasons.size === 0) reasons.add('cost_incomplete');
-  if (quote.netWei == null && reasons.size === 0) reasons.add('net_unavailable');
+  const { errors, missingCost } = assessQuote(quote);
+  const reasons = new Set([...errors, ...missingCost]);
+  if (quote.error && reasons.size > 0) reasons.add(quote.error);
   return [...reasons].sort();
 }
 
 function isQualifying(quote) {
-  return quote.qualifies === true && quote.cost?.incomplete === false && quote.cost.totalCostWei != null &&
-    quote.execution?.incomplete !== true && incompleteReasons(quote).length === 0 &&
-    quote.netWei > 0n && quote.minNetMarginWei != null &&
-    quote.netWei >= quote.minNetMarginWei;
+  const assessment = assessQuote(quote);
+  return quote.qualifies === true && quote.error == null &&
+    assessment.errors.length === 0 && assessment.missingCost.length === 0 &&
+    typeof quote.netWei === 'bigint' && quote.netWei > 0n &&
+    uint(quote.minNetMarginWei) && quote.netWei >= quote.minNetMarginWei;
 }
 
 function groupBy(records, keyOf) {
@@ -74,7 +186,7 @@ function groupBy(records, keyOf) {
 
 function selectAlternatives(quotes) {
   const winners = [];
-  for (const [blockHash, snapshotQuotes] of groupBy(quotes, (quote) => quote.snapshot.hash)) {
+  for (const [blockHash, snapshotQuotes] of groupBy(quotes, (quote) => quote.snapshot.hash.toLowerCase())) {
     // Union the two pools for every observed route, including routes that
     // could not be costed. Such a route can still connect two alternatives.
     const parent = new Map();
@@ -114,7 +226,7 @@ function quoteCoverage(quotes) {
   return {
     ...dateCoverage(quotes),
     distinctBlockCount: heights.length,
-    distinctSnapshotCount: new Set(quotes.map((quote) => quote.snapshot.hash)).size,
+    distinctSnapshotCount: new Set(quotes.map((quote) => quote.snapshot.hash.toLowerCase())).size,
     firstBlock: heights[0] ?? null,
     lastBlock: heights.at(-1) ?? null,
   };
@@ -140,9 +252,16 @@ export async function buildReport(records) {
 
   const rechecks = deduplicate(uniqueIds('delayed_recheck'), (record) =>
     JSON.stringify([aliases.get(record.originalQuoteId) ?? record.originalQuoteId, record.offsetBlocks]));
-  const orphanedHashes = new Set(ofKind('delayed_recheck').filter(row => row.originalCanonical === false)
-    .map(row => row.originalSnapshot?.hash).filter(Boolean));
-  const canonicalQuotes = quotes.filter(quote => !orphanedHashes.has(quote.snapshot.hash));
+  const quoteById = new Map(quotes.map(quote => [quote.id, quote]));
+  const orphanedHashes = new Set();
+  for (const row of ofKind('delayed_recheck')) {
+    if (row.originalCanonical !== false) continue;
+    if (row.originalSnapshot?.hash) orphanedHashes.add(row.originalSnapshot.hash.toLowerCase());
+    const aliased = quoteById.get(aliases.get(row.originalQuoteId) ?? row.originalQuoteId);
+    if (aliased) orphanedHashes.add(aliased.snapshot.hash.toLowerCase());
+  }
+  const isOrphaned = quote => orphanedHashes.has(quote.snapshot.hash.toLowerCase());
+  const canonicalQuotes = quotes.filter(quote => !isOrphaned(quote));
   const checksByQuote = groupBy(rechecks, record => aliases.get(record.originalQuoteId) ?? record.originalQuoteId);
   const unobservedRechecks = canonicalQuotes.filter(isQualifying).flatMap(quote => {
     const observed = checksByQuote.get(quote.id) ?? [];
@@ -164,10 +283,12 @@ export async function buildReport(records) {
     routeKey: sightings[0].routeKey,
     quoteCount: sightings.length,
     distinctBlockCount: new Set(sightings.map((quote) => quote.snapshot.number)).size,
-    distinctSnapshotCount: new Set(sightings.map((quote) => quote.snapshot.hash)).size,
+    distinctSnapshotCount: new Set(sightings.map((quote) => quote.snapshot.hash.toLowerCase())).size,
   })).sort((a, b) => compare(a.orderedRoute, b.orderedRoute));
 
   let rpcAttempts = 0;
+  let rpcPricedAttempts = 0;
+  let rpcUnpricedAttempts = 0;
   let rpcSpendNanoUsd = null;
   let unpricedRunCount = 0;
   for (const run of runs) {
@@ -177,8 +298,13 @@ export async function buildReport(records) {
     }
     rpcAttempts += run.rpcAttempts;
     if (run.rpcAttempts === 0) continue;
-    if (run.rpcSpendNanoUsd == null) unpricedRunCount += 1;
-    else rpcSpendNanoUsd = (rpcSpendNanoUsd ?? 0n) + run.rpcSpendNanoUsd;
+    if (run.rpcSpendNanoUsd == null) {
+      unpricedRunCount += 1;
+      rpcUnpricedAttempts += run.rpcAttempts;
+    } else {
+      rpcPricedAttempts += run.rpcAttempts;
+      rpcSpendNanoUsd = (rpcSpendNanoUsd ?? 0n) + run.rpcSpendNanoUsd;
+    }
   }
 
   return {
@@ -194,10 +320,10 @@ export async function buildReport(records) {
       id, status, snapshot, quoteCount, errors,
     })),
     orphanedSnapshotHashes: [...orphanedHashes].sort(),
-    rejectedQuotes: quotes.filter(quote => orphanedHashes.has(quote.snapshot.hash) || !isQualifying(quote)).map(quote => {
+    rejectedQuotes: quotes.filter(quote => isOrphaned(quote) || !isQualifying(quote)).map(quote => {
       const reasons = incompleteReasons(quote);
       if (quote.error && !reasons.includes(quote.error)) reasons.push(quote.error);
-      if (orphanedHashes.has(quote.snapshot.hash)) reasons.push('original_block_orphaned');
+      if (isOrphaned(quote)) reasons.push('original_block_orphaned');
       return { quoteId: quote.id, reasons: reasons.length ? reasons : ['does_not_meet_margin'] };
     }),
     routeSightings,
@@ -211,6 +337,8 @@ export async function buildReport(records) {
     realizedProfitWei: 0n,
     runCount: runs.length,
     rpcAttempts,
+    rpcPricedAttempts,
+    rpcUnpricedAttempts,
     rpcSpendNanoUsd,
     unpricedRunCount,
     readStats: records.stats == null ? null : structuredClone(records.stats),
@@ -219,10 +347,28 @@ export async function buildReport(records) {
 
 /** Render comparison and outcome rows in the documented CSV format. */
 export function renderCsv(report) {
-  const observations = [
-    ...report.qualifyingAlternatives, ...report.rechecks, ...report.forkSimulations,
-  ];
-  const rows = observations.map((record) => ({
+  const selectedIds = new Set(report.qualifyingAlternatives.map(quote => quote.id));
+  const selectedGroups = new Map(report.qualifyingAlternatives.map(quote => [quote.id, quote.exclusiveGroupId]));
+  const orphanedHashes = new Set(report.orphanedSnapshotHashes);
+  const observations = [...report.quotes, ...report.rechecks, ...report.forkSimulations];
+  const rows = observations.map((record) => {
+    const evaluated = record.kind === 'quote' || record.kind === 'delayed_recheck';
+    const assessment = evaluated ? assessQuote(record) : null;
+    const orphaned = record.kind === 'quote' && orphanedHashes.has(record.snapshot.hash.toLowerCase());
+    const qualifies = evaluated && isQualifying(record) && !orphaned && record.originalCanonical !== false;
+    const selected = record.kind === 'quote' && selectedIds.has(record.id);
+    let status = record.outcome ?? record.status;
+    if (record.kind === 'quote') {
+      if (orphaned) status = 'orphaned';
+      else if (assessment.errors.length) status = 'invalid';
+      else if (assessment.missingCost.length) status = 'incomplete';
+      else if (selected) status = 'selected';
+      else if (qualifies) status = 'qualified_alternative';
+      else if (record.error && record.grossDeltaWei > 0n) status = 'error';
+      else if (record.grossDeltaWei <= 0n || record.netWei < 0n) status = 'loss';
+      else status = 'below_margin';
+    }
+    return {
     kind: record.kind,
     id: record.id,
     block_number: record.snapshot?.number,
@@ -231,10 +377,54 @@ export function renderCsv(report) {
     amount_in_wei: record.amountInWei,
     gross_delta_wei: record.grossDeltaWei,
     net_wei: record.netWei,
-    status: record.outcome ?? record.status ?? 'qualified',
-  }));
+    status,
+    qualifies: evaluated ? qualifies : null,
+    reported_qualifies: evaluated ? record.qualifies : null,
+    selected: record.kind === 'quote' ? selected : null,
+    exclusive_group_id: selected ? selectedGroups.get(record.id) : null,
+    canonicality: record.kind === 'quote' ? (orphaned ? 'orphaned' : 'not_flagged') :
+      record.kind === 'delayed_recheck' ? (record.originalCanonical === false ? 'original_orphaned' :
+        record.originalCanonical === true ? 'original_canonical' : 'original_unknown') : null,
+    missing_cost: assessment?.missingCost.join('|'),
+    validation_errors: assessment?.errors.join('|'),
+    error: record.error,
+    first_amount_out: record.firstQuote?.amountOut,
+    second_amount_out: record.secondQuote?.amountOut,
+    loan_fee_wei: record.cost?.loanFeeWei,
+    l2_base_fee_wei: record.cost?.l2BaseFeeWei,
+    l2_priority_fee_wei: record.cost?.l2PriorityFeeWei,
+    l1_data_fee_wei: record.cost?.l1FeeWithMarginWei,
+    operator_fee_wei: record.cost?.operatorFeeWei,
+    total_cost_wei: record.cost?.totalCostWei,
+    fork_delta_weth_wei: record.kind === 'fork_simulated' ? record.deltaWethWei : null,
+    original_quote_id: record.originalQuoteId ?? record.quoteId,
+    original_canonical: record.originalCanonical,
+    recheck_offset_blocks: record.offsetBlocks,
+    recheck_target_block: record.targetBlock,
+    recorded_at: recordTime(record),
+    };
+  });
   // A fork balance delta is measured after repayment and excludes execution
   // fees, so it cannot fill either the gross quote or the fully costed column.
-  rows.push({ kind: 'realized_live', net_wei: 0n, status: 'no_live_trades' });
+  rows.push({
+    kind: 'realized_live', net_wei: 0n, status: 'no_live_trades',
+    coverage_first_recorded_at: report.coverage.quotes.firstRecordedAt,
+    coverage_last_recorded_at: report.coverage.quotes.lastRecordedAt,
+    coverage_observed_utc_days: report.coverage.quotes.observedUtcDays.join('|'),
+    coverage_distinct_block_count: report.coverage.quotes.distinctBlockCount,
+    coverage_distinct_snapshot_count: report.coverage.quotes.distinctSnapshotCount,
+    coverage_first_block: report.coverage.quotes.firstBlock,
+    coverage_last_block: report.coverage.quotes.lastBlock,
+    journal_first_recorded_at: report.coverage.journal.firstRecordedAt,
+    journal_last_recorded_at: report.coverage.journal.lastRecordedAt,
+    scan_distinct_block_count: report.coverage.scans.distinctBlockCount,
+    scan_first_block: report.coverage.scans.firstBlock,
+    scan_last_block: report.coverage.scans.lastBlock,
+    rpc_attempts: report.rpcAttempts,
+    rpc_priced_attempts: report.rpcPricedAttempts,
+    rpc_unpriced_attempts: report.rpcUnpricedAttempts,
+    rpc_spend_nano_usd: report.rpcSpendNanoUsd,
+    rpc_unpriced_run_count: report.unpricedRunCount,
+  });
   return toCsv(rows, CSV_COLUMNS);
 }

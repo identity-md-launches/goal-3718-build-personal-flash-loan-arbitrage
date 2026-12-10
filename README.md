@@ -14,15 +14,21 @@ keyless local-fork results. Realized live profit is zero.
 - [Architecture](docs/ARCHITECTURE.md) defines module interfaces and journal
   records.
 
-From the checkout root with the toolchain and settings configured:
+From the checkout root, provision Solidity 0.8.30 and prepare private
+`data/config.json` using the [Linux quickstart](docs/OPERATIONS.md#quickstart-from-the-checkout).
+Keep Forge's default artifact path for execution costing.
 
 ```sh
-node bin/flashscan.mjs preflight --config config/config.example.json
-node bin/flashscan.mjs scan --config config/config.example.json
-node bin/flashscan.mjs report --config config/config.example.json --csv data/summary.csv
-node bin/flashscan.mjs fork-test --config config/config.example.json --quote-id "$QUOTE_ID"
+forge build --offline --extra-output storageLayout
+node bin/flashscan.mjs preflight --config data/config.json
+node bin/flashscan.mjs scan --config data/config.json --once
+node bin/flashscan.mjs report --config data/config.json --csv data/summary.csv
+node bin/flashscan.mjs fork-test --config data/config.json --quote-id "$QUOTE_ID"
 ```
 
-Set `QUOTE_ID` to an actual quote ID from the journal and supply a read-only
-Base archive provider for the last command. Zero qualifying routes is a valid
-scan outcome. The owner runs the observation period on their existing server.
+For the last command, choose an actual journal quote ID and a read-only
+Base archive provider. Inspect the reported outcome. Preflight readiness
+and exit 0 do not establish complete costing or repayment. Zero qualifying
+routes is a valid scan outcome. The owner runs the observation period on their existing server.
+See the [dated observations and their limits](docs/ECONOMICS.md#dated-evidence)
+before interpreting the report.

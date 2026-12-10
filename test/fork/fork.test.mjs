@@ -187,6 +187,7 @@ test('quote reconstruction preserves pool order and floors final minimum at prin
   assert.equal(inputs.minFirstOut, 50n);
   assert.equal(inputs.minFinalOut, 101n);
   assert.equal(forkInputs(registry, { ...quote, secondQuote: { amountOut: 99n } }).minFinalOut, 100n);
+  assert.equal(forkInputs(registry, quote, 3n).minFinalOut, 103n);
   assert.throws(() => forkInputs(registry, { ...quote, secondPool: quote.firstPool }), /verified Base round trip/);
 });
 
@@ -198,7 +199,11 @@ test('parser verifies a single result and validates identity and actual repaymen
     { blockNumber: '43' }, { blockHash: hash('b') }, { firstPool: quote.secondPool },
     { amountInWei: '101' }, { deltaWethWei: '2' }, { status: 'profitable' },
     { afterRepayWethWei: '0', deltaWethWei: '0' },
+    { afterRepayWethWei: '2', deltaWethWei: '2' },
+    { initialWethWei: '5', afterRepayWethWei: '6', deltaWethWei: '1' },
+    { minFirstOut: '49' }, { minFinalOut: '100' }, { quotedFinalOut: '102' },
   ]) assert.throws(() => parseForkResult(line({ ...repaid, ...patch }), inputs), /Invalid or missing/);
+  assert.throws(() => parseForkResult(line(repaid), forkInputs(registry, quote, 3n)), /Invalid or missing/);
   assert.equal(parseForkResult(line({ ...repaid, gasUsed: '100', gasSource: 'forkTransaction' }), inputs).gasUsed, null);
 });
 

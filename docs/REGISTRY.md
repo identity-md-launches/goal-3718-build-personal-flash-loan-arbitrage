@@ -1,7 +1,6 @@
 # Base 8453 registry
 
-The default settings load `src/registry/base.json` after the registry module
-is merged. Each entry carries evidence references. The captured files
+The default settings load [src/registry/base.json](../src/registry/base.json). Each entry carries evidence references. The captured files
 provide addresses, onchain responses and ABIs for offline builders. A
 registry's verification block is a provenance anchor. The evidence sets
 were captured at different heights, and each live scan verifies state at
@@ -28,7 +27,8 @@ uses the corresponding key type, producing different function selectors.
 Both quote paths are read through `eth_call`. Slipstream's capture also
 identifies Gauge Caps and Gauges V3 factory/quoter pairs. The default
 registry uses Initial throughout. Keep the pool, factory and quoter from
-the same generation. [Uniswap V3 capture](../evidence/uniswap-v3.json) ·
+the same generation. A registry has one Slipstream deployment pair.
+[Uniswap V3 capture](../evidence/uniswap-v3.json) ·
 [Slipstream capture and ABI differences](../evidence/slipstream.json)
 
 ## Default pools
@@ -49,7 +49,9 @@ under the pinned state. The captures also cover other pools and pairs.
 The scanner requires WETH on each leg's pool, with the same intermediate
 token and distinct pool addresses, and checks each pool key against its
 live factory mapping. A custom registry supports up to 20 unique,
-evidence-backed pools with preserved onchain token order. [Registry
+evidence-backed WETH/USDC or WETH/cbBTC pools with preserved onchain token
+order. Keep the matching JSON below `src/registry/` for the managed fork
+and Forge read permissions. [Registry
 contract](ARCHITECTURE.md#settings-and-registry)
 
 ## Historical block anchors

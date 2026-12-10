@@ -13,7 +13,11 @@ are the basis of the estimate. [Venue evidence](REGISTRY.md#default-pools)
 The scanner takes `latest` as a complete Base L2 block. Under Denim, Base
 produces five complete blocks per second and has retired Flashblocks. The
 `pending` tag can resolve to the canonical head, and this workflow
-explicitly uses `latest`. The header's `timestamp` is still Unix seconds.
+explicitly uses `latest`. Each complete block is nominally 200 ms apart.
+The header's `timestamp` is still Unix seconds. The scanner's two-second
+future tolerance is wall-clock skew. At nominal cadence, offsets 1, 3 and
+10 target roughly 0.2, 0.6 and 2 seconds after the original block, while
+the timer samples approximately once per minute.
 The latest sequencer-produced block is unsafe and may reorg. Safe and
 finalized heads depend on L1 data and finality and can lag. Candidate
 reads use one block hash with EIP-1898 `requireCanonical: true`. Refuse
@@ -34,8 +38,8 @@ For gas and fee markups, round up to whole units using
 grossWei = secondAmountOutWei - principalWei
 paddedGas = ceil(gasUsed × (10000 + gasSafetyMarginBps) / 10000)
 l2BaseWei = paddedGas × blockBaseFeePerGasWei
-l2TipWei = paddedGas × priorityFeePerGasWei
-paddedL1Wei = ceil(l1FeeWei × (10000 + l1FeeSafetyMarginBps) / 10000)
+l2TipWei = paddedGas × effectiveTipPerGasWei
+paddedL1Wei = ceil(conservativeL1FeeWei × (10000 + l1FeeSafetyMarginBps) / 10000)
 totalCostWei = loanFeeWei + l2BaseWei + l2TipWei + paddedL1Wei + operatorFeeWei
 netWei = grossWei - totalCostWei
 ```
@@ -47,14 +51,26 @@ netWei = grossWei - totalCostWei
   gas estimate, including intrinsic gas, borrower and swap callbacks,
   approvals, swaps and repayment. Record source and source block hash.
   Quoter gas estimates and gas used inside a Forge test function are
-  diagnostics. The fixed priority fee is an owner assumption. The gas
-  limit and fee caps must support the padded gas and assumed tip.
-- Feed the concrete unsigned Base EIP-1559 envelope to the pinned
-  GasPriceOracle's `getL1Fee(bytes)`. Record the exact serialized input
-  byte count, envelope assumptions and L1 safety margin. This models the
-  cost of publishing transaction data. The signed transaction could have
-  a different compressed size and actual fee. [Base fee documentation](https://docs.base.org/specifications/transactions/network-fees) ·
-  [OP Stack fee specification](https://docs.optimism.io/stack/transactions/fees)
+  diagnostics. For an eligible type-2 envelope, effective tip per gas
+  is `min(maxPriorityFeePerGas, maxFeePerGas - blockBaseFeePerGas)`.
+  Record both caps and the block base fee. A cap below base fee makes
+  the envelope ineligible. The owner-configured fixed tip is an assumption
+  that the envelope must model, and the gas limit must cover padded gas.
+- Budget L1 transaction data with a conservative allowance for the full
+  type-2 envelope's signature and compression. The captured oracle
+  `getL1FeeUpperBound(uint256)` takes the unsigned serialized byte count
+  and includes its own signature allowance (68 bytes in the captured
+  implementation) and worst-case compression model. Record the pinned
+  oracle method, byte count and whether it is unsigned or includes
+  signature-sized bytes, returned bound, and any separate L1 margin.
+  The byte count of the keyless placeholder envelope recorded by the
+  execution provider is sizing metadata. The scanner at the documented
+  trunk passes unsigned bytes to `getL1Fee(bytes)` and adds a percentage.
+  Treat resulting net estimates as incomplete for feasibility until the
+  merged costing path verifies a conservative signature-aware bound.
+  [Captured fee methods](../evidence/chain.json#L411) ·
+  [Trunk costing path](../src/cost.mjs#L101) ·
+  [Execution provenance](../src/execution.mjs#L446)
 - Query `getOperatorFee(paddedGas)` at the same block. In the historical
   capture, the active oracle returned zero at 200,000 gas and L1Block
   returned zero for both scalar and constant. Read the applicable value
@@ -78,10 +94,26 @@ inside the quote are counted once.
 | `realized_live` | Zero live trades and zero realized live profit. |
 
 Use real historical pool and lender balances for the fork. Unit-test
-mocks are fixtures. A fork can establish behavior for its exact state and
-minimum outputs. Later rechecks sample persistence at the recorded blocks.
-Neither supplies an observed mainnet fill or proves availability between
-observations.
+mocks are fixtures. Compare the route, principal, block hash and post-repayment WETH delta with
+the quotes at that pin. The standard result has no separate actual first-leg
+amount. An exact first-leg parity check needs an execution trace or
+instrumentation from the same local fork. The executor feeds actual intermediate proceeds to the second swap.
+The managed harness floors the legs at the first quote and the greater
+of the second quote and principal. A successful floor check allows
+above-quote output. Establish exact parity with measured output and the
+quoted final amount, or record the discrepancy. When the separate Anvil
+gas measurement succeeds, the wrapper also compares its post-repayment
+balance with Forge's, and rejects a mismatch. A matching balance between
+those simulations covers execution parity; compare against the quote
+separately. A repaid fork can still have missing gas, and its WETH delta
+excludes network fees. [Harness inputs](../src/fork/result.mjs#L61) ·
+[Forge–Anvil parity check](../src/fork/index.mjs#L182)
+
+A revert records a failed local execution, with unknown post-repayment
+balance. An unavailable outcome can instead reflect archive reads,
+loopback, tooling or state checks. Later rechecks sample persistence at
+the actual recorded blocks. Coverage between observations is unknown.
+[Reproduction commands](OPERATIONS.md#reproduce-a-local-fork-result)
 
 Repeated quotes for the same block hash, ordered pools and size are
 deduplicated. At a snapshot, routes sharing a pool are connected into
@@ -97,3 +129,15 @@ separately for the observation window. The dated captures establish the
 recorded state and calls only. Passing tests validates behavior within
 the exercised cases. Use the owner's actual recorded coverage and results
 for any subsequent economic assessment. [Observation procedure](OPERATIONS.md#run-the-observation-period)
+
+
+## Dated evidence
+
+The 2026-12-10 smoke bundle covers commit
+`9668de7b6d94ed09462a2d2c8b33e5964512a5ac`. It recorded a ready
+instrumented preflight with incomplete costing and an archive read. Scan
+appends failed, leaving no stored quotes, delayed rechecks or fork
+outcomes. That is missing coverage. The offline unit revert used mocks.
+Realized live profit was zero. Validate the final merged revision with
+new dated evidence before drawing conclusions about feasible routes or
+persistence. [Smoke commands, limits and provenance](../evidence/smoke/episode-003/SMOKE.md)

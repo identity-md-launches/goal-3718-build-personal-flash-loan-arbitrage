@@ -6,8 +6,6 @@ const UINT_MAX = (1n << 256n) - 1n;
 const isAddress = value => typeof value === 'string' && ADDRESS.test(value) && !/^0x0+$/.test(value);
 const positive = value => typeof value === 'bigint' && value > 0n && value <= UINT_MAX;
 const uint = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value) && BigInt(value) <= UINT_MAX;
-const signed = value => uint(value) || (typeof value === 'string' && value.startsWith('-') &&
-  value !== '-0' && uint(value.slice(1)));
 const minimumOutputSelector = encodeCall('MinimumOutput(uint8,uint256,uint256)', [0n, 0n, 0n]).slice(0, 10);
 
 export function minimumOutput(data) {
@@ -40,7 +38,7 @@ export function unavailable(identity, quote, error) {
   };
 }
 
-export function forkInputs(registry, quote) {
+export function forkInputs(registry, quote, minNetMarginWei = 0n) {
   const snapshot = validateSnapshot(quote?.snapshot);
   const weth = registry?.tokens?.WETH?.address?.toLowerCase();
   const intermediate = quote?.intermediateToken?.toLowerCase();
@@ -58,6 +56,11 @@ export function forkInputs(registry, quote) {
       !positive(quote.secondQuote?.amountOut)) {
     throw new ForkError('Quote does not identify a verified Base round trip with positive swap outputs');
   }
+  if (minNetMarginWei !== 0n && (!positive(minNetMarginWei) || quote.amountInWei + minNetMarginWei > UINT_MAX)) {
+    throw new ForkError('Invalid fork gross margin floor');
+  }
+  const configuredFloor = quote.amountInWei + minNetMarginWei;
+  const quotedFinalOut = quote.secondQuote.amountOut;
   return {
     snapshot,
     identity: {
@@ -65,7 +68,8 @@ export function forkInputs(registry, quote) {
       firstPool: first.address.toLowerCase(), secondPool: second.address.toLowerCase(), amountInWei: quote.amountInWei.toString(),
     },
     minFirstOut: quote.firstQuote.amountOut,
-    minFinalOut: quote.secondQuote.amountOut > quote.amountInWei ? quote.secondQuote.amountOut : quote.amountInWei,
+    minFinalOut: quotedFinalOut > configuredFloor ? quotedFinalOut : configuredFloor,
+    quotedFinalOut,
   };
 }
 
@@ -90,9 +94,16 @@ export function parseForkResult(output, inputs) {
       !((gasUsed === null && gasSource === null) ||
         (uint(gasUsed) && gasUsed !== '0' && ['forkTransaction', 'pinnedEstimateGas'].includes(gasSource)))) fail();
   if (status === 'repaid') {
-    if (error !== null || initialWethWei !== '0' || !uint(initialWethWei) || !uint(afterRepayWethWei) || !signed(deltaWethWei) ||
-        BigInt(afterRepayWethWei) - BigInt(initialWethWei) !== BigInt(deltaWethWei) ||
-        BigInt(deltaWethWei) < inputs.minFinalOut - BigInt(expected.amountInWei)) fail();
+    // The Solidity v1 marker omits minima. The managed invocation supplies
+    // them to the pinned single-test harness. Reject conflicting echoes.
+    for (const key of ['minFirstOut', 'minFinalOut', 'quotedFinalOut']) {
+      if (Object.hasOwn(result, key) && result[key] !== inputs[key].toString()) fail();
+    }
+    const principal = BigInt(expected.amountInWei);
+    if (error !== null || initialWethWei !== '0' || !uint(afterRepayWethWei) ||
+        deltaWethWei !== afterRepayWethWei ||
+        BigInt(afterRepayWethWei) + principal !== inputs.quotedFinalOut ||
+        inputs.quotedFinalOut < inputs.minFinalOut) fail();
   } else {
     if (afterRepayWethWei !== null || deltaWethWei !== null ||
         (initialWethWei !== null && !uint(initialWethWei))) fail();

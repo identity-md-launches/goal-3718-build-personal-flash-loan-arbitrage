@@ -179,6 +179,7 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
 
   return async function getExecutionInputs(input) {
     let stage = 'invalid-input';
+    let minFirstOut, minFinalOut;
     try {
       validate(input, settings, registry);
       // Detach mutable scan objects across all await points.
@@ -193,6 +194,10 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
       if (!historical && (secondQuote.amountOut - amountIn <= 0n || secondQuote.amountOut - amountIn < settings.minNetMarginWei)) {
         return incomplete('gross-below-margin');
       }
+      const configuredFloor = uint(amountIn + settings.minNetMarginWei);
+      minFirstOut = firstQuote.amountOut;
+      minFinalOut = configuredFloor > secondQuote.amountOut ? configuredFloor : secondQuote.amountOut;
+      const quotedDeltaWethWei = secondQuote.amountOut - amountIn;
       stage = 'artifact-unavailable';
       const artifact = artifactData(await loadArtifact());
       const started = monotonic();
@@ -217,12 +222,14 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
         requireThat(calls <= MAX_CALLS, 'measurement-budget');
         let timer;
         try {
-          return await Promise.race([
+          const result = await Promise.race([
             Promise.resolve().then(() => request(method, params)),
             new Promise((_, reject) => { timer = setTimeout(() => {
               reject(timeoutError());
             }, Math.min(remaining, settings.requestTimeoutMs * (local ? 4 : 1))); }),
           ]);
+          if (monotonic() >= deadline) throw timeoutError();
+          return result;
         } finally { clearTimeout(timer); }
       };
       const upstream = bounded(client.request.bind(client));
@@ -388,13 +395,12 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
         await local('anvil_setCode', [executor, code]);
         await local('anvil_setNonce', [executor, '0x1']);
         for (const [slot, value] of storage) await local('anvil_setStorageAt', [executor, word(slot), value]);
-        requireThat((await balances()).every(b => b === 0n), 'nonzero-executor-inventory');
-        const minFinalOut = amountIn + settings.minNetMarginWei;
-        uint(minFinalOut);
+        const [initialWethWei, initialIntermediate] = await balances();
+        requireThat(initialWethWei === 0n && initialIntermediate === 0n, 'nonzero-executor-inventory');
         await verifyImmutables(tag);
         const tx = { chainId: 8453n, accessList: [], to: executor, nonce: 1n, gasLimit: GAS_CAP, maxFeePerGas: feeCap,
           maxPriorityFeePerGas: tip, value: 0n, data: encodeCall(EXECUTE, [
-            amountIn, route.firstPool.address, route.secondPool.address, firstQuote.amountOut, minFinalOut,
+            amountIn, route.firstPool.address, route.secondPool.address, minFirstOut, minFinalOut,
           ]) };
         const rpcTx = () => ({ from: caller, to: tx.to, chainId: hex(tx.chainId), nonce: hex(tx.nonce), gas: hex(tx.gasLimit),
           maxFeePerGas: hex(tx.maxFeePerGas), maxPriorityFeePerGas: hex(tx.maxPriorityFeePerGas),
@@ -422,10 +428,18 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
               quantity(originalHeader.gasLimit), BigInt(originalHeader.miner), BigInt(originalHeader.mixHash)][i]), 'evm-origin-context-mismatch');
         const before = await state(true);
         stage = 'execution-or-repayment-failed';
+        const simulate = async () => {
+          const returned = await local('eth_call', [rpcTx(), tag]);
+          requireThat(typeof returned === 'string' && /^0x[0-9a-fA-F]{64}$/.test(returned), 'invalid-after-repayment-result');
+          const afterRepayWethWei = decodeResult(['uint256'], returned)[0];
+          requireThat(afterRepayWethWei === quotedDeltaWethWei &&
+            afterRepayWethWei + amountIn >= minFinalOut, 'quote-execution-return-mismatch');
+          return afterRepayWethWei;
+        };
         // Warm lazy fork reads through the complete real path before taking a
         // state fingerprint. No call commits balances or storage. If subsequent
         // cache growth changes the dump, fail closed rather than guessing.
-        await local('eth_call', [rpcTx(), tag]);
+        await simulate();
         const stateBefore = await stateDigest();
         const intrinsicGas = 21_000n + Buffer.from(tx.data.slice(2), 'hex').reduce(
           (total, byte) => total + (byte === 0 ? 4n : 16n), 0n);
@@ -435,9 +449,7 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
         requireThat(tx.gasLimit <= GAS_CAP, 'gas-margin-exceeds-bound');
         // Check the exact FINAL envelope can complete, including repayment,
         // under its padded gas limit. eth_call and estimate never commit swaps.
-        const returned = await local('eth_call', [rpcTx(), tag]);
-        requireThat(typeof returned === 'string' && /^0x[0-9a-fA-F]{64}$/.test(returned) &&
-          decodeResult(['uint256'], returned)[0] >= settings.minNetMarginWei, 'invalid-after-repayment-result');
+        const afterRepayWethWei = await simulate();
         if (await state() !== before) throw new StaleError('execution simulation state changed');
         requireThat((await balances()).every(b => b === 0n), 'simulation-mutated-inventory');
         if (await stateDigest() !== stateBefore) throw new StaleError('execution fork state changed');
@@ -447,7 +459,7 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
           gas: { gasUsed, source: 'pinnedEstimateGas', sourceBlockHash: snapshot.hash }, tx,
           provenance: { chainId: 8453, origin: snapshot, simulationBlock: originalHeader,
             from: caller, executor, route: structuredClone(route), amountIn,
-            minFirstOut: firstQuote.amountOut, minFinalOut, artifact: ARTIFACT,
+            minFirstOut, minFinalOut, artifact: ARTIFACT,
             creationCodeHash: keccak256(artifact.creation), runtimeCodeHash: keccak256(code),
             constructorStorage: storage.map(([slot, value]) => ({ slot: word(slot), value })),
             setup: 'constructor-deploy-revert-reset-executor-only-install', callerFundingWei: funding,
@@ -456,11 +468,14 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
             forkStateHashAlgorithm: 'sha256-canonical-anvil-dumpState',
             gasIncludesIntrinsic: true, setupGasExcluded: true, estimateGasCeiling: GAS_CAP,
             serializedEnvelopeBytes: serializeEip1559(tx).length,
-            envelopeSignature: 'placeholder-size-only', afterRepayWethWei: decodeResult(['uint256'], returned)[0],
+            envelopeSignature: 'placeholder-size-only', envelope: structuredClone(tx),
+            initialWethWei, afterRepayWethWei, deltaWethWei: afterRepayWethWei - initialWethWei,
+            quotedFinalOut: secondQuote.amountOut, quotedDeltaWethWei,
             gasSafetyMarginBps: settings.gasSafetyMarginBps, measuredAt: new Date(now()).toISOString() },
         };
       }));
       // Wrapper cleanup may take time; do not publish a sample that aged out.
+      if (monotonic() >= deadline) throw timeoutError();
       await checkOrigin(upstream);
       fresh();
       return result;
@@ -473,7 +488,9 @@ function executionInputsProvider({ client, settings, registry }, dependencies, h
       }
       // Do not include RPC/subprocess error strings: they may contain secrets.
       if (stage === 'execution-or-repayment-failed' && error?.minimumOutput) {
-        return incomplete(error.minimumOutput.leg === 2n ? 'second-leg-minimum-output' : 'first-leg-minimum-output');
+        const { leg, minimum } = error.minimumOutput;
+        if (leg === 1n && minimum === minFirstOut) return incomplete('first-leg-minimum-output');
+        if (leg === 2n && minimum === minFinalOut) return incomplete('second-leg-minimum-output');
       }
       if (error?.kind === 'local-rpc-timeout') return incomplete('measurement-timeout');
       if (error?.kind === 'archive-read-unavailable') return incomplete('archive-read-unavailable');

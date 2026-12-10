@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:15.359Z
+command=env FOUNDRY_SOLC=test/scratch/solc-0.8.30 forge build --offline --extra-output storageLayout --out test/scratch/out --cache-path test/scratch/cache 
+exit=0
+finished=2026-12-10T11:32:17.172Z

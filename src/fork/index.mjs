@@ -100,9 +100,12 @@ async function pinnedAnvil({ client, settings, snapshot, signal: parent }, fn) {
     } finally {
       try { await bridge?.close(); }
       finally {
-        total.dispose();
-        process.off('SIGINT', onInterrupt);
-        process.off('SIGTERM', onInterrupt);
+        try { total.signal.throwIfAborted(); }
+        finally {
+          total.dispose();
+          process.off('SIGINT', onInterrupt);
+          process.off('SIGTERM', onInterrupt);
+        }
       }
     }
   }
@@ -132,13 +135,14 @@ async function harnessRegistry(settings) {
 export async function runForkTest({ client, settings, registry, quote }) {
   let inputs;
   try {
-    inputs = forkInputs(registry, quote);
+    quote = structuredClone(quote);
+    inputs = forkInputs(registry, quote, settings.minNetMarginWei);
     const registryPath = await harnessRegistry(settings);
     const result = await pinnedAnvil({ client, settings, snapshot: inputs.snapshot },
       async ({ url }, { signal, startChild }) => {
         const timeout = scope(FORGE_MS, 'Forge test deadline exceeded', signal);
         const forge = startChild('forge', [
-          'test', '--offline', '--color', 'never', '--no-storage-caching',
+          'test', '--offline', '--extra-output', 'storageLayout', '--color', 'never', '--no-storage-caching',
           '--match-path', HARNESS, '--match-test', '^testPinnedFlashLoanRoundTrip\\(\\)$', '-vv',
         ], {
           env: {

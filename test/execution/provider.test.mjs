@@ -23,7 +23,12 @@ test('UNIT fixture: full gas, exact envelope and constructor; no public writes',
   assert.equal(sample.tx.maxFeePerGas, 202n);
   assert.equal(sample.tx.maxPriorityFeePerGas, 2n);
   assert.deepEqual(decodeCall('execute(uint256,address,address,uint256,uint256)', sample.tx.data).map(v => typeof v === 'string' ? v.toLowerCase() : v),
-    [1000n, registry.pools[0].address, registry.pools[1].address, 2000n, 1010n]);
+    [1000n, registry.pools[0].address, registry.pools[1].address, 2000n, 1100n]);
+  assert.deepEqual(sample.provenance.envelope, sample.tx);
+  assert.equal(sample.provenance.initialWethWei, 0n);
+  assert.equal(sample.provenance.afterRepayWethWei, 100n);
+  assert.equal(sample.provenance.deltaWethWei, 100n);
+  assert.equal(sample.provenance.quotedFinalOut, 1100n);
   const setup = f.calls.find(c => c.method === 'eth_sendTransaction');
   assert.equal(setup.side, 'local');
   assert.equal(setup.params[0].from, caller);
@@ -83,7 +88,9 @@ for (const [label, options, reason] of [
   ['gas is not full intrinsic gas', { gasUsed: 20_999n }, 'gas-out-of-bounds'],
   ['gas exceeds bound', { gasUsed: 5_000_001n }, 'gas-out-of-bounds'],
   ['gas margin exceeds bound', { gasUsed: 4_900_000n }, 'gas-margin-exceeds-bound'],
-  ['returned repayment margin too low', { returnedBalance: 9n }, 'invalid-after-repayment-result'],
+  ['warm call falls short of quoted return', { returnedBalance: 99n }, 'quote-execution-return-mismatch'],
+  ['final padded call exceeds quoted return', { finalReturnedBalance: 101n }, 'quote-execution-return-mismatch'],
+  ['final padded call falls short despite clearing configured margin', { finalReturnedBalance: 99n }, 'quote-execution-return-mismatch'],
   ['RPC timeout', { timeoutMethod: 'eth_estimateGas' }, 'measurement-timeout'],
 ]) test(`UNIT fixture: ${label} is identifiable incomplete`, async () => {
   const f = provider(options);
@@ -191,6 +198,24 @@ test('UNIT fixture: wrapper cannot submit a transaction to upstream', async () =
     missing(await get(input()), 'upstream-write-refused');
     assert.ok(f.calls.every(c => c.method !== 'eth_sendTransaction'));
   }
+});
+
+test('UNIT fixture: a successful callback cannot publish gas after teardown exhausts the deadline', async () => {
+  const f = fixture();
+  const open = f.dependencies.withPinnedAnvil;
+  f.dependencies.withPinnedAnvil = async (args, fn) => {
+    const sample = await open(args, fn);
+    assert.ok(sample.gas);
+    if (!args.signal.aborted) {
+      await new Promise(resolve => args.signal.addEventListener('abort', resolve, { once: true }));
+    }
+    return sample;
+  };
+  const get = makeExecutionInputsProvider({ client: f.client, settings: { ...settings, requestTimeoutMs: 60 }, registry }, f.dependencies);
+  missing(await get(input()), 'measurement-timeout');
+  assert.equal(f.stats().cleaned, 1);
+  assert.equal(f.stats().estimates, 1);
+  assert.equal(f.stats().upstreamReads, 2);
 });
 
 test('UNIT fixture: local verification does not spend the upstream archive-read ceiling', async () => {

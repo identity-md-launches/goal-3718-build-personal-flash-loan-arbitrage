@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:02.438Z
+command=timeout 30s env -u BASE_RPC_URL node bin/flashscan.mjs report --config evidence/smoke/episode-004/config.json --csv evidence/smoke/episode-004/report.csv 
+exit=0
+finished=2026-12-10T11:32:02.555Z

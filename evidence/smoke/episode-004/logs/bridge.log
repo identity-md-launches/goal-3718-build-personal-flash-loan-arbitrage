@@ -1,0 +1,6 @@
+✔ archive bridge counts each allowed item, pins state, and denies mutations and unpinned reads (8.063932ms)
+✔ archive bridge rejects stale historical header ranges and malformed canonical references (0.25632ms)
+✔ archive work shares the existing invocation cap (1.00859ms)
+✔ archive error details cannot leave the bridge (0.29958ms)
+✔ origin checks fail on a changed hash and on an incorrect height with the same hash (3.429781ms)
+✔ origin checks bind timestamp and base fee to quote context (0.2257ms)

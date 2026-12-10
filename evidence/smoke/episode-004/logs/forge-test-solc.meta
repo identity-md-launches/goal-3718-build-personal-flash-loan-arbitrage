@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:17.179Z
+command=env FLASHSCAN_FORK=0 FOUNDRY_SOLC=test/scratch/solc-0.8.30 forge test --offline --out test/scratch/out --cache-path test/scratch/cache 
+exit=0
+finished=2026-12-10T11:32:17.327Z

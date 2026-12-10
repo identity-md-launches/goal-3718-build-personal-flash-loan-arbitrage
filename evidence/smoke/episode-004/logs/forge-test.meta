@@ -1,0 +1,4 @@
+started=2026-12-10T11:31:36.849Z
+command=env FLASHSCAN_FORK=0 forge test --offline 
+exit=1
+finished=2026-12-10T11:31:36.891Z

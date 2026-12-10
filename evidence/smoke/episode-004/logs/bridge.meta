@@ -1,0 +1,4 @@
+started=2026-12-10T11:31:38.869Z
+command=env TMPDIR=<checkout>/test/scratch/tmp FLASHSCAN_TEST_LOOPBACK=1 node --test test/fork/fork.test.mjs 
+exit=unavailable
+tool_outcome=Process session ended without a returned exit status. Session retrieval reported that sandbox policy blocked loopback network access. The bounded rerun completed successfully.

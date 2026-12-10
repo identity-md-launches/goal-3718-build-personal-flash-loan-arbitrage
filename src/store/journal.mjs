@@ -1,8 +1,9 @@
 const COST_INTEGERS = [
   'loanFeeWei', 'gasUsed', 'gasWithMargin', 'baseFeePerGasWei',
-  'priorityFeePerGasWei', 'l2BaseFeeWei', 'l2PriorityFeeWei', 'l1FeeWei',
+  'configuredPriorityFeePerGasWei', 'priorityFeePerGasWei', 'calldataGasFloor',
+  'l2BaseFeeWei', 'l2PriorityFeeWei', 'l1FeeWei',
   'l1FeeWithMarginWei', 'operatorFeeWei', 'totalCostWei',
-  'txEnvelope.nonce', 'txEnvelope.gasLimit', 'txEnvelope.maxFeePerGas',
+  'txEnvelope.chainId', 'txEnvelope.nonce', 'txEnvelope.gasLimit', 'txEnvelope.maxFeePerGas',
   'txEnvelope.maxPriorityFeePerGas', 'txEnvelope.value',
 ];
 
@@ -16,6 +17,7 @@ export const JOURNAL_BIGINT_FIELDS = [
   'execution.provenance.origin.baseFeePerGas', 'execution.provenance.amountIn',
   'execution.provenance.minFirstOut', 'execution.provenance.minFinalOut',
   'execution.provenance.callerFundingWei', 'execution.provenance.estimateGasCeiling',
+  'execution.provenance.afterRepayWethWei',
   ...COST_INTEGERS.filter(field => field.startsWith('txEnvelope.')).map(field =>
     field.replace('txEnvelope.', 'execution.tx.')),
   ...['firstQuote', 'secondQuote'].flatMap((leg) =>
@@ -30,6 +32,7 @@ const snapshot = value => hash(value?.hash) && uint(value.number) && uint(value.
   (value.baseFeePerGas == null || uint(value.baseFeePerGas));
 const text = value => typeof value === 'string' && value.length > 0;
 const positiveInt = value => Number.isSafeInteger(value) && value > 0;
+const reasons = value => value == null || (Array.isArray(value) && value.every(text));
 
 function validRecord(record) {
   if (!text(record.id) || !text(record.runId)) return false;
@@ -39,10 +42,9 @@ function validRecord(record) {
   if (record.kind === 'preflight') return record.snapshot == null || snapshot(record.snapshot);
   if (!snapshot(record.snapshot) || !address(record.firstPool) || !address(record.secondPool) ||
       !text(record.routeKey) || !uint(record.amountInWei)) return false;
-  if (record.kind === 'quote') return (record.cost?.missing == null ||
-    (Array.isArray(record.cost.missing) && record.cost.missing.every(text))) &&
-    (record.recheckBlockOffsets == null ||
-     (Array.isArray(record.recheckBlockOffsets) && record.recheckBlockOffsets.every(positiveInt)));
+  if (!reasons(record.cost?.missing) || !reasons(record.execution?.missing)) return false;
+  if (record.kind === 'quote') return record.recheckBlockOffsets == null ||
+    (Array.isArray(record.recheckBlockOffsets) && record.recheckBlockOffsets.every(positiveInt));
   if (record.kind === 'delayed_recheck') return text(record.originalQuoteId) &&
     positiveInt(record.offsetBlocks) && snapshot(record.originalSnapshot);
   return true;

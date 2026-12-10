@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:44.798Z
+command=timeout 75s env -u NODE_USE_ENV_PROXY TMPDIR=<checkout>/test/scratch/tmp FLASHSCAN_TEST_LOOPBACK=1 node --test test/fork/fork.test.mjs 
+exit=0
+finished=2026-12-10T11:32:46.456Z

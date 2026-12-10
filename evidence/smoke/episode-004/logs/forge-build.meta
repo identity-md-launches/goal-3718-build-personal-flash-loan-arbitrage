@@ -1,0 +1,4 @@
+started=2026-12-10T11:31:36.793Z
+command=forge build --offline --extra-output storageLayout 
+exit=1
+finished=2026-12-10T11:31:36.844Z

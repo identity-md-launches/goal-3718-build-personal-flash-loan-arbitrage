@@ -1,7 +1,7 @@
 // OFFLINE transport fixtures. No Base observations, EVM executions or profit evidence.
 import assert from 'node:assert/strict';
 import { decodeCall, encodeParameters, selector } from '../../src/codec/index.mjs';
-import { artifact, caller, executor } from '../execution/fixtures.mjs';
+import { address as fixtureAddress, artifact, caller, executor } from '../execution/fixtures.mjs';
 
 const qty = value => `0x${BigInt(value).toString(16)}`;
 export const hash = n => `0x${BigInt(n).toString(16).padStart(64, '0')}`;
@@ -20,7 +20,8 @@ export function transport(registry) {
     head(height, elapsed = 200) {
       ms += elapsed;
       const header = { number: qty(height), hash: hash(height), parentHash: hash(height - 1),
-        timestamp: qty(Math.floor(ms / 1000)), stateRoot: hash(height + 1000), baseFeePerGas: '0x7', gasLimit: qty(30_000_000) };
+        timestamp: qty(Math.floor(ms / 1000)), stateRoot: hash(height + 1000), baseFeePerGas: '0x7',
+        gasLimit: qty(30_000_000), miner: fixtureAddress(50), mixHash: hash(42), transactions: [hash(12)] };
       blocks.set(header.number, header);
       fixture.current = header;
     },
@@ -43,9 +44,11 @@ export function transport(registry) {
       return word(100n * 10n ** 18n);
     }
     if (call.to === registry.feeOracle.address) {
-      if (selectorIs(call, 'getOperatorFee(uint256)')) return word(8n);
-      assert(selectorIs(call, 'getL1Fee(bytes)'));
-      return word(40n);
+      // Preflight still exercises the legacy method separately.
+      if (selectorIs(call, 'getL1Fee(bytes)')) return word(11n);
+      if (selectorIs(call, 'getOperatorFee(uint256)')) return fixture.badOperator ? '0x' : word(8n);
+      decodeCall('getL1FeeUpperBound(uint256)', call.data);
+      return fixture.badUpperBound ? '0x' : word(40n);
     }
     const pool = registry.pools.find(item => item.address === call.to);
     if (pool) {
@@ -125,13 +128,14 @@ export function transport(registry) {
     },
     withPinnedAnvil: async ({ snapshot }, fn) => {
       const header = fixture.blocks.get(qty(snapshot.number));
-      let accounts = {}, saved;
+      let accounts = {}, saved, localHeader = header;
+      const setupHash = hash(42);
       const set = (who, field, value) => { (accounts[who] ??= {})[field] = value; };
       const get = (who, field, fallback) => accounts[who]?.[field] ?? fallback;
       const request = async (method, [a, b, c] = []) => {
         switch (method) {
           case 'eth_chainId': return '0x2105';
-          case 'eth_getBlockByNumber': return header;
+          case 'eth_getBlockByNumber': return a === 'latest' ? localHeader : header;
           case 'anvil_nodeInfo': return { forkConfig: { forkBlockNumber: header.number, forkBlockHash: header.hash } };
           case 'anvil_dumpState': return `0x${Buffer.from(JSON.stringify(accounts)).toString('hex')}`;
           case 'eth_getCode': return get(a, 'code', '0x');
@@ -142,16 +146,27 @@ export function transport(registry) {
           case 'anvil_setBalance': set(a, 'balance', b); return null;
           case 'anvil_setNonce': set(a, 'nonce', b); return null;
           case 'anvil_setStorageAt': set(a, 'storage', c); return null;
-          case 'anvil_impersonateAccount': case 'evm_setAutomine': return null;
+          case 'anvil_setCoinbase': case 'anvil_impersonateAccount': case 'evm_setAutomine': return null;
           case 'evm_snapshot': saved = structuredClone(accounts); return '0x1';
-          case 'evm_revert': accounts = saved; return true;
+          case 'evm_revert': accounts = saved; localHeader = header; return true;
           case 'eth_sendTransaction':
             set(executor, 'code', artifact.deployedBytecode.object);
             set(executor, 'storage', word(7));
-            return hash(42);
-          case 'eth_getTransactionReceipt': return { status: '0x1', contractAddress: executor };
+            return setupHash;
+          case 'evm_mine':
+            localHeader = { ...header, number: qty(snapshot.number + 1n), hash: hash(9999), transactions: [setupHash] };
+            return null;
+          case 'eth_getTransactionReceipt':
+            return { status: '0x1', contractAddress: executor, from: caller,
+              transactionHash: setupHash, blockHash: localHeader.hash };
           case 'eth_estimateGas': return qty(200_001);
           case 'eth_call':
+            if (!a.to) return encodeParameters(Array(7).fill('uint256'), [
+              snapshot.number, snapshot.timestamp, snapshot.baseFeePerGas, 8453n,
+              BigInt(header.gasLimit), BigInt(header.miner), BigInt(header.mixHash),
+            ]);
+            // The production provider measures the after-repayment balance;
+            // the synthetic second leg for every measured route adds 0.01 WETH.
             if (a.to === executor) return word(10n ** 16n);
             return word(decodeCall('balanceOf(address)', a.data)[0].toLowerCase() === registry.morpho.address
               ? 100n * 10n ** 18n : 0n);

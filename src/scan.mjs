@@ -199,9 +199,23 @@ function snapshotEvaluator(ctx, snapshot, ethCall, partial) {
       partial('Execution inputs unavailable');
     }
     const missing = Array.isArray(inputs?.missing)
-      ? inputs.missing.filter(reason => typeof reason === 'string' && reason.length) : [];
-    row.execution = { gas: inputs?.gas ?? null, tx: inputs?.tx ?? null, provenance: inputs?.provenance ?? null,
-      incomplete: inputs?.gas == null || inputs?.tx == null || inputs.incomplete === true || missing.length > 0, missing };
+      ? [...new Set(inputs.missing.slice(0, 16).map(reason =>
+        typeof reason === 'string' && /^execution:[a-z0-9-]{1,80}$/.test(reason)
+          ? reason : 'execution:unavailable'))] : [];
+    if (inputs?.incomplete === true && missing.length === 0) missing.push('execution:unavailable');
+    let provenance = inputs?.provenance ?? null;
+    if (provenance?.simulationBlock) {
+      // Keep the context used by the provider without persisting a whole RPC
+      // header, including its unbounded list of block transactions.
+      const header = provenance.simulationBlock;
+      const fields = ['number', 'hash', 'parentHash', 'timestamp', 'baseFeePerGas',
+        'gasLimit', 'stateRoot', 'mixHash', 'miner'];
+      provenance = { ...provenance, simulationBlock: Object.fromEntries(fields
+        .filter(field => typeof header[field] === 'string' && /^0x[\da-f]{1,64}$/i.test(header[field]))
+        .map(field => [field, header[field]])) };
+    }
+    row.execution = { gas: inputs?.gas ?? null, tx: inputs?.tx ?? null, provenance,
+      incomplete: inputs?.gas == null || inputs?.tx == null || missing.length > 0, missing };
 
     let stopped;
     const costCall = async call => {
@@ -219,7 +233,10 @@ function snapshotEvaluator(ctx, snapshot, ethCall, partial) {
         settings, registry, snapshot, ethCall: costCall,
         loanFeeWei: 0n, gas: inputs?.gas ?? null, tx: inputs?.tx ?? null,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof ReorgError || error instanceof StaleError) {
+        throw new ScanError('Fee oracle rejected the pinned snapshot');
+      }
       partial('Cost estimation unavailable');
     }
     if (stopped) throw stopped;
@@ -328,6 +345,7 @@ export async function runScan(ctx) {
       return await (reserve === 0 ? ctx.verifySnapshotRequest ?? ctx.request : ctx.request)(method, params);
     } catch (error) {
       if (error?.kind === 'cap') throw new ScanStop('RPC budget exhausted');
+      if (error instanceof ReorgError || error instanceof StaleError) throw error;
       // Only include diagnostics sanitized by the shared transport.
       if (!(error instanceof RpcError)) throw new ScanError(`${method} failed`);
       if (error.unsupportedBlockHash) throw new ScanError(`${method} failed: canonical block-hash reads unsupported`);

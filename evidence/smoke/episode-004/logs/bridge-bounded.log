@@ -1,0 +1,21 @@
+✔ archive bridge counts each allowed item, pins state, and denies mutations and unpinned reads (9.640392ms)
+✔ archive bridge rejects stale historical header ranges and malformed canonical references (0.35009ms)
+✔ archive work shares the existing invocation cap (4.929452ms)
+✔ archive error details cannot leave the bridge (0.32942ms)
+✔ origin checks fail on a changed hash and on an incorrect height with the same hash (2.81236ms)
+✔ origin checks bind timestamp and base fee to quote context (0.290211ms)
+✔ managed fork checks both origins, rejects a reorg, and closes the child after callback completion (375.900872ms)
+✔ quote reconstruction preserves pool order and floors final minimum at principal (0.51407ms)
+✔ parser verifies a single result and validates identity and actual repayment balance (0.908791ms)
+✔ collects a labelled harness marker from a subprocess (34.922068ms)
+✔ repayment failure differs from unavailable evidence and child diagnostics are redacted (1.13864ms)
+✔ merged Solidity MinimumOutput marker reports safe observed values (1.202101ms)
+✔ timeout stops a subprocess even if it ignores TERM (1054.06872ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1595.733673

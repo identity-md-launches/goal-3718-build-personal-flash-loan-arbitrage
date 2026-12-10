@@ -1,0 +1,4 @@
+started=2026-12-10T11:32:15.269Z
+command=sha256sum test/scratch/solc-0.8.30 
+exit=0
+finished=2026-12-10T11:32:15.350Z
