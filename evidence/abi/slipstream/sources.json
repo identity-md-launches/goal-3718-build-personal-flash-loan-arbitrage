@@ -1,0 +1,85 @@
+{
+  "factory.json": [
+    {
+      "address": "0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A",
+      "source": "https://basescan.org/address/0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A?fields=abi",
+      "match": "match"
+    },
+    {
+      "address": "0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a",
+      "source": "https://basescan.org/address/0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a?fields=abi",
+      "match": "exact_match"
+    },
+    {
+      "address": "0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef",
+      "source": "https://basescan.org/address/0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef?fields=abi",
+      "match": "exact_match"
+    }
+  ],
+  "pool.json": [
+    {
+      "address": "0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831",
+      "source": "https://basescan.org/address/0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831?fields=abi",
+      "match": "match"
+    },
+    {
+      "address": "0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16",
+      "source": "https://basescan.org/address/0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16?fields=abi",
+      "match": "exact_match"
+    },
+    {
+      "address": "0xc770898522D2A9c8Da7A10D63989b6b58305B665",
+      "source": "https://basescan.org/address/0xc770898522D2A9c8Da7A10D63989b6b58305B665#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0xc770898522D2A9c8Da7A10D63989b6b58305B665?fields=abi",
+      "match": "exact_match"
+    }
+  ],
+  "quoter.json": [
+    {
+      "address": "0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0",
+      "source": "https://basescan.org/address/0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0?fields=abi",
+      "match": "match"
+    },
+    {
+      "address": "0x3d4C22254F86f64B7eC90ab8F7aeC1FBFD271c6C",
+      "source": "https://basescan.org/address/0x3d4C22254F86f64B7eC90ab8F7aeC1FBFD271c6C#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0x3d4C22254F86f64B7eC90ab8F7aeC1FBFD271c6C?fields=abi",
+      "match": "exact_match"
+    },
+    {
+      "address": "0x514c8B5f54112481E28028F1166Bd78501089259",
+      "source": "https://basescan.org/address/0x514c8B5f54112481E28028F1166Bd78501089259#code",
+      "verifiedAbi": "https://sourcify.dev/server/v2/contract/8453/0x514c8B5f54112481E28028F1166Bd78501089259?fields=abi",
+      "match": "exact_match"
+    }
+  ],
+  "swap-callback.json": [
+    {
+      "address": "0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831",
+      "source": "https://basescan.org/address/0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831#code",
+      "verifiedSource": "https://sourcify.dev/server/v2/contract/8453/0xeC8E5342B19977B4eF8892e02D8DAEcfa1315831?fields=sources",
+      "sourcePath": "contracts/core/interfaces/callback/ICLSwapCallback.sol"
+    },
+    {
+      "address": "0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16",
+      "source": "https://basescan.org/address/0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16#code",
+      "verifiedSource": "https://sourcify.dev/server/v2/contract/8453/0x942e97a4c6FdC38B4CD1c0298D37d81fDD8E5A16?fields=sources",
+      "sourcePath": "contracts/core/interfaces/callback/ICLSwapCallback.sol"
+    },
+    {
+      "address": "0xc770898522D2A9c8Da7A10D63989b6b58305B665",
+      "source": "https://basescan.org/address/0xc770898522D2A9c8Da7A10D63989b6b58305B665#code",
+      "verifiedSource": "https://sourcify.dev/server/v2/contract/8453/0xc770898522D2A9c8Da7A10D63989b6b58305B665?fields=sources",
+      "sourcePath": "contracts/core/interfaces/callback/ICLSwapCallback.sol"
+    },
+    {
+      "source": "https://github.com/aerodrome-finance/slipstream/blob/f8717faaae6e6717db3c8e3850149c01a79c0603/contracts/core/interfaces/callback/ICLSwapCallback.sol"
+    }
+  ]
+}

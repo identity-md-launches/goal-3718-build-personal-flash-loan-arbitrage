@@ -1,0 +1,33 @@
+{
+  "note": "ABI fragments filtered (no edits) from the Sourcify-verified ABI of the deployed Base contracts; Solidity source links pinned to commits.",
+  "UniswapV3Factory.json": {
+    "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+    "verified": "https://repo.sourcify.dev/8453/0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+    "basescan": "https://basescan.org/address/0x33128a8fC17869897dcE68Ed026d694621f6FDfD#code",
+    "source": "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/IUniswapV3Factory.sol"
+  },
+  "UniswapV3Pool.json": {
+    "sampleAddress": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+    "verified": "https://repo.sourcify.dev/8453/0x6c561B446416E1A00E8E93E221854d6eA4171372",
+    "basescan": "https://basescan.org/address/0x6c561B446416E1A00E8E93E221854d6eA4171372#code",
+    "source": [
+      "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/pool/IUniswapV3PoolImmutables.sol",
+      "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/pool/IUniswapV3PoolState.sol",
+      "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/pool/IUniswapV3PoolActions.sol",
+      "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/pool/IUniswapV3PoolEvents.sol"
+    ]
+  },
+  "QuoterV2.json": {
+    "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+    "verified": "https://repo.sourcify.dev/8453/0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+    "basescan": "https://basescan.org/address/0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a#code",
+    "source": "https://github.com/Uniswap/v3-periphery/blob/24ccf014fe7f81d74a14c1689d6fdf123f280e45/contracts/interfaces/IQuoterV2.sol",
+    "struct": "QuoteExactInputSingleParams{address tokenIn; address tokenOut; uint256 amountIn; uint24 fee; uint160 sqrtPriceLimitX96}",
+    "note": "Declared nonpayable (not view): it reverts internally; call it with eth_call only."
+  },
+  "IUniswapV3SwapCallback.json": {
+    "source": "https://github.com/Uniswap/v3-core/blob/5ea68a77cb541c6b3812df783be71ba8c081e25f/contracts/interfaces/callback/IUniswapV3SwapCallback.sol",
+    "transcribedFrom": "interface source (external, nonpayable, params amount0Delta, amount1Delta, data); an interface has no deployment of its own",
+    "crossCheck": "https://repo.sourcify.dev/8453/0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a: QuoterV2 implements it as view with the third param named path; selector 0xfa461e33 is identical"
+  }
+}

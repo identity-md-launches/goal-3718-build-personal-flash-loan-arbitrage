@@ -1,0 +1,9 @@
+[
+{"type":"function","name":"operatorFeeScalar","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint32"}]},
+{"type":"function","name":"operatorFeeConstant","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint64"}]},
+{"type":"function","name":"baseFeeScalar","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint32"}]},
+{"type":"function","name":"blobBaseFeeScalar","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint32"}]},
+{"type":"function","name":"number","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint64"}]},
+{"type":"function","name":"basefee","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"version","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"string"}]}
+]

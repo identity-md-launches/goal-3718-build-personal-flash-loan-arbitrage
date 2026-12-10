@@ -1,0 +1,7 @@
+node_modules/
+out/
+cache/
+data/
+.env
+test/scratch/
+/artifacts/goal/batches/foundation/items/scaffold/result.md

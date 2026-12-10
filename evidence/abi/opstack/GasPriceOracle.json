@@ -1,0 +1,15 @@
+[
+{"type":"function","name":"baseFeeScalar","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint32"}]},
+{"type":"function","name":"blobBaseFeeScalar","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint32"}]},
+{"type":"function","name":"isEcotone","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"bool"}]},
+{"type":"function","name":"isFjord","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"bool"}]},
+{"type":"function","name":"isIsthmus","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"bool"}]},
+{"type":"function","name":"isJovian","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"bool"}]},
+{"type":"function","name":"l1BaseFee","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"blobBaseFee","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"decimals","stateMutability":"pure","inputs":[],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"version","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"string"}]},
+{"type":"function","name":"getL1Fee","stateMutability":"view","inputs":[{"name":"_data","type":"bytes"}],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"getL1FeeUpperBound","stateMutability":"view","inputs":[{"name":"_unsignedTxSize","type":"uint256"}],"outputs":[{"name":"","type":"uint256"}]},
+{"type":"function","name":"getOperatorFee","stateMutability":"view","inputs":[{"name":"_gasUsed","type":"uint256"}],"outputs":[{"name":"","type":"uint256"}]}
+]

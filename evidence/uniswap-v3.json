@@ -1,0 +1,1862 @@
+{
+  "capturedAt": "2026-12-10T10:18:56.336Z",
+  "chainId": 8453,
+  "block": {
+    "number": 68537798,
+    "hash": "0x2fa8eacbdfebe2b9bfe5ae74abdb398c39ff5373832114353b4800d4430f67b5",
+    "timestamp": 1796897935,
+    "timestampISO": "2026-12-10T10:18:55.000Z"
+  },
+  "rpcHost": "mainnet.base.org",
+  "method": {
+    "chainIdCheck": "eth_chainId returned 0x2105 (8453) before any read",
+    "blockSelection": "latest - 3 at capture time",
+    "blockTag": "every eth_call/eth_getCode used EIP-1898 {blockHash, requireCanonical:true}",
+    "blockHashRecheck": {
+      "at": "2026-12-10T10:20:58.646Z",
+      "hash": "0x2fa8eacbdfebe2b9bfe5ae74abdb398c39ff5373832114353b4800d4430f67b5",
+      "matches": true
+    },
+    "requestCount": 225,
+    "rateLimit": "one request at a time, >=450 ms apart, quadratic backoff on errors",
+    "rpcSource": "https://docs.base.org/base-chain/quickstart/connecting-to-base (public, rate limited, best effort)"
+  },
+  "entries": [
+    {
+      "name": "UniswapV3Factory",
+      "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "sources": [
+        "https://developers.uniswap.org/contracts/v3/reference/deployments/base-deployments",
+        "https://github.com/Uniswap/sdks/blob/74827a8ad193277ffe42a31635fd77a53f48ae71/sdks/sdk-core/src/addresses.ts#L279-L288",
+        "https://basescan.org/address/0x33128a8fC17869897dcE68Ed026d694621f6FDfD#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+        "sourcifyMatch": "match",
+        "contract": "contracts/UniswapV3Factory.sol:UniswapV3Factory"
+      },
+      "reads": [
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 24535,
+            "codeKeccak256": "0x95707a4ac71f20181a63ef7d180e3c625be5d20fc8f6f980befa966bad568132"
+          }
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "owner()",
+          "args": [],
+          "result": "0xaBEA76658b205696d49B5F91b2a03536cB8A3bE1",
+          "calldata": "0x8da5cb5b"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            100
+          ],
+          "result": 1,
+          "calldata": "0x22afcccb0000000000000000000000000000000000000000000000000000000000000064"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            200
+          ],
+          "result": 4,
+          "calldata": "0x22afcccb00000000000000000000000000000000000000000000000000000000000000c8"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            300
+          ],
+          "result": 6,
+          "calldata": "0x22afcccb000000000000000000000000000000000000000000000000000000000000012c"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            400
+          ],
+          "result": 8,
+          "calldata": "0x22afcccb0000000000000000000000000000000000000000000000000000000000000190"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            500
+          ],
+          "result": 10,
+          "calldata": "0x22afcccb00000000000000000000000000000000000000000000000000000000000001f4"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            1000
+          ],
+          "result": 0,
+          "calldata": "0x22afcccb00000000000000000000000000000000000000000000000000000000000003e8"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            2500
+          ],
+          "result": 0,
+          "calldata": "0x22afcccb00000000000000000000000000000000000000000000000000000000000009c4"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            3000
+          ],
+          "result": 60,
+          "calldata": "0x22afcccb0000000000000000000000000000000000000000000000000000000000000bb8"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            5000
+          ],
+          "result": 0,
+          "calldata": "0x22afcccb0000000000000000000000000000000000000000000000000000000000001388"
+        },
+        {
+          "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "call": "feeAmountTickSpacing(uint24)",
+          "args": [
+            10000
+          ],
+          "result": 200,
+          "calldata": "0x22afcccb0000000000000000000000000000000000000000000000000000000000002710"
+        }
+      ],
+      "notes": "getPool reads are under pools[] / getPoolReads."
+    },
+    {
+      "name": "QuoterV2",
+      "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+      "sources": [
+        "https://developers.uniswap.org/contracts/v3/reference/deployments/base-deployments",
+        "https://github.com/Uniswap/sdks/blob/74827a8ad193277ffe42a31635fd77a53f48ae71/sdks/sdk-core/src/addresses.ts#L279-L288",
+        "https://basescan.org/address/0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+        "sourcifyMatch": "match",
+        "contract": "contracts/lens/QuoterV2.sol:QuoterV2"
+      },
+      "reads": [
+        {
+          "to": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 8273,
+            "codeKeccak256": "0xceb5b8bc35e09fc64b1c48c6b920e0d2e37d5710e4f3ef214e1a81f75acee51e"
+          }
+        },
+        {
+          "to": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "call": "factory()",
+          "args": [],
+          "result": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "calldata": "0xc45a0155"
+        },
+        {
+          "to": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "call": "WETH9()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x4aa4a4fc"
+        }
+      ]
+    },
+    {
+      "name": "SwapRouter02",
+      "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+      "sources": [
+        "https://developers.uniswap.org/contracts/v3/reference/deployments/base-deployments",
+        "https://github.com/Uniswap/sdks/blob/74827a8ad193277ffe42a31635fd77a53f48ae71/sdks/sdk-core/src/addresses.ts#L279-L288",
+        "https://basescan.org/address/0x2626664c2603336E57B271c5C0b26F421741e481#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0x2626664c2603336E57B271c5C0b26F421741e481",
+        "sourcifyMatch": "match",
+        "contract": "contracts/SwapRouter02.sol:SwapRouter02"
+      },
+      "reads": [
+        {
+          "to": "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 24497,
+            "codeKeccak256": "0x38bd640f47df62b2fd5a6755a63f4976ad847dc9b946ae0d145d21d16bb124e4"
+          }
+        },
+        {
+          "to": "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "call": "factory()",
+          "args": [],
+          "result": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "calldata": "0xc45a0155"
+        },
+        {
+          "to": "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "call": "WETH9()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x4aa4a4fc"
+        }
+      ]
+    },
+    {
+      "name": "WETH (canonical WETH9 predeploy)",
+      "symbol": "WETH",
+      "decimals": 18,
+      "address": "0x4200000000000000000000000000000000000006",
+      "sources": [
+        "https://docs.base.org/base-chain/network-information/base-contracts",
+        "https://developers.uniswap.org/contracts/v3/reference/deployments/base-deployments",
+        "https://basescan.org/address/0x4200000000000000000000000000000000000006#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0x4200000000000000000000000000000000000006",
+        "sourcifyMatch": "match",
+        "contract": "WETH9.sol:WETH9"
+      },
+      "reads": [
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 2041,
+            "codeKeccak256": "0x8a3a1f6a9f9dce633117adee5b458245835a8645a8c8726a26382a4622508b1c"
+          }
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "name()",
+          "args": [],
+          "result": "Wrapped Ether",
+          "calldata": "0x06fdde03"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "symbol()",
+          "args": [],
+          "result": "WETH",
+          "calldata": "0x95d89b41"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "decimals()",
+          "args": [],
+          "result": 18,
+          "calldata": "0x313ce567"
+        }
+      ]
+    },
+    {
+      "name": "USDC (native, Circle)",
+      "symbol": "USDC",
+      "decimals": 6,
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "sources": [
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+        "https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "sourcifyMatch": "exact_match",
+        "contract": "FiatTokenProxy -> implementation FiatTokenV2_2 0x2Ce6311ddAE708829bc0784C967b7d77D19FD779 (proxy resolution by Sourcify)"
+      },
+      "reads": [
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 1852,
+            "codeKeccak256": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab"
+          }
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "name()",
+          "args": [],
+          "result": "USD Coin",
+          "calldata": "0x06fdde03"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "symbol()",
+          "args": [],
+          "result": "USDC",
+          "calldata": "0x95d89b41"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "decimals()",
+          "args": [],
+          "result": 6,
+          "calldata": "0x313ce567"
+        }
+      ]
+    },
+    {
+      "name": "cbBTC (Coinbase Wrapped BTC)",
+      "symbol": "cbBTC",
+      "decimals": 8,
+      "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "sources": [
+        "https://www.coinbase.com/blog/coinbase-wrapped-btc-cbbtc-is-now-live",
+        "https://x.com/coinbase/status/1834208549175484591",
+        "https://basescan.org/address/0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf#code"
+      ],
+      "verifiedSource": {
+        "sourcify": "https://repo.sourcify.dev/8453/0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        "sourcifyMatch": "exact_match",
+        "contract": "FiatTokenProxy -> implementation FiatTokenV2_1 0x7458bfDC30034EB860B265E6068121D18Fa5Aa72 (proxy resolution by Sourcify)"
+      },
+      "reads": [
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "eth_getCode",
+          "args": [],
+          "result": {
+            "codeSizeBytes": 1550,
+            "codeKeccak256": "0x91149353e08445ba77a52bf7e4cef919054027f4ad42812b4314bbaf2abd8b71"
+          }
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "name()",
+          "args": [],
+          "result": "Coinbase Wrapped BTC",
+          "calldata": "0x06fdde03"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "symbol()",
+          "args": [],
+          "result": "cbBTC",
+          "calldata": "0x95d89b41"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "decimals()",
+          "args": [],
+          "result": 8,
+          "calldata": "0x313ce567"
+        }
+      ],
+      "doubt": "Issuer pages (coinbase.com) returned HTTP 403 to this worker; address taken from search-engine text of the Coinbase blog post and the official @coinbase X post, then confirmed onchain (name \"Coinbase Wrapped BTC\", symbol cbBTC, decimals 8) and Sourcify exact_match. See missing[]."
+    }
+  ],
+  "feeTiers": [
+    {
+      "fee": 100,
+      "tickSpacing": 1
+    },
+    {
+      "fee": 200,
+      "tickSpacing": 4
+    },
+    {
+      "fee": 300,
+      "tickSpacing": 6
+    },
+    {
+      "fee": 400,
+      "tickSpacing": 8
+    },
+    {
+      "fee": 500,
+      "tickSpacing": 10
+    },
+    {
+      "fee": 3000,
+      "tickSpacing": 60
+    },
+    {
+      "fee": 10000,
+      "tickSpacing": 200
+    }
+  ],
+  "getPoolReads": [
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        100
+      ],
+      "result": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000000064"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        200
+      ],
+      "result": "0x1C450D7d1FD98A0b04E30deCFc83497b33A4F608",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000c8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        300
+      ],
+      "result": "0x18b497f71122622557E4634c47a05647fF859f47",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000000012c"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        400
+      ],
+      "result": "0x56C8989222ed293E3c4a22628d8BCA633cE1eb99",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000000190"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        500
+      ],
+      "result": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        3000
+      ],
+      "result": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        10000
+      ],
+      "result": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000002710"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        100
+      ],
+      "result": "0x4c1e404a013bF1917fAf2dBF5E5cEf3E9Bafb5aa",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000064"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        200
+      ],
+      "result": "0x5BD71dC96E51b525A29aD4ad5EAdfcfEc7A7C955",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000000c8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        300
+      ],
+      "result": "0x9106C478811A1DF2722ac1b9DfAF4005492fe793",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000000000000000000000000000000000000000012c"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        400
+      ],
+      "result": "0x13f979234a1FF5C315cC1a50254efB5b9EF6ee6f",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000190"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        500
+      ],
+      "result": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        3000
+      ],
+      "result": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x4200000000000000000000000000000000000006",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        10000
+      ],
+      "result": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+      "calldata": "0x1698ee820000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000002710"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        100
+      ],
+      "result": "0xE9e25E35aa99A2A60155010802b81A25C45bA185",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000064"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        200
+      ],
+      "result": "0x12aca09693F957d144A0150b814eAEC4E0819430",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000000c8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        300
+      ],
+      "result": "0x39fd0b15cD04F05BcA95badcD0941a0E1A6364Fc",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf000000000000000000000000000000000000000000000000000000000000012c"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        400
+      ],
+      "result": "0x04db6677d620E846970a81B9C5eEbd5E7975C4aF",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000190"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        500
+      ],
+      "result": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        3000
+      ],
+      "result": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    {
+      "to": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "call": "getPool(address,address,uint24)",
+      "args": [
+        "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        10000
+      ],
+      "result": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+      "calldata": "0x1698ee82000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000002710"
+    }
+  ],
+  "poolRanking": {
+    "metric": "WETH-equivalent of both token balances held by the pool, converted with the slot0 price of the deepest WETH/USDC and WETH/cbBTC pools",
+    "wethPerToken": {
+      "USDC": 0.0006841649278102004,
+      "cbBTC": 32.69688835450256
+    },
+    "refPools": {
+      "USDC": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+      "cbBTC": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1"
+    }
+  },
+  "pools": [
+    {
+      "pair": "WETH/USDC",
+      "address": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token1Symbol": "USDC",
+      "fee": 3000,
+      "tickSpacing": 60,
+      "liquidity": "12672244632600705198",
+      "slot0": {
+        "sqrtPriceX96": "3028999349755724768421217",
+        "tick": -203448,
+        "observationIndex": 609,
+        "observationCardinality": 2000,
+        "observationCardinalityNext": 2000,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "37234097729467172060177",
+      "balance1": "15625788923151",
+      "derived": {
+        "wethEquivalent": 47924.71448,
+        "spotPriceToken1PerToken0Human": 1461.635871,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x6c561B446416E1A00E8E93E221854d6eA4171372#code"
+      ],
+      "reads": [
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "token1()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "fee()",
+          "args": [],
+          "result": 3000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 60,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "liquidity()",
+          "args": [],
+          "result": "12672244632600705198",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3028999349755724768421217",
+            "tick": -203448,
+            "observationIndex": 609,
+            "observationCardinality": 2000,
+            "observationCardinalityNext": 2000,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x6c561B446416E1A00E8E93E221854d6eA4171372"
+          ],
+          "result": "37234097729467172060177",
+          "calldata": "0x70a082310000000000000000000000006c561b446416e1a00e8e93e221854d6ea4171372"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x6c561B446416E1A00E8E93E221854d6eA4171372"
+          ],
+          "result": "15625788923151",
+          "calldata": "0x70a082310000000000000000000000006c561b446416e1a00e8e93e221854d6ea4171372"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 500,
+      "tickSpacing": 10,
+      "liquidity": "505942414875497465",
+      "slot0": {
+        "sqrtPriceX96": "138556330021666293435729",
+        "tick": -265145,
+        "observationIndex": 1809,
+        "observationCardinality": 2400,
+        "observationCardinalityNext": 2400,
+        "feeProtocol": 68,
+        "unlocked": true
+      },
+      "balance0": "4099680759929984293720",
+      "balance1": "28971423270",
+      "derived": {
+        "wethEquivalent": 13572.43468,
+        "spotPriceToken1PerToken0Human": 0.03058395004,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1#code"
+      ],
+      "reads": [
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "fee()",
+          "args": [],
+          "result": 500,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 10,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "liquidity()",
+          "args": [],
+          "result": "505942414875497465",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "138556330021666293435729",
+            "tick": -265145,
+            "observationIndex": 1809,
+            "observationCardinality": 2400,
+            "observationCardinalityNext": 2400,
+            "feeProtocol": 68,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1"
+          ],
+          "result": "4099680759929984293720",
+          "calldata": "0x70a082310000000000000000000000007aea2e8a3843516afa07293a10ac8e49906dabd1"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1"
+          ],
+          "result": "28971423270",
+          "calldata": "0x70a082310000000000000000000000007aea2e8a3843516afa07293a10ac8e49906dabd1"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 3000,
+      "tickSpacing": 60,
+      "liquidity": "96618481410069388",
+      "slot0": {
+        "sqrtPriceX96": "138434550931239560573556",
+        "tick": -265163,
+        "observationIndex": 298,
+        "observationCardinality": 1801,
+        "observationCardinalityNext": 1801,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "1638900830523203924605",
+      "balance1": "7492866931",
+      "derived": {
+        "wethEquivalent": 4088.835166,
+        "spotPriceToken1PerToken0Human": 0.03053021235,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5#code"
+      ],
+      "reads": [
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "fee()",
+          "args": [],
+          "result": 3000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 60,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "liquidity()",
+          "args": [],
+          "result": "96618481410069388",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "138434550931239560573556",
+            "tick": -265163,
+            "observationIndex": 298,
+            "observationCardinality": 1801,
+            "observationCardinalityNext": 1801,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5"
+          ],
+          "result": "1638900830523203924605",
+          "calldata": "0x70a082310000000000000000000000008c7080564b5a792a33ef2fd473fba6364d5495e5"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5"
+          ],
+          "result": "7492866931",
+          "calldata": "0x70a082310000000000000000000000008c7080564b5a792a33ef2fd473fba6364d5495e5"
+        }
+      ]
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+      "token0": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token0Symbol": "USDC",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 500,
+      "tickSpacing": 10,
+      "liquidity": "946642281562",
+      "slot0": {
+        "sqrtPriceX96": "3625150851790817783037545183",
+        "tick": -61692,
+        "observationIndex": 620,
+        "observationCardinality": 2000,
+        "observationCardinalityNext": 2000,
+        "feeProtocol": 68,
+        "unlocked": true
+      },
+      "balance0": "1364980002068",
+      "balance1": "6072944267",
+      "derived": {
+        "wethEquivalent": 2919.535251,
+        "spotPriceToken1PerToken0Human": 0.00002093596576,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef#code"
+      ],
+      "reads": [
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "token0()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "fee()",
+          "args": [],
+          "result": 500,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 10,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "liquidity()",
+          "args": [],
+          "result": "946642281562",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3625150851790817783037545183",
+            "tick": -61692,
+            "observationIndex": 620,
+            "observationCardinality": 2000,
+            "observationCardinalityNext": 2000,
+            "feeProtocol": 68,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef"
+          ],
+          "result": "1364980002068",
+          "calldata": "0x70a08231000000000000000000000000fbb6eed8e7aa03b138556eedaf5d271a5e1e43ef"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef"
+          ],
+          "result": "6072944267",
+          "calldata": "0x70a08231000000000000000000000000fbb6eed8e7aa03b138556eedaf5d271a5e1e43ef"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token1Symbol": "USDC",
+      "fee": 500,
+      "tickSpacing": 10,
+      "liquidity": "301143411209842579",
+      "slot0": {
+        "sqrtPriceX96": "3028460835126718405534240",
+        "tick": -203451,
+        "observationIndex": 134,
+        "observationCardinality": 6700,
+        "observationCardinalityNext": 6700,
+        "feeProtocol": 68,
+        "unlocked": true
+      },
+      "balance0": "2515183981925404499884",
+      "balance1": "578837794312",
+      "derived": {
+        "wethEquivalent": 2911.2045,
+        "spotPriceToken1PerToken0Human": 1461.116199,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0xd0b53D9277642d899DF5C87A3966A349A798F224#code"
+      ],
+      "reads": [
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "token1()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "fee()",
+          "args": [],
+          "result": 500,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 10,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "liquidity()",
+          "args": [],
+          "result": "301143411209842579",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3028460835126718405534240",
+            "tick": -203451,
+            "observationIndex": 134,
+            "observationCardinality": 6700,
+            "observationCardinalityNext": 6700,
+            "feeProtocol": 68,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xd0b53D9277642d899DF5C87A3966A349A798F224"
+          ],
+          "result": "2515183981925404499884",
+          "calldata": "0x70a08231000000000000000000000000d0b53d9277642d899df5c87a3966a349a798f224"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xd0b53D9277642d899DF5C87A3966A349A798F224"
+          ],
+          "result": "578837794312",
+          "calldata": "0x70a08231000000000000000000000000d0b53d9277642d899df5c87a3966a349a798f224"
+        }
+      ]
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+      "token0": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token0Symbol": "USDC",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 3000,
+      "tickSpacing": 60,
+      "liquidity": "384774348357",
+      "slot0": {
+        "sqrtPriceX96": "3622561606421909501473178218",
+        "tick": -61707,
+        "observationIndex": 69,
+        "observationCardinality": 1801,
+        "observationCardinalityNext": 1801,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "439489661394",
+      "balance1": "2408158420",
+      "derived": {
+        "wethEquivalent": 1088.076282,
+        "spotPriceToken1PerToken0Human": 0.00002090606963,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0xeC558e484cC9f2210714E345298fdc53B253c27D#code"
+      ],
+      "reads": [
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "token0()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "fee()",
+          "args": [],
+          "result": 3000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 60,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "liquidity()",
+          "args": [],
+          "result": "384774348357",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3622561606421909501473178218",
+            "tick": -61707,
+            "observationIndex": 69,
+            "observationCardinality": 1801,
+            "observationCardinalityNext": 1801,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xeC558e484cC9f2210714E345298fdc53B253c27D"
+          ],
+          "result": "439489661394",
+          "calldata": "0x70a08231000000000000000000000000ec558e484cc9f2210714e345298fdc53b253c27d"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xeC558e484cC9f2210714E345298fdc53B253c27D"
+          ],
+          "result": "2408158420",
+          "calldata": "0x70a08231000000000000000000000000ec558e484cc9f2210714e345298fdc53b253c27d"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token1Symbol": "USDC",
+      "fee": 100,
+      "tickSpacing": 1,
+      "liquidity": "22289828150274955",
+      "slot0": {
+        "sqrtPriceX96": "3029064195865299220236797",
+        "tick": -203447,
+        "observationIndex": 1982,
+        "observationCardinality": 2000,
+        "observationCardinalityNext": 2000,
+        "feeProtocol": 68,
+        "unlocked": true
+      },
+      "balance0": "135478601809347403059",
+      "balance1": "41991499296",
+      "derived": {
+        "wethEquivalent": 164.2077129,
+        "spotPriceToken1PerToken0Human": 1461.698454,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0xb4CB800910B228ED3d0834cF79D697127BBB00e5#code"
+      ],
+      "reads": [
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "token1()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "fee()",
+          "args": [],
+          "result": 100,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 1,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "liquidity()",
+          "args": [],
+          "result": "22289828150274955",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3029064195865299220236797",
+            "tick": -203447,
+            "observationIndex": 1982,
+            "observationCardinality": 2000,
+            "observationCardinalityNext": 2000,
+            "feeProtocol": 68,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xb4CB800910B228ED3d0834cF79D697127BBB00e5"
+          ],
+          "result": "135478601809347403059",
+          "calldata": "0x70a08231000000000000000000000000b4cb800910b228ed3d0834cf79d697127bbb00e5"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0xb4CB800910B228ED3d0834cF79D697127BBB00e5"
+          ],
+          "result": "41991499296",
+          "calldata": "0x70a08231000000000000000000000000b4cb800910b228ed3d0834cf79d697127bbb00e5"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token1Symbol": "USDC",
+      "fee": 10000,
+      "tickSpacing": 200,
+      "liquidity": "22113655831906014",
+      "slot0": {
+        "sqrtPriceX96": "3032097487245880412649722",
+        "tick": -203427,
+        "observationIndex": 1758,
+        "observationCardinality": 1801,
+        "observationCardinalityNext": 1801,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "114294613902027897000",
+      "balance1": "39609962303",
+      "derived": {
+        "wethEquivalent": 141.3943609,
+        "spotPriceToken1PerToken0Human": 1464.627396,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69#code"
+      ],
+      "reads": [
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "token1()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "fee()",
+          "args": [],
+          "result": 10000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 200,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "liquidity()",
+          "args": [],
+          "result": "22113655831906014",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3032097487245880412649722",
+            "tick": -203427,
+            "observationIndex": 1758,
+            "observationCardinality": 1801,
+            "observationCardinalityNext": 1801,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69"
+          ],
+          "result": "114294613902027897000",
+          "calldata": "0x70a082310000000000000000000000000b1c2dcbbfa744ebd3fc17ff1a96a1e1eb4b2d69"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x0b1C2DCbBfA744ebD3fC17fF1A96A1E1Eb4B2d69"
+          ],
+          "result": "39609962303",
+          "calldata": "0x70a082310000000000000000000000000b1c2dcbbfa744ebd3fc17ff1a96a1e1eb4b2d69"
+        }
+      ]
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token0Symbol": "WETH",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 10000,
+      "tickSpacing": 200,
+      "liquidity": "723671302954840",
+      "slot0": {
+        "sqrtPriceX96": "137944473970056489388559",
+        "tick": -265234,
+        "observationIndex": 8,
+        "observationCardinality": 10,
+        "observationCardinalityNext": 10,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "25696880554040515846",
+      "balance1": "88076385",
+      "derived": {
+        "wethEquivalent": 54.49511782,
+        "spotPriceToken1PerToken0Human": 0.03031443284,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB#code"
+      ],
+      "reads": [
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "token0()",
+          "args": [],
+          "result": "0x4200000000000000000000000000000000000006",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "fee()",
+          "args": [],
+          "result": 10000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 200,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "liquidity()",
+          "args": [],
+          "result": "723671302954840",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "137944473970056489388559",
+            "tick": -265234,
+            "observationIndex": 8,
+            "observationCardinality": 10,
+            "observationCardinalityNext": 10,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x4200000000000000000000000000000000000006",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB"
+          ],
+          "result": "25696880554040515846",
+          "calldata": "0x70a08231000000000000000000000000233571eae953d9d59eefc0769f71dc19287ddccb"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB"
+          ],
+          "result": "88076385",
+          "calldata": "0x70a08231000000000000000000000000233571eae953d9d59eefc0769f71dc19287ddccb"
+        }
+      ]
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+      "token0": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "token0Symbol": "USDC",
+      "token1": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "token1Symbol": "cbBTC",
+      "fee": 10000,
+      "tickSpacing": 200,
+      "liquidity": "170800647",
+      "slot0": {
+        "sqrtPriceX96": "3616120978657780488978545893",
+        "tick": -61742,
+        "observationIndex": 3,
+        "observationCardinality": 10,
+        "observationCardinalityNext": 10,
+        "feeProtocol": 102,
+        "unlocked": true
+      },
+      "balance0": "4786712875",
+      "balance1": "4420524",
+      "derived": {
+        "wethEquivalent": 4.720274866,
+        "spotPriceToken1PerToken0Human": 0.00002083179704,
+        "note": "Derived offline from slot0 and balances; for ranking only, never for profit."
+      },
+      "sources": [
+        "https://basescan.org/address/0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659#code"
+      ],
+      "reads": [
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "token0()",
+          "args": [],
+          "result": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "calldata": "0x0dfe1681"
+        },
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "token1()",
+          "args": [],
+          "result": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "calldata": "0xd21220a7"
+        },
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "fee()",
+          "args": [],
+          "result": 10000,
+          "calldata": "0xddca3f43"
+        },
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "tickSpacing()",
+          "args": [],
+          "result": 200,
+          "calldata": "0xd0c93a7c"
+        },
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "liquidity()",
+          "args": [],
+          "result": "170800647",
+          "calldata": "0x1a686502"
+        },
+        {
+          "to": "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659",
+          "call": "slot0()",
+          "args": [],
+          "result": {
+            "sqrtPriceX96": "3616120978657780488978545893",
+            "tick": -61742,
+            "observationIndex": 3,
+            "observationCardinality": 10,
+            "observationCardinalityNext": 10,
+            "feeProtocol": 102,
+            "unlocked": true
+          },
+          "calldata": "0x3850c7bd"
+        },
+        {
+          "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659"
+          ],
+          "result": "4786712875",
+          "calldata": "0x70a082310000000000000000000000003e7586d52a9d07f8611b8ecf6ccc8a689c34a659"
+        },
+        {
+          "to": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "call": "balanceOf(address)",
+          "args": [
+            "0x3e7586D52A9D07F8611B8ecf6CCc8a689c34a659"
+          ],
+          "result": "4420524",
+          "calldata": "0x70a082310000000000000000000000003e7586d52a9d07f8611b8ecf6ccc8a689c34a659"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x4c1e404a013bF1917fAf2dBF5E5cEf3E9Bafb5aa",
+      "fee": 100,
+      "liquidity": "32767106140014",
+      "balance0": "394063691246025830",
+      "balance1": "7188180",
+      "wethEquivalent": 2.74437,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (2.744 WETH-eq)."
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0x18b497f71122622557E4634c47a05647fF859f47",
+      "fee": 300,
+      "liquidity": "21649383768827",
+      "balance0": "1486213248473314633",
+      "balance1": "357683154",
+      "wethEquivalent": 1.73093,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (1.731 WETH-eq)."
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0x1C450D7d1FD98A0b04E30deCFc83497b33A4F608",
+      "fee": 200,
+      "liquidity": "476960822352",
+      "balance0": "88343921693388621",
+      "balance1": "389089190",
+      "wethEquivalent": 0.354545,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.3545 WETH-eq)."
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0xE9e25E35aa99A2A60155010802b81A25C45bA185",
+      "fee": 100,
+      "liquidity": "268423",
+      "balance0": "7658280",
+      "balance1": "488342",
+      "wethEquivalent": 0.164912,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.1649 WETH-eq)."
+    },
+    {
+      "pair": "WETH/USDC",
+      "address": "0x56C8989222ed293E3c4a22628d8BCA633cE1eb99",
+      "fee": 400,
+      "liquidity": "6530475093487",
+      "balance0": "118929729644826564",
+      "balance1": "23983864",
+      "wethEquivalent": 0.135339,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.1353 WETH-eq)."
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x13f979234a1FF5C315cC1a50254efB5b9EF6ee6f",
+      "fee": 400,
+      "liquidity": "0",
+      "balance0": "479091334150",
+      "balance1": "12029",
+      "wethEquivalent": 0.00393359,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.003934 WETH-eq); in-range liquidity is 0."
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0x04db6677d620E846970a81B9C5eEbd5E7975C4aF",
+      "fee": 400,
+      "liquidity": "22144045",
+      "balance0": "28521",
+      "balance1": "6523",
+      "wethEquivalent": 0.00215233,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.002152 WETH-eq)."
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0x39fd0b15cD04F05BcA95badcD0941a0E1A6364Fc",
+      "fee": 300,
+      "liquidity": "0",
+      "balance0": "410602",
+      "balance1": "3424",
+      "wethEquivalent": 0.00140046,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.001400 WETH-eq); in-range liquidity is 0."
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x5BD71dC96E51b525A29aD4ad5EAdfcfEc7A7C955",
+      "fee": 200,
+      "liquidity": "0",
+      "balance0": "906350944485",
+      "balance1": "3112",
+      "wethEquivalent": 0.00101843,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.001018 WETH-eq); in-range liquidity is 0."
+    },
+    {
+      "pair": "WETH/cbBTC",
+      "address": "0x9106C478811A1DF2722ac1b9DfAF4005492fe793",
+      "fee": 300,
+      "liquidity": "0",
+      "balance0": "63",
+      "balance1": "55",
+      "wethEquivalent": 0.0000179833,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (0.00001798 WETH-eq); in-range liquidity is 0."
+    },
+    {
+      "pair": "USDC/cbBTC",
+      "address": "0x12aca09693F957d144A0150b814eAEC4E0819430",
+      "fee": 200,
+      "liquidity": "0",
+      "balance0": "1",
+      "balance1": "1",
+      "wethEquivalent": 3.27653e-7,
+      "why": "Not among the 10 deepest by WETH-equivalent balance (3.277e-7 WETH-eq); in-range liquidity is 0."
+    }
+  ],
+  "quotes": [
+    {
+      "label": "1 WETH -> USDC",
+      "to": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+      "method": "eth_call",
+      "blockTag": {
+        "blockHash": "0x2fa8eacbdfebe2b9bfe5ae74abdb398c39ff5373832114353b4800d4430f67b5",
+        "requireCanonical": true
+      },
+      "blockNumber": 68537798,
+      "pool": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+      "poolFee": 3000,
+      "call": "quoteExactInputSingle((address,address,uint256,uint24,uint160))",
+      "selector": "0xc6a5026a",
+      "params": {
+        "tokenIn": "0x4200000000000000000000000000000000000006",
+        "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amountIn": "1000000000000000000",
+        "fee": 3000,
+        "sqrtPriceLimitX96": "0"
+      },
+      "calldata": "0xc6a5026a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000000000bb80000000000000000000000000000000000000000000000000000000000000000",
+      "returnData": "0x0000000000000000000000000000000000000000000000000000000056dbd173000000000000000000000000000000000000000000028169e3ceb32ac7e71fb100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000011cfa",
+      "returnTypes": [
+        "uint256 amountOut",
+        "uint160 sqrtPriceX96After",
+        "uint32 initializedTicksCrossed",
+        "uint256 gasEstimate"
+      ],
+      "decoded": {
+        "amountOut": "1457246579",
+        "sqrtPriceX96After": "3028990238901870220746673",
+        "initializedTicksCrossed": 1,
+        "gasEstimate": "72954"
+      },
+      "crossCheck": "Reproduced with `cast call --block 68537798` returning identical values for the 1 WETH quote."
+    },
+    {
+      "label": "0.05 WETH -> cbBTC",
+      "to": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+      "method": "eth_call",
+      "blockTag": {
+        "blockHash": "0x2fa8eacbdfebe2b9bfe5ae74abdb398c39ff5373832114353b4800d4430f67b5",
+        "requireCanonical": true
+      },
+      "blockNumber": 68537798,
+      "pool": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+      "poolFee": 500,
+      "call": "quoteExactInputSingle((address,address,uint256,uint24,uint160))",
+      "selector": "0xc6a5026a",
+      "params": {
+        "tokenIn": "0x4200000000000000000000000000000000000006",
+        "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        "amountIn": "50000000000000000",
+        "fee": 500,
+        "sqrtPriceLimitX96": "0"
+      },
+      "calldata": "0xc6a5026a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000b1a2bc2ec5000000000000000000000000000000000000000000000000000000000000000001f40000000000000000000000000000000000000000000000000000000000000000",
+      "returnData": "0x000000000000000000000000000000000000000000000000000000000002550b000000000000000000000000000000000000000000001d572703eb7be05e868400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000016d91",
+      "returnTypes": [
+        "uint256 amountOut",
+        "uint160 sqrtPriceX96After",
+        "uint32 initializedTicksCrossed",
+        "uint256 gasEstimate"
+      ],
+      "decoded": {
+        "amountOut": "152843",
+        "sqrtPriceX96After": "138556306087142129305220",
+        "initializedTicksCrossed": 1,
+        "gasEstimate": "93585"
+      },
+      "crossCheck": "Reproduced with `cast call --block 68537798` returning identical values for the 1 WETH quote."
+    }
+  ],
+  "abi": {
+    "dir": "evidence/abi/uniswap-v3/",
+    "sourcesFile": "evidence/abi/uniswap-v3/SOURCES.json"
+  },
+  "missing": [
+    {
+      "item": "cbBTC issuer page fetch",
+      "status": "doubtful",
+      "why": "coinbase.com (cbbtc page and launch blog) returned HTTP 403 to this worker; the Base address 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf is attributed to Coinbase's blog and official X account by search-engine text only. Onchain name/symbol/decimals and Sourcify exact_match agree. Owner should open https://www.coinbase.com/cbbtc in a browser to confirm."
+    },
+    {
+      "item": "Basescan verified-contract pages",
+      "status": "not fetched",
+      "why": "basescan.org returned HTTP 403 to automated fetches. Basescan URLs are listed as the canonical verified-source links but their content was not read; verification was confirmed through Sourcify (repo.sourcify.dev, chain 8453) instead."
+    },
+    {
+      "item": "Complete list of enabled fee tiers",
+      "status": "partial",
+      "why": "feeAmountTickSpacing is a mapping and cannot be enumerated; full-range eth_getLogs for FeeAmountEnabled was refused by mainnet.base.org (\"request limit reached\", code -32011). Candidates probed: 100,200,300,400,500,1000,2500,3000,5000,10000; enabled: 100,200,300,400,500,3000,10000. A tier outside the candidate list would be missed."
+    },
+    {
+      "item": "Quoter gasEstimate",
+      "status": "caveat",
+      "why": "QuoterV2 gasEstimate measures only the swap inside the quoter, not full transaction gas, L1 data fee or flash-loan overhead."
+    }
+  ],
+  "labels": {
+    "kind": "onchain read-only evidence (quotes), not fork simulation and not realized profit"
+  }
+}

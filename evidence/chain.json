@@ -1,0 +1,576 @@
+{
+ "capturedAt": "2026-12-10T10:17:51Z",
+ "chainId": 8453,
+ "block": {
+  "number": 68531539,
+  "hash": "0xeb1542dcf2acb00dd44f659e2c9dbb98e20105cfed3bd891b4e4dece94bb3b07",
+  "timestamp": 1796896683,
+  "timestampIso": "2026-12-10T09:58:03.000Z",
+  "tagUsed": "finalized (resolved at capture time; every read below is pinned to this number)"
+ },
+ "rpcHost": "mainnet.base.org",
+ "chainIdCheck": {
+  "method": "eth_chainId",
+  "result": "0x2105 (8453)"
+ },
+ "entries": [
+  {
+   "name": "GasPriceOracle (OP Stack predeploy)",
+   "address": "0x420000000000000000000000000000000000000F",
+   "sources": [
+    "https://specs.optimism.io/protocol/predeploys.html",
+    "https://github.com/ethereum-optimism/optimism/blob/develop/packages/contracts-bedrock/src/L2/GasPriceOracle.sol",
+    "https://basescan.org/address/0x420000000000000000000000000000000000000F#code"
+   ],
+   "reads": [
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "baseFeeScalar()(uint32)",
+     "args": [],
+     "result": "2269"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "blobBaseFeeScalar()(uint32)",
+     "args": [],
+     "result": "1055762"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "isEcotone()(bool)",
+     "args": [],
+     "result": "true"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "isFjord()(bool)",
+     "args": [],
+     "result": "true"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "isIsthmus()(bool)",
+     "args": [],
+     "result": "true"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "isJovian()(bool)",
+     "args": [],
+     "result": "true"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "l1BaseFee()(uint256)",
+     "args": [],
+     "result": "100212606"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "blobBaseFee()(uint256)",
+     "args": [],
+     "result": "5977848"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "decimals()(uint256)",
+     "args": [],
+     "result": "6"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "version()(string)",
+     "args": [],
+     "result": "1.6.0"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "getL1Fee(bytes)(uint256)",
+     "args": [
+      "<sampleTx.bytesHex>"
+     ],
+     "result": "994930320"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "getL1FeeUpperBound(uint256)(uint256)",
+     "args": [
+      "600"
+     ],
+     "result": "5285601157"
+    },
+    {
+     "to": "0x420000000000000000000000000000000000000F",
+     "call": "getOperatorFee(uint256)(uint256)",
+     "args": [
+      "200000"
+     ],
+     "result": "0"
+    }
+   ]
+  },
+  {
+   "name": "L1Block (OP Stack predeploy)",
+   "address": "0x4200000000000000000000000000000000000015",
+   "sources": [
+    "https://specs.optimism.io/protocol/predeploys.html",
+    "https://docs.optimism.io/stack/transactions/fees",
+    "https://github.com/ethereum-optimism/optimism/blob/develop/packages/contracts-bedrock/src/L2/L1Block.sol"
+   ],
+   "reads": [
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "operatorFeeScalar()(uint32)",
+     "args": [],
+     "result": "0"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "operatorFeeConstant()(uint64)",
+     "args": [],
+     "result": "0"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "baseFeeScalar()(uint32)",
+     "args": [],
+     "result": "2269"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "blobBaseFeeScalar()(uint32)",
+     "args": [],
+     "result": "1055762"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "number()(uint64)",
+     "args": [],
+     "result": "26599033"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "basefee()(uint256)",
+     "args": [],
+     "result": "100212606"
+    },
+    {
+     "to": "0x4200000000000000000000000000000000000015",
+     "call": "version()(string)",
+     "args": [],
+     "result": "1.8.0"
+    }
+   ]
+  },
+  {
+   "name": "Multicall3",
+   "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "sources": [
+    "https://github.com/mds1/multicall3/blob/main/deployments.json",
+    "https://basescan.org/address/0xca11bde05977b3631167028862be2a173976ca11#code"
+   ],
+   "reads": [
+    {
+     "to": "0xcA11bde05977b3631167028862bE2a173976CA11",
+     "call": "eth_getCode",
+     "args": [
+      "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "0x415b553"
+     ],
+     "result": "3808 bytes (codesize)"
+    }
+   ],
+   "abi": "evidence/abi/opstack/Multicall3.json",
+   "aggregate3Selector": "0x82ad56cb"
+  }
+ ],
+ "pinnedReads": {
+  "baseFeePerGas": {
+   "value": 5000269,
+   "hex": "0x4c4c4d",
+   "source": "eth_getBlockByNumber at pinned block"
+  },
+  "maxPriorityFeePerGas": {
+   "value": 1000000,
+   "hex": "0xf4240",
+   "note": "eth_maxPriorityFeePerGas takes no block parameter; answered for the node head at capture time (head ~68537470), NOT the pinned block"
+  },
+  "feeHistory": {
+   "request": [
+    "eth_feeHistory",
+    20,
+    "0x415b553",
+    [
+     25,
+     50,
+     75
+    ]
+   ],
+   "response": {
+    "baseFeePerGas": [
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c5519",
+     "0x4c6c2b",
+     "0x4c6d86",
+     "0x4c6e23",
+     "0x4c60d3",
+     "0x4c5bd2",
+     "0x4c5401",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4b40",
+     "0x4c4c4d",
+     "0x4c50ac"
+    ],
+    "gasUsedRatio": [
+     0.1034671,
+     0.066259375,
+     0.1462671,
+     0.06744605,
+     0.10610445,
+     0.104659375,
+     0.19553835,
+     0.300852975,
+     0.436152075,
+     0.213889375,
+     0.2062767,
+     0.06388485,
+     0.1488076,
+     0.1200109,
+     0.085213675,
+     0.129643425,
+     0.17846935,
+     0.097119475,
+     0.210775175,
+     0.244783875
+    ],
+    "baseFeePerBlobGas": [
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1"
+    ],
+    "blobGasUsedRatio": [
+     0.7954237196180556,
+     0.4453870985243056,
+     0.5462578667534722,
+     0.4216749403211806,
+     0.7227817111545138,
+     0.5640733506944444,
+     0.840087890625,
+     0.7241617838541666,
+     1.279327392578125,
+     0.9921468098958334,
+     0.9023166232638888,
+     0.4790106879340278,
+     0.644744873046875,
+     0.9770914713541666,
+     0.6941765679253472,
+     0.7507595486111112,
+     1.2561170789930556,
+     0.6116231282552084,
+     1.0607740614149306,
+     1.0710618760850694
+    ],
+    "oldestBlock": "0x415b540",
+    "reward": [
+     [
+      "0xf4240",
+      "0x12dd1a",
+      "0x2191c0"
+     ],
+     [
+      "0xf4240",
+      "0x139288",
+      "0x189cc8"
+     ],
+     [
+      "0x0",
+      "0xf4240",
+      "0xf4240"
+     ],
+     [
+      "0x0",
+      "0xf4240",
+      "0x142e04"
+     ],
+     [
+      "0xf4240",
+      "0x150e9d",
+      "0x18cf91"
+     ],
+     [
+      "0xf4240",
+      "0xf4240",
+      "0x16e896"
+     ],
+     [
+      "0x7a120",
+      "0x124f80",
+      "0x18cf91"
+     ],
+     [
+      "0x10eff1",
+      "0x10eff1",
+      "0x10eff1"
+     ],
+     [
+      "0xf4240",
+      "0x152bed",
+      "0x152bed"
+     ],
+     [
+      "0xf4240",
+      "0x16e360",
+      "0x4c035c"
+     ],
+     [
+      "0x3e8",
+      "0x3e8",
+      "0x150e9d"
+     ],
+     [
+      "0xf4240",
+      "0x118c30",
+      "0x118c30"
+     ],
+     [
+      "0xf4240",
+      "0xf4240",
+      "0x1452f8"
+     ],
+     [
+      "0xf4240",
+      "0x1452f8",
+      "0x1a5248"
+     ],
+     [
+      "0xf4240",
+      "0x118c30",
+      "0x1e8480"
+     ],
+     [
+      "0xf4240",
+      "0x1452f8",
+      "0x4c4b40"
+     ],
+     [
+      "0xf4240",
+      "0x1452f8",
+      "0x213c43"
+     ],
+     [
+      "0xf4240",
+      "0x10eff1",
+      "0x1a5248"
+     ],
+     [
+      "0xf4240",
+      "0x1839bb",
+      "0x7a1200"
+     ],
+     [
+      "0x186a0",
+      "0x116438",
+      "0x1a5248"
+     ]
+    ]
+   }
+  },
+  "gasPriceOracle": {
+   "baseFeeScalar": 2269,
+   "blobBaseFeeScalar": 1055762,
+   "l1BaseFee": "100212606",
+   "blobBaseFee": "5977848",
+   "decimals": 6,
+   "version": "1.6.0",
+   "isEcotone": true,
+   "isFjord": true,
+   "isIsthmus": true,
+   "isJovian": true
+  },
+  "sampleTx": {
+   "description": "600 bytes, every byte 0x01 (synthetic, not a signed transaction; used only to exercise getL1Fee)",
+   "lengthBytes": 600,
+   "bytesHex": "0x010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+   "getL1Fee_wei": "994930320",
+   "getL1FeeUpperBound_600_wei": "5285601157",
+   "note": "getL1Fee runs FastLZ on the bytes given; 0x01*600 compresses extremely well, so it understates a real tx. getL1FeeUpperBound(600) adds 68 bytes for signature and uses the FastLZ worst case; use it (or getL1Fee on the real signed serialized tx) for costing."
+  },
+  "operatorFee": {
+   "operatorFeeScalar": 0,
+   "operatorFeeConstant": 0,
+   "getOperatorFee_200000gas_wei": "0",
+   "note": "both zero at pinned block => operator fee currently 0; still read it per run since the operator can change it"
+  }
+ },
+ "semantics": {
+  "blockTime": [
+   {
+    "claim": "Base produces a canonical block every 200 ms (five per second) since the Denim upgrade; before Denim it was 2 s.",
+    "url": "https://docs.base.org/upgrades/denim/overview",
+    "readOn": "2026-12-10"
+   },
+   {
+    "claim": "Fee page: base fee changes in small steps from one 200ms block to the next.",
+    "url": "https://docs.base.org/base-chain/network-information/network-fees",
+    "readOn": "2026-12-10"
+   }
+  ],
+  "preconfirmations": [
+   {
+    "claim": "Flashblocks were removed by Denim (mainnet live 2026-11-05); Flashblocks websocket endpoints shut down 2026-11-19; no preconfirmed receipts; newFlashblocks/pendingLogs retired, use newHeads/logs.",
+    "url": "https://docs.base.org/base-chain/flashblocks/apps",
+    "readOn": "2026-12-10"
+   }
+  ],
+  "blockTags": {
+   "latest": {
+    "claim": "Newest canonical (unsafe, sequencer-produced) L2 block, not yet derived from L1 data.",
+    "url": "https://docs.optimism.io/stack/rollup/overview",
+    "readOn": "2026-12-10",
+    "observed": "latest 68537470 at 10:17:51Z"
+   },
+   "pending": {
+    "claim": "\"The pending block tag is still accepted and resolves to the latest canonical block.\"",
+    "url": "https://docs.base.org/base-chain/flashblocks/apps",
+    "readOn": "2026-12-10",
+    "observed": "pending 68537478 a few hundred ms after latest query"
+   },
+   "safe": {
+    "claim": "Block derived by verifiers from data posted to L1 (DA layer), independent of the sequencer.",
+    "url": "https://docs.optimism.io/stack/rollup/overview",
+    "readOn": "2026-12-10",
+    "observed": "safe 68537228, ~242 blocks (~48 s) behind latest"
+   },
+   "finalized": {
+    "claim": "Block whose L1 batch data is in a finalized Ethereum block.",
+    "url": "https://docs.optimism.io/stack/rollup/overview",
+    "readOn": "2026-12-10",
+    "observed": "finalized 68531539, ~5931 blocks (~20 min) behind latest"
+   }
+  },
+  "reorgDepth": [
+   {
+    "claim": "No numeric reorg depth is documented. Only bound given: if batches are not posted within the sequencer window (12 h default) the L2 chain must be reorganized; safe/finalized may stall in outages while unsafe advances.",
+    "url": "https://docs.optimism.io/stack/rollup/outages",
+    "readOn": "2026-12-10",
+    "guidance": "Treat latest/unsafe as reorgable; pin reads by blockHash and re-verify the hash; finalized cannot reorg short of an L1 finality failure."
+   }
+  ],
+  "activeHardfork": [
+   {
+    "claim": "Denim (Base network upgrade, 4th after Azul, Beryl, Cobalt) live on mainnet 2026-11-05.",
+    "url": "https://docs.base.org/upgrades/denim/overview",
+    "readOn": "2026-12-10"
+   },
+   {
+    "claim": "OP Stack fee hardforks Ecotone, Fjord, Isthmus and Jovian are active: GasPriceOracle isEcotone/isFjord/isIsthmus/isJovian all true at the pinned block.",
+    "source": "onchain read, see entries[0]"
+   }
+  ]
+ },
+ "fees": {
+  "totalFee": {
+   "claim": "totalFee = gasUsed * (baseFee + priorityFee) + l1Fee + operatorFee",
+   "url": "https://docs.base.org/base-chain/network-information/network-fees",
+   "readOn": "2026-12-10"
+  },
+  "minimumBaseFee": {
+   "claim": "Minimum base fee on Base Mainnet is 5,000,000 wei (0.005 gwei), may be adjusted.",
+   "url": "https://docs.base.org/base-chain/network-information/network-fees",
+   "readOn": "2026-12-10"
+  },
+  "l1DataFeeFjord": {
+   "claim": "estimatedSizeScaled = max(minTransactionSize*1e6, intercept + fastlzCoef*fastlzSize); l1FeeScaled = baseFeeScalar*l1BaseFee*16 + blobBaseFeeScalar*l1BlobBaseFee; l1Cost = estimatedSizeScaled*l1FeeScaled/1e12 (fastlzSize = FastLZ size of the signed tx; scalars 1e6-scaled)",
+   "url": "https://docs.optimism.io/stack/transactions/fees",
+   "readOn": "2026-12-10",
+   "constantsMissing": "minTransactionSize/intercept/fastlzCoef numeric values not on that page; they are constants in GasPriceOracle.sol — call getL1Fee/getL1FeeUpperBound instead of reimplementing"
+  },
+  "operatorFeeJovian": {
+   "claim": "operatorFee = operatorFeeConstant + gasUsed*operatorFeeScalar*100 (Jovian; pre-Jovian Isthmus: constant + gasUsed*scalar/1e6). Deposit txs pay zero.",
+   "url": "https://docs.optimism.io/stack/transactions/fees",
+   "readOn": "2026-12-10"
+  },
+  "predeploys": {
+   "GasPriceOracle": "0x420000000000000000000000000000000000000F",
+   "L1Block": "0x4200000000000000000000000000000000000015",
+   "source": "https://specs.optimism.io/protocol/predeploys.html"
+  },
+  "feeRecipients": {
+   "claim": "base fee->BaseFeeVault, priority fee->SequencerFeeVault, L1 fee->L1FeeVault, operator fee->OperatorFeeVault",
+   "url": "https://docs.base.org/base-chain/network-information/network-fees",
+   "readOn": "2026-12-10"
+  }
+ },
+ "endpoints": [
+  {
+   "url": "https://mainnet.base.org",
+   "purpose": "public read RPC",
+   "statedLimits": "\"free, rate limited, and best effort\"; no number stated; read limit lowered 2026-10-08; not suitable for production; no debug/trace/txpool; HTTP only",
+   "source": "https://docs.base.org/base-chain/quickstart/connecting-to-base",
+   "usedHere": true,
+   "eip1898BlockHashCall": "yes: eth_call {blockHash:0xeb1542dcf2acb00dd44f659e2c9dbb98e20105cfed3bd891b4e4dece94bb3b07} to GasPriceOracle.isFjord() returned 1",
+   "state10000Back": "yes: eth_call at 68521539 (baseFeeScalar=2269) and eth_getBalance(WETH9) at 68521539 and 68031539 answered",
+   "stateNote": "at 200 ms blocks 10,000 blocks is only ~33 min; 500,000 (~28 h) also answered, so the node serves at least that much history; archive depth beyond not tested"
+  },
+  {
+   "url": "https://mainnet-sequencer.base.org",
+   "purpose": "transaction submission only (not used: this project never sends)",
+   "statedLimits": "docs: use only for sending txs",
+   "source": "https://docs.base.org/base-chain/quickstart/connecting-to-base",
+   "usedHere": false
+  }
+ ],
+ "missing": [
+  {
+   "item": "numeric reorg depth",
+   "why": "neither Base nor OP Stack docs state one; see semantics.reorgDepth"
+  },
+  {
+   "item": "numeric public RPC rate limit",
+   "why": "Base docs say rate limited without a number"
+  },
+  {
+   "item": "priority fee at pinned block",
+   "why": "eth_maxPriorityFeePerGas has no block parameter; head value recorded; feeHistory rewards give pinned-window percentiles"
+  },
+  {
+   "item": "Denim exact activation timestamp and OP Stack hardfork name it bundles",
+   "why": "Denim page gives date only and names no OP hardfork; Jovian activation inferred only from isJovian()=true"
+  },
+  {
+   "item": "Fjord FastLZ constants (intercept, fastlzCoef, minTransactionSize)",
+   "why": "not on the docs page read; use the oracle calls"
+  },
+  {
+   "item": "Basescan verified-source pages",
+   "why": "listed as sources but not fetched in this run; signatures taken from the OP Stack GitHub source and confirmed by successful calls"
+  }
+ ]
+}
