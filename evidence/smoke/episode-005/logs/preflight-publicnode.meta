@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:54:17.222Z
+command=timeout 90s env BASE_RPC_URL=https://base-rpc.publicnode.com NODE_USE_ENV_PROXY=1 node bin/flashscan.mjs preflight --config evidence/smoke/episode-005/config.json 
+end_utc=2026-12-10T11:54:20.858Z
+exit=0

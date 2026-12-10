@@ -30,10 +30,12 @@ export function scope(ms, message, parent) {
 }
 
 export function childProcess(tool, args, { env = {}, onOutput } = {}) {
+  const childEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
+  if (process.env.FOUNDRY_SOLC !== undefined) childEnv.FOUNDRY_SOLC = process.env.FOUNDRY_SOLC;
   const child = spawn(tool, args, {
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
+    env: { ...childEnv, ...env },
   });
   let output = '';
   let stderr = '';

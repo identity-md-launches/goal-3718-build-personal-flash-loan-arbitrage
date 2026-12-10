@@ -2,21 +2,41 @@
 
 ## Quickstart from the checkout
 
-Node **24.21.0** was used for the checks on trunk
-`8d35abf9bbb9678bc09376be5a31d89fb0849b6c`. [.nvmrc](../.nvmrc)
-names **24.24.0**, which still needs verification. Forge and Anvil
-**1.9.0** were observed. Put the tools on PATH. The Node CLI uses built-ins,
-and forge-std v1.9.7 is vendored. [Foundry release](https://github.com/foundry-rs/foundry/releases/tag/v1.9.0) ·
+Put Node, Forge and Anvil on PATH. The [Node pin](../.nvmrc) is **24.24.0**.
+Checks on `02e6633537a5de0c69f7bb08ce217a93210dac0d` used Node
+**24.21.0** and **24.24.0**, and Forge and Anvil **1.9.0**. The Node CLI
+uses built-ins, and forge-std v1.9.7 is vendored. [Foundry release](https://github.com/foundry-rs/foundry/releases/tag/v1.9.0) ·
 [Compiler settings](../foundry.toml) · [Vendoring record](../lib/README.md)
 
-From the repository root, provision native Solidity **0.8.30** before
-offline use. While connected, run `forge build --extra-output storageLayout`
-to populate Forge's compiler cache. For an offline host, provision that
-cache ahead of time, or install the native binary for the host architecture
-after verifying it against the upstream release digest and export
-`FOUNDRY_SOLC` with its absolute path for the build and any direct Forge
-commands. For managed forks, ensure the compiler is available to the Forge
-child in its normal cache. The unit test opt-in is disabled below.
+Provision native Solidity **0.8.30** in Forge's regular compiler cache
+for the account invoking the CLI. The managed child runs `forge test
+--offline` with the parent's `HOME` and `PATH` plus explicit harness
+variables. A shell `FOUNDRY_SOLC` override is not forwarded. [Managed Forge command](../src/fork/index.mjs#L141) ·
+[Child environment](../src/fork/process.mjs#L32)
+
+On Linux x86-64, run this Bash block while connected. The pinned digest is
+for this architecture. For another architecture, select the native 0.8.30
+build and its SHA-256 from the matching upstream manifest and install it
+at the same cache path. For an offline host, transfer the official binary,
+verify the matching digest there, and run the install step as the CLI
+account. [Official Linux x86-64 manifest](https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/list.json)
+
+```bash
+(
+  set -eu
+  solc_download=$(mktemp)
+  trap 'rm -f -- "$solc_download"' EXIT
+  curl -fsSL --max-time 60 \
+    'https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.30+commit.73712a01' \
+    -o "$solc_download"
+  printf '%s  %s\n' f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7 "$solc_download" | sha256sum -c -
+  install -D -m 0755 "$solc_download" "$HOME/.svm/0.8.30/solc-0.8.30"
+  "$HOME/.svm/0.8.30/solc-0.8.30" --version
+)
+```
+
+Run the checks from the checkout root. The offline unit suite skips the
+opt-in Base fork harness.
 
 ```sh
 node --version
@@ -24,9 +44,10 @@ forge --version
 anvil --version
 npm test
 node --test evidence/abi/morpho/verify.mjs
-forge build --offline --extra-output storageLayout
+env -u FOUNDRY_SOLC forge build --offline --extra-output storageLayout
 test -s out/FlashArb.sol/FlashArb.json
-env -u BASE_RPC_URL FLASHSCAN_FORK=0 forge test --offline
+node -e 'const a = require("./out/FlashArb.sol/FlashArb.json"); if (!a.storageLayout || !a.abi?.length || !a.bytecode?.object?.length || !a.deployedBytecode?.object?.length) process.exit(1)'
+env -u BASE_RPC_URL -u FOUNDRY_SOLC FLASHSCAN_FORK=0 forge test --offline
 ```
 
 Require the offline build to succeed before attempting execution costing.
@@ -34,15 +55,13 @@ Keep the default artifact path `out/FlashArb.sol/FlashArb.json` and rebuild
 after changing source revisions. Confirm the artifact contains
 `storageLayout` as well as ABI and bytecode. The scanner can still produce
 quotes with incomplete costs when the artifact or simulation is
-unavailable. [Artifact loader](../src/execution.mjs#L146) ·
+unavailable. [Artifact loader](../src/execution.mjs#L169) ·
 [Costing limits](ECONOMICS.md#costs-in-integer-units)
 
 For initial setup, copy the example into a private directory and use the same
 file throughout.
 Keep `rpcUrl` set to the public fallback. A nonempty `BASE_RPC_URL` overrides
-it. To supply an endpoint without recording it in shell history or process
-arguments, enter it at a Bash prompt with tracing disabled. For a public
-fallback simply omit this step. The public endpoint is best effort and rate
+it. The public endpoint is best effort and rate
 limited. [Example settings](../config/config.example.json) ·
 [Base connection guide](https://docs.base.org/base-chain/quickstart/connecting-to-base)
 
@@ -50,16 +69,23 @@ limited. [Example settings](../config/config.example.json) ·
 umask 077
 mkdir -p data
 cp config/config.example.json data/config.json
+unset BASE_RPC_URL
+```
+
+For a private read-only HTTPS endpoint, enter its URL at a Bash prompt
+with tracing disabled to keep it out of shell history and process arguments.
+
+```bash
 set +x
 read -r -s -p 'Base read-only provider URL: ' BASE_RPC_URL
 printf '\n'
 export BASE_RPC_URL
 ```
 
-Run preflight and inspect its readiness, lender and oracle checks before
-starting observation. Every command uses the merged CLI, and the scan and
-preflight need Base chain ID 8453 and a provider that supports canonical
-block-hash reads. Report operates on local records.
+Run preflight and inspect readiness, lender and oracle checks before
+starting observation. If a provider rejects canonical block-hash reads,
+retry with a Base 8453 endpoint that serves them. Report operates on local
+records.
 
 ```sh
 node bin/flashscan.mjs preflight --config data/config.json
@@ -67,12 +93,16 @@ node bin/flashscan.mjs scan --config data/config.json --once
 node bin/flashscan.mjs report --config data/config.json --csv data/summary.csv
 ```
 
+Each `scan` invocation takes one observation, including when `--once` is
+omitted. [CLI dispatch](../src/cli.mjs#L236)
+
 Journal files live in `dataDirectory` as `<kind>-YYYY-MM-DD.jsonl`, split by
 UTC day. Inspect `quote-*.jsonl` for a persisted quote's `id`. The CSV
-includes report-selected alternatives, rechecks, fork outcomes and the zero
-live summary. Use the JSONL for full quote and run diagnostics. Exit 0 covers
-completed observations with zero qualifying routes. Exit 1 indicates a runtime
-failure or unavailable requested fork. Exit 2 indicates usage or settings
+includes all deduplicated quotes with selection flags, rechecks, fork
+outcomes and the zero-live summary. Use the JSONL for full quote and run
+diagnostics. [CSV row mapping](../src/report.mjs#L348)
+Exit 0 covers completed observations with zero qualifying routes. Exit 1
+indicates a runtime failure or unavailable requested fork. Exit 2 indicates usage or settings
 errors. Keep one process writing to a journal directory at a time, including
 manual preflight and fork runs. Preflight `ready: true` and exit 0 cover
 readiness checks and may coexist with `executionCost: unavailable`. Exit 0
@@ -113,7 +143,8 @@ A provider can pass live preflight and still lack that state. Set `QUOTE_ID`
 to an actual journal quote ID from this data directory. Run with Forge and
 Anvil on PATH and the pinned compiler available.
 
-```sh
+```bash
+read -r -p 'Persisted quote ID: ' QUOTE_ID
 node bin/flashscan.mjs fork-test --config data/config.json --quote-id "$QUOTE_ID"
 unset BASE_RPC_URL
 ```
@@ -148,7 +179,7 @@ transaction gas.
 | `FLASHSCAN_FORK_BLOCK_NUMBER`, `FLASHSCAN_FORK_BLOCK_HASH` | Decimal recorded Base height and recorded canonical hash. |
 | `FLASHSCAN_FORK_FIRST_POOL`, `FLASHSCAN_FORK_SECOND_POOL` | Ordered addresses from the quote. |
 | `FLASHSCAN_FORK_AMOUNT_WEI` | Recorded principal, decimal WETH wei. |
-| `FLASHSCAN_FORK_MIN_FIRST_OUT`, `FLASHSCAN_FORK_MIN_FINAL_OUT` | Positive decimal minima in the intermediate token's raw units and WETH wei respectively. To match the managed harness, use the quoted first output and the greater of quoted final output and principal (verified zero loan fee). |
+| `FLASHSCAN_FORK_MIN_FIRST_OUT`, `FLASHSCAN_FORK_MIN_FINAL_OUT` | Positive decimal minima in the intermediate token's raw units and WETH wei respectively. To match the managed harness, use the quoted first output and the greater of quoted final output and principal plus `minNetMarginWeth` converted to wei. The verified loan fee is zero. [Managed floors](../src/fork/result.mjs#L59) |
 | `FLASHSCAN_FORK_REGISTRY_PATH` | Matching JSON registry under `src/registry/` so Forge has read access. |
 
 ```sh
@@ -165,8 +196,10 @@ schema](ARCHITECTURE.md#local-fork-harness)
 
 The examples assume a readable checkout at `/srv/flashscan`, pinned Node at
 `/usr/bin/node`, `/usr/bin/flock` from util-linux and a dedicated system
-account and group named `flashscan`. Substitute actual absolute paths in
-the service if needed. Keep the checkout and Node outside home directories
+account and group named `flashscan`. Put Anvil on the service's PATH, for
+example at `/usr/local/bin/anvil`, and build the execution artifact before
+starting the timer. Substitute actual absolute paths in the service and
+commands if needed. Keep the checkout and executables outside home directories
 masked by `ProtectHome`. With a service install, use absolute
 `dataDirectory` **`/var/lib/flashscan`** in `/etc/flashscan/config.json`.
 The service manager creates that private persistent state directory. Keep
@@ -195,22 +228,25 @@ logs and any shared config. Avoid shell tracing or environment dumps. The
 system manager reads the environment file and the service sees the value
 only at runtime. Use the CLI's sanitized diagnostics for routine log review.
 
-Run preflight manually before enabling the timer, from the checkout as the
-service account, using the same config and provider. For a Bash admin shell
-with the provider loaded via the hidden prompt above:
+Run preflight before enabling the timer. This transient service uses the
+same account, checkout, private environment file and writer lock as the
+scheduled scan.
 
 ```sh
-sudo --preserve-env=BASE_RPC_URL -u flashscan /usr/bin/flock -n /var/lib/flashscan/.writer.lock \
-  /usr/bin/node bin/flashscan.mjs preflight --config /etc/flashscan/config.json
-unset BASE_RPC_URL
+sudo systemd-run --wait --pipe --collect \
+  --property=User=flashscan --property=Group=flashscan \
+  --property=WorkingDirectory=/srv/flashscan \
+  --property=EnvironmentFile=/etc/flashscan/rpc.env --property=UMask=0077 \
+  /usr/bin/flock -n /var/lib/flashscan/.writer.lock \
+  /usr/bin/node /srv/flashscan/bin/flashscan.mjs preflight --config /etc/flashscan/config.json
 sudo systemctl start flashscan.service
 sudo journalctl -u flashscan.service --utc -n 50
 ```
 
-That preflight assumes the local sudo policy allows preserving
-`BASE_RPC_URL`. For the public fallback, omit `--preserve-env=BASE_RPC_URL`.
-The service lock is advisory. Use the same lock for manual commands that use
-the service journal. Never remove the lock file while a process may hold it.
+The service's `flock` is advisory. Use the same lock for manual commands
+that use the service journal. Keep the lock file in place while a process
+may hold it. The CLI also maintains a separate PID-based writer lock in the
+data directory and reclaims it after a dead writer. [CLI writer lock](../src/cli.mjs#L50)
 
 To pause, stop the timer and then the service. Start a new observation and
 resume the timer after maintenance. Run `daemon-reload` after changing unit
@@ -253,11 +289,13 @@ schedule a one-shot cutoff before enabling the observation timer. The
 cutoff stops future scans and leaves an active scan to finish. Re-arm the
 cutoff after a reboot because transient units are runtime state.
 
-```sh
+```bash
+read -r -p 'Planned UTC stop (YYYY-MM-DD HH:MM:SS UTC): ' END_UTC
 systemd-analyze calendar "$END_UTC"
 sudo systemd-run --unit=flashscan-observation-stop --on-calendar="$END_UTC" \
   /usr/bin/systemctl disable --now flashscan.timer
-date -u '+%Y-%m-%d %H:%M:%S UTC'
+START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+printf 'Observation start: %s\n' "$START_UTC"
 sudo systemctl enable --now flashscan.timer
 systemctl list-timers flashscan.timer
 ```
@@ -267,7 +305,9 @@ finish within the unit's five-minute timeout. The explicit disable below
 also works when ending early. Check service state before export.
 Set `START_UTC` and `END_UTC` to the recorded window boundaries using the
 format printed by `date`. Run the locked CSV export above and retain the
-JSON stdout as well as the raw JSONL. Save the unit log locally with
+JSON stdout as well as the raw JSONL. The export covers the full journal,
+so use the recorded window boundaries when calculating observation
+coverage. Save the unit log locally with
 restricted permissions and review it for sensitive material before sharing.
 
 ```sh
@@ -288,6 +328,10 @@ scan snapshots. Record busy skips and downtime as coverage gaps. A
 successful oneshot normally returns to inactive. Pending rechecks resume
 from the retained journal and measure actual later observed blocks,
 sometimes well past the target offset.
+
+Realized live profit is zero. The shipped evidence has no multi-day
+observation history, and passing tests establishes no profitability.
+[Smoke evidence index](SMOKE-EVIDENCE.md)
 
 Retain the revision, effective redacted settings, UTC window, JSONL,
 exported reports and log coverage. Use report `rpcAttempts`,

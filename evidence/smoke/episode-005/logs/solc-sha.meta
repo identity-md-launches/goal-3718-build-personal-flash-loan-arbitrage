@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:17.269Z
+command=sha256sum test/scratch/episode-005/solc-0.8.30 
+end_utc=2026-12-10T11:53:17.305Z
+exit=0

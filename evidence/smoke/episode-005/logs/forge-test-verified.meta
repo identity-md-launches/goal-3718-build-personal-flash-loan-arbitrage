@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:54:25.550Z
+command=env FLASHSCAN_FORK=0 forge test --offline --use test/scratch/episode-005/solc-0.8.30 --out test/scratch/episode-005/out-verified --cache-path test/scratch/episode-005/cache-verified 
+end_utc=2026-12-10T11:54:25.691Z
+exit=0

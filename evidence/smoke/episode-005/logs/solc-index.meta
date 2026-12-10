@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:52:56.600Z
+command=curl -fsSL --max-time 40 -o test/scratch/episode-005/solc-list.json https://binaries.soliditylang.org/linux-amd64/list.json 
+end_utc=2026-12-10T11:52:56.723Z
+exit=0

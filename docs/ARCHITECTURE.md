@@ -155,12 +155,6 @@ decodeQuote(result: Hex): SwapQuote;
 buildLiquidityCall(args: { morpho: Address; weth: Address }): Call;
 decodeLiquidity(result: Hex): bigint;
 
-// src/adapters/feeOracle.mjs
-buildL1FeeCall(args: { oracle: Address; unsignedTx: Hex }): Call;
-decodeL1Fee(result: Hex): bigint;
-buildOperatorFeeCall(args: { oracle: Address; gasUsed: bigint }): Call;
-decodeOperatorFee(result: Hex): bigint;
-
 // src/adapters/multicall.mjs
 buildAggregate3Call(args: { multicall: Address;
   calls: (Call & { allowFailure: boolean })[] }): Call;
@@ -185,8 +179,9 @@ The local executor uses `flashLoan(address,uint256,bytes)`, implements
 
 ```ts
 // src/cost.mjs
-type TxEnvelope = { to: Address; nonce: bigint; gasLimit: bigint;
-  maxFeePerGas: bigint; maxPriorityFeePerGas: bigint; value: bigint; data: Hex };
+type TxEnvelope = { chainId: bigint; accessList: []; to: Address;
+  nonce: bigint; gasLimit: bigint; maxFeePerGas: bigint;
+  maxPriorityFeePerGas: bigint; value: bigint; data: Hex };
 type GasMeasurement = {
   gasUsed: bigint; source: "forkTransaction" | "pinnedEstimateGas";
   sourceBlockHash: Hash;
@@ -195,10 +190,14 @@ type Cost = {
   loanFeeWei: bigint | null; gasUsed: bigint | null;
   gasSource: GasMeasurement["source"] | null; gasSourceBlockHash: Hash | null;
   gasWithMargin: bigint | null; baseFeePerGasWei: bigint | null;
-  priorityFeePerGasWei: bigint; l2BaseFeeWei: bigint | null;
+  configuredPriorityFeePerGasWei: bigint; priorityFeePerGasWei: bigint | null;
+  calldataGasFloor: bigint | null; l2BaseFeeWei: bigint | null;
   l2PriorityFeeWei: bigint | null; l1FeeWei: bigint | null;
   l1FeeWithMarginWei: bigint | null; operatorFeeWei: bigint | null;
   txEnvelope: TxEnvelope | null; serializedTxBytes: number | null;
+  l1FeeMethod: "getL1FeeUpperBound(uint256)"; l1FeeInputBytes: number | null;
+  l1FeeOracleSignatureBytes: number; l1FeeSignedSizeBoundBytes: number | null;
+  operatorFeeMethod: "getOperatorFee(uint256)";
   gasSafetyMarginBps: number; l1FeeSafetyMarginBps: number;
   totalCostWei: bigint | null; incomplete: boolean; missing: string[];
 };
@@ -213,18 +212,25 @@ estimateCost(args: {
 The execution inputs provider requires a validated
 `out/FlashArb.sol/FlashArb.json` with `storageLayout`.
 Use the [offline build checklist](OPERATIONS.md#quickstart-from-the-checkout)
-before costing. Gas should represent the full transaction, including
-intrinsic gas, callbacks, approvals, swaps and repayment. Keep fork setup
-gas separate. Apply the gas margin before computing the base fee, effective
-tip and operator fee. Record the transaction assumptions and the block hash
-of the measurement and fee reads.
+before costing. The provider checks zero starting WETH and intermediate
+inventory and requires the pinned call's returned after-repayment WETH
+to equal the second quoted output minus principal. It estimates the full
+swap and repayment transaction, including intrinsic gas. Constructor
+setup gas is excluded. [Inventory](../src/execution.mjs#L398) ·
+[Simulation and gas](../src/execution.mjs#L429)
 
-The cost shape above describes the starting source. Its unsigned
-`getL1Fee(bytes)` input and percentage markup leave the signature and
-compression allowance unresolved. Before treating cost as complete, verify
-a pinned conservative L1 bound, effective tip, adequate gas limit and the
-remaining [cost inputs](ECONOMICS.md#costs-in-integer-units). Missing or
-unverified inputs leave usable total cost and net unknown.
+The cost module requires positive full transaction gas at or above the
+calldata floor and a matching quote and measurement hash. It prices padded
+gas at the block base fee and the effective tip, the lesser of the
+priority cap and the fee cap less base fee. The oracle reads use the
+same pin. The L1 method is `getL1FeeUpperBound(uint256)` with the unsigned
+serialized type-2 length. The oracle accounts for signature overhead.
+The L1 margin applies to the returned bound. `getOperatorFee(uint256)`
+takes padded gas. Missing inputs leave `totalCostWei` and `netWei` null.
+[Gas checks](../src/cost.mjs#L117) · [Tip checks](../src/cost.mjs#L150) ·
+[Oracle calls and total](../src/cost.mjs#L169) ·
+[Scan net gate](../src/scan.mjs#L243) ·
+[Cost inputs and units](ECONOMICS.md#costs-in-integer-units)
 
 ### Scan
 
@@ -306,6 +312,8 @@ type QuoteEvaluation = {
   secondPool: Address; amountInWei: bigint; lenderLiquidityWei: bigint | null;
   firstQuote: SwapQuote | null; secondQuote: SwapQuote | null;
   grossDeltaWei: bigint | null; cost: Cost | null; netWei: bigint | null;
+  execution?: { gas: GasMeasurement | null; tx: TxEnvelope | null;
+    provenance: object | null; incomplete: boolean; missing: string[] };
   minNetMarginWei: bigint; qualifies: boolean; error: string | null;
 };
 type QuoteRecord = RecordBase & QuoteEvaluation & {
@@ -358,7 +366,7 @@ declaration. Reports also show zero realized live profit when it is absent.
 ```ts
 // src/report.mjs
 type Report = {
-  quoteCount: number;
+  quoteCount: number; quotes: QuoteRecord[];
   qualifyingAlternatives: QuoteRecord[];
   rechecks: DelayedRecheckRecord[];
   forkSimulations: ForkSimulatedRecord[];
@@ -381,15 +389,23 @@ main(argv?: string[], io?: {
 then breaks equal-net ties by quote ID. Keep quote observations, delayed
 rechecks, fork simulations and zero live results visible under their own
 record kinds. Report RPC attempts and any unknown pricing independently.
-`renderCsv` returns UTF-8 CSV text with a header, escaping fields per CSV
-rules. Header in order is
-`kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status`.
-Use blank cells for unavailable fields. Include qualifying alternatives,
-rechecks, simulations and a zero-live summary row.
+`renderCsv` exports all deduplicated quotes, delayed rechecks and fork
+outcomes, then appends the zero-live row with coverage and RPC totals.
+`reported_qualifies` retains the journal flag, `qualifies` reflects the
+report's checks and `selected` identifies the best quote per group.
+Unavailable fields are blank. The fork delta has its own column and
+excludes execution fees. [Row mapping](../src/report.mjs#L348) ·
+[Summary row](../src/report.mjs#L407)
+
+The [48-column header](../src/report.mjs#L5) is:
+
+```csv
+kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status,qualifies,reported_qualifies,selected,exclusive_group_id,canonicality,missing_cost,validation_errors,error,first_amount_out,second_amount_out,loan_fee_wei,l2_base_fee_wei,l2_priority_fee_wei,l1_data_fee_wei,operator_fee_wei,total_cost_wei,fork_delta_weth_wei,original_quote_id,original_canonical,recheck_offset_blocks,recheck_target_block,recorded_at,coverage_first_recorded_at,coverage_last_recorded_at,coverage_observed_utc_days,coverage_distinct_block_count,coverage_distinct_snapshot_count,coverage_first_block,coverage_last_block,journal_first_recorded_at,journal_last_recorded_at,scan_distinct_block_count,scan_first_block,scan_last_block,rpc_attempts,rpc_priced_attempts,rpc_unpriced_attempts,rpc_spend_nano_usd,rpc_unpriced_run_count
+```
 
 ```text
 flashscan preflight [--config path]
-flashscan scan [--config path]
+flashscan scan [--config path] [--once]
 flashscan report [--config path] [--csv path]
 flashscan fork-test --quote-id id [--config path]
 ```
@@ -431,7 +447,7 @@ Fork test environment:
 | `FLASHSCAN_FORK_BLOCK_HASH` | Expected canonical Base block hash. |
 | `FLASHSCAN_FORK_FIRST_POOL`, `FLASHSCAN_FORK_SECOND_POOL` | Ordered verified pool addresses from the selected quote. |
 | `FLASHSCAN_FORK_AMOUNT_WEI` | Requested WETH principal in decimal base units. |
-| `FLASHSCAN_FORK_MIN_FIRST_OUT`, `FLASHSCAN_FORK_MIN_FINAL_OUT` | Positive decimal minimums in the corresponding token's base units. The final minimum covers principal and verified loan fee. |
+| `FLASHSCAN_FORK_MIN_FIRST_OUT`, `FLASHSCAN_FORK_MIN_FINAL_OUT` | Positive decimal minimums in the corresponding token's base units. The managed CLI takes the first quoted output and the greater of the second quoted output and principal plus the configured margin. The verified loan fee is zero. [Managed floors](../src/fork/result.mjs#L59) |
 | `FLASHSCAN_FORK_REGISTRY_PATH` | Registry file below `src/registry/` with Foundry read permission. Copying a custom registry into that directory is an owner operation. |
 
 The CLI starts an ephemeral loopback Anvil fork at the requested Base block
@@ -439,7 +455,9 @@ through a read-only, rate-limited and budgeted upstream proxy. Check the
 pinned block hash locally and at the source, before and after execution. Do
 not forward transaction submission, mining or state mutation methods to
 upstream. Run the Forge test with local execution and clean up the temporary
-processes. The explicit opt-in harness can also use a read-only archive
+processes. The managed Forge child uses the
+[regular compiler cache](OPERATIONS.md#quickstart-from-the-checkout).
+The explicit opt-in harness can also use a read-only archive
 endpoint directly through Forge's local EVM. Use the managed wrapper for
 canonical per-state reads, shared RPC accounting and sanitized failures.
 [Direct Forge limits](OPERATIONS.md#reproduce-a-local-fork-result)
@@ -452,7 +470,7 @@ FLASHSCAN_FORK=1 forge test --offline --no-storage-caching --match-path contract
 Set the remaining variables in the table before invoking that command. For the CLI path, pass the selected journal quote ID:
 
 ```sh
-node bin/flashscan.mjs fork-test --config config/config.example.json --quote-id "$QUOTE_ID"
+node bin/flashscan.mjs fork-test --config data/config.json --quote-id "$QUOTE_ID"
 ```
 
 The Forge test emits a single console line prefixed `FLASHSCAN_FORK_RESULT `,
@@ -471,21 +489,26 @@ type ForkResult = {
 };
 ```
 
-Integer strings are base 10. A reverted path has no measured post-repayment
+Integer strings are base 10. For a repaid managed result the parser
+requires zero starting WETH and final WETH equal to the quote's second
+output less principal. [Managed result validation](../src/fork/result.mjs#L91)
+A reverted path has no measured post-repayment
 balance or delta. A wrapper failure before the harness returns emits
 `unavailable` for the selected quote. An internal gas measurement can help
 diagnosis, but use `null` for `gasUsed` and `gasSource` unless the
 measurement covers the complete transaction. Keep liquidity and pool balances
 unaltered in economic tests. Separate unit-test mocks from fork evidence.
-Select execution ABIs from the captured deployment interfaces, including
-the correct Slipstream router deadline and the exact Uni router variant.
-[Slipstream router interface](https://github.com/aerodrome-finance/slipstream/blob/main/contracts/periphery/interfaces/ISwapRouter.sol)
+The executor uses the shared direct pool `swap` ABI and
+`uniswapV3SwapCallback` for both venues. The harness verifies each pool
+with its venue-specific factory key. [Direct pool interface](../contracts/src/FlashArb.sol#L14) ·
+[Swap callback](../contracts/src/FlashArb.sol#L127) ·
+[Fork pool checks](../contracts/test/BaseFork.t.sol#L191)
 
 ## Owner operation
 
-Run from the checkout root with Node 22+ and Foundry installed. Run
-`npm test` and `forge build --offline` using the pinned compiler. Run
-`npm run test:sol` for the offline Solidity suite, with fork opt-in unset.
+Run from the checkout root with Node and Foundry on PATH. Provision the
+compiler in Forge's regular cache and build with `storageLayout` as shown
+in the [Linux quickstart](OPERATIONS.md#quickstart-from-the-checkout).
 Copy the example settings to an owner-controlled path and supply an archive
 provider through `BASE_RPC_URL` when running historical fork tests. Run
 `preflight` before starting observation. Preserve `data/` and use the same
@@ -501,6 +524,5 @@ Node paths, restrict access to the environment file, and use a systemd timer to
 start that same service after boot and periodically thereafter. On restart,
 systemd starts another bounded invocation and the journal retains prior
 observations. Review observations with the `report` command and keep any
-server charges separate from the per-request RPC pricing. A successful test
-suite validates behavior under its fixtures. Profitability requires actual
-economic observations and may remain zero.
+server charges separate from the per-request RPC pricing. Passing tests
+establishes no profitability.

@@ -1,0 +1,14 @@
+v22.23.5
+(node:47) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+10.9.9
+forge Version: 1.9.0
+Commit SHA: 6056c5845d34205a83cf7108042adb137325c9df
+Build Timestamp: 2026-11-02T20:28:32.434285913Z (1793651312)
+Build Profile: dist
+anvil Version: 1.9.0
+Commit SHA: 6056c5845d34205a83cf7108042adb137325c9df
+Build Timestamp: 2026-11-02T20:28:32.434285913Z (1793651312)
+Build Profile: dist
+solc, the solidity compiler commandline interface
+Version: 0.8.30+commit.73712a01.Linux.g++

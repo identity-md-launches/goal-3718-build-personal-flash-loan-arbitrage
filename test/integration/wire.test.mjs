@@ -64,6 +64,7 @@ test('OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, d
   assert.equal(preflight.ready, true);
   assert.equal(preflight.rpcChainId, '8453');
   assert.equal(preflight.checks.filter(check => check.status !== 'ok')[0].name, 'executionCost');
+  const scanStart = fixture.requests.length;
 
   fixture.mode = 'gain';
   const scan = await invoke('scan', { overrides, flags: ['--once'] });
@@ -79,7 +80,7 @@ test('OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, d
   assert.equal(quote.cost.l1FeeInputBytes, quote.cost.serializedTxBytes);
   assert.equal(quote.cost.l1FeeOracleSignatureBytes, 68);
   assert.equal(quote.cost.l1FeeSignedSizeBoundBytes, quote.cost.serializedTxBytes + 68);
-  const l1Calls = fixture.requests.filter(({ method, params }) => method === 'eth_call' &&
+  const l1Calls = fixture.requests.slice(scanStart).filter(({ method, params }) => method === 'eth_call' &&
     params[0].data.startsWith(selector(quote.cost.l1FeeMethod)));
   assert.equal(l1Calls.length, 2);
   assert.deepEqual(decodeCall(quote.cost.l1FeeMethod, l1Calls[0].params[0].data),
@@ -149,10 +150,37 @@ test('OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, d
   assert.equal(runs.length, 7);
   assert.equal(new Set(runs.map(row => row.runId)).size, 7);
   assert(runs.every(row => row.id === row.runId && row.schemaVersion === 1 && row.time));
-  const lines = readFileSync(join(dir, 'result.csv'), 'utf8');
-  assert.match(lines, /,incomplete\r?\n/);
-  assert.match(lines, /,orphaned\r?\n/);
-  assert.match(lines, /realized_live,,,,,,,0,no_live_trades/);
+  const [header, ...rows] = readFileSync(join(dir, 'result.csv'), 'utf8').trimEnd().split(/\r?\n/);
+  const columns = header.split(',');
+  const field = (row, name) => row[columns.indexOf(name)];
+  const fields = rows.map(row => Array.from(row.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^",]*)/g), match => match[1]));
+  const recheckStatuses = fields.filter(row => field(row, 'kind') === 'delayed_recheck')
+    .map(row => field(row, 'status'));
+  assert(recheckStatuses.includes('incomplete'));
+  assert(recheckStatuses.includes('orphaned'));
+  const realized = fields.find(row => field(row, 'kind') === 'realized_live');
+  assert.equal(field(realized, 'net_wei'), '0');
+  assert.equal(field(realized, 'status'), 'no_live_trades');
+});
+
+test('OFFLINE preflight requires the pricing oracle bound at the canonical snapshot', async t => {
+  const { fixture, invoke } = await workspace(t);
+  fixture.head(100);
+  fixture.badUpperBound = true;
+  const result = await invoke('preflight', { exit: 1 });
+  const check = name => result.checks.find(row => row.name === name);
+  assert.equal(result.ready, false);
+  assert.equal(check('feeOracle.l1Fee').status, 'ok');
+  assert.equal(check('feeOracle.l1FeeUpperBound').status, 'unavailable');
+  assert.match(check('executionCost').detail, /Costing cannot be complete.*getL1FeeUpperBound/);
+  const [aggregate] = fixture.requests.filter(({ method, params }) => method === 'eth_call' &&
+    params[0].data.startsWith(selector('aggregate3((address,bool,bytes)[])')));
+  const [reads] = decodeCall('aggregate3((address,bool,bytes)[])', aggregate.params[0].data);
+  const signature = 'getL1FeeUpperBound(uint256)';
+  const [oracle, , data] = reads.find(([, , calldata]) => calldata.startsWith(selector(signature)));
+  assert.equal(oracle.toLowerCase(), defaultRegistry.feeOracle.address.toLowerCase());
+  assert.deepEqual(decodeCall(signature, data), [600n]);
+  assert.deepEqual(aggregate.params[1], { blockHash: hash(100), requireCanonical: true });
 });
 
 test('OFFLINE fee failures stay unpriced through new quotes and delayed rechecks', async t => {

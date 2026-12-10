@@ -1,0 +1,8 @@
+2026-12-10T11:55:57Z node bin/flashscan.mjs preflight --config test/scratch/final-repaired/config.json
+2026-12-10T11:56:06Z exit=0
+2026-12-10T11:56:06Z node bin/flashscan.mjs scan --once --config test/scratch/final-repaired/config.json
+2026-12-10T11:56:17Z exit=0
+2026-12-10T11:56:17Z node bin/flashscan.mjs report --config test/scratch/final-repaired/config.json --csv evidence/smoke/final-repaired/report.csv
+2026-12-10T11:56:18Z exit=0
+2026-12-10T11:56:18Z node bin/flashscan.mjs fork-test --config test/scratch/final-repaired/config.json --quote-id 5173b7108c92aa25bf7d6776aec0c240869b934b03f89e8445b1b76451a70a0e
+2026-12-10T11:56:57Z exit=0

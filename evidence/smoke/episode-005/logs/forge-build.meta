@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:52:59.068Z
+command=env FOUNDRY_OUT=test/scratch/episode-005/out FOUNDRY_CACHE_PATH=test/scratch/episode-005/cache forge build --offline --extra-output storageLayout 
+end_utc=2026-12-10T11:53:01.472Z
+exit=0

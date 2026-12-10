@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:58.971Z
+command=env TMPDIR=test/scratch/episode-005/tmp node --test test/integration/wire.test.mjs 
+end_utc=2026-12-10T11:53:59.616Z
+exit=1

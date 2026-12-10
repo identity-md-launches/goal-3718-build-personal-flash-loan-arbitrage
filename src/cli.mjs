@@ -158,7 +158,7 @@ function forkRecord(result, quote) {
     gas: result.gasUsed == null || result.gasSource == null ? null : {
       gasUsed: BigInt(result.gasUsed), source: result.gasSource,
       sourceBlockHash: quote.snapshot.hash,
-    }, cost: result.cost ?? null, error: result.error ?? null,
+    }, gasMissing: result.gasMissing ?? null, cost: result.cost ?? null, error: result.error ?? null,
   };
 }
 function forkFailure(quote, message) {

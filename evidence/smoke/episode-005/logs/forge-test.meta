@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:01.475Z
+command=env FLASHSCAN_FORK=0 FOUNDRY_OUT=test/scratch/episode-005/out FOUNDRY_CACHE_PATH=test/scratch/episode-005/cache forge test --offline 
+end_utc=2026-12-10T11:53:01.620Z
+exit=0

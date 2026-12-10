@@ -1,0 +1,1976 @@
+(node:5) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> flashscan@0.0.0 test
+> node --test 'test/**/*.test.mjs'
+
+(node:19) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:26) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: replays uniswapV3 factory lookup and saved quote for 0x6c561B446416E1A00E8E93E221854d6eA4171372
+ok 1 - replays uniswapV3 factory lookup and saved quote for 0x6c561B446416E1A00E8E93E221854d6eA4171372
+  ---
+  duration_ms: 4.367776
+  type: 'test'
+  ...
+# Subtest: replays uniswapV3 factory lookup and saved quote for 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1
+ok 2 - replays uniswapV3 factory lookup and saved quote for 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1
+  ---
+  duration_ms: 0.674804
+  type: 'test'
+  ...
+# Subtest: replays slipstream factory lookup and saved quote for 0xb2cc224c1c9feE385f8ad6a55b4d94E92359DC59
+ok 3 - replays slipstream factory lookup and saved quote for 0xb2cc224c1c9feE385f8ad6a55b4d94E92359DC59
+  ---
+  duration_ms: 1.884045
+  type: 'test'
+  ...
+# Subtest: replays slipstream factory lookup and saved quote for 0x70aCDF2Ad0bf2402C957154f944c19Ef4e1cbAE1
+ok 4 - replays slipstream factory lookup and saved quote for 0x70aCDF2Ad0bf2402C957154f944c19Ef4e1cbAE1
+  ---
+  duration_ms: 0.621901
+  type: 'test'
+  ...
+# Subtest: cross-venue calldata and tampered selectors fail signature verification
+ok 5 - cross-venue calldata and tampered selectors fail signature verification
+  ---
+  duration_ms: 0.636966
+  type: 'test'
+  ...
+# Subtest: builders encode an explicit price limit and distinguish a signed spacing word from a fee
+ok 6 - builders encode an explicit price limit and distinguish a signed spacing word from a fee
+  ---
+  duration_ms: 0.696407
+  type: 'test'
+  ...
+# Subtest: quote and factory decoders reject malformed payloads
+ok 7 - quote and factory decoders reject malformed payloads
+  ---
+  duration_ms: 1.368169
+  type: 'test'
+  ...
+# Subtest: replays the captured WETH balanceOf(Morpho) read
+ok 8 - replays the captured WETH balanceOf(Morpho) read
+  ---
+  duration_ms: 0.649364
+  type: 'test'
+  ...
+# Subtest: oracle adapters use captured ABI signatures and preserve a valid zero fee
+ok 9 - oracle adapters use captured ABI signatures and preserve a valid zero fee
+  ---
+  duration_ms: 1.683985
+  type: 'test'
+  ...
+# Subtest: Multicall3 preserves caller order, failure flags and exact return bytes
+ok 10 - Multicall3 preserves caller order, failure flags and exact return bytes
+  ---
+  duration_ms: 2.546184
+  type: 'test'
+  ...
+# (node:27) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: default registry selects the ranked Uniswap pools and Initial Slipstream CL100 pools
+ok 11 - default registry selects the ranked Uniswap pools and Initial Slipstream CL100 pools
+  ---
+  duration_ms: 28.426533
+  type: 'test'
+  ...
+# Subtest: accepts an owner selection using only Gauge Caps Slipstream pools
+ok 12 - accepts an owner selection using only Gauge Caps Slipstream pools
+  ---
+  duration_ms: 9.336938
+  type: 'test'
+  ...
+# Subtest: accepts an owner selection using only Gauges V3 Slipstream pools
+ok 13 - accepts an owner selection using only Gauges V3 Slipstream pools
+  ---
+  duration_ms: 5.004574
+  type: 'test'
+  ...
+# Subtest: rejects wrong chain
+ok 14 - rejects wrong chain
+  ---
+  duration_ms: 2.804719
+  type: 'test'
+  ...
+# Subtest: rejects unknown version
+ok 15 - rejects unknown version
+  ---
+  duration_ms: 2.53286
+  type: 'test'
+  ...
+# Subtest: rejects mismatched capture block
+ok 16 - rejects mismatched capture block
+  ---
+  duration_ms: 2.565578
+  type: 'test'
+  ...
+# Subtest: rejects unknown asset
+ok 17 - rejects unknown asset
+  ---
+  duration_ms: 2.67849
+  type: 'test'
+  ...
+# Subtest: rejects unknown token field
+ok 18 - rejects unknown token field
+  ---
+  duration_ms: 3.720008
+  type: 'test'
+  ...
+# Subtest: rejects bad decimals
+ok 19 - rejects bad decimals
+  ---
+  duration_ms: 3.662865
+  type: 'test'
+  ...
+# Subtest: rejects missing evidence
+ok 20 - rejects missing evidence
+  ---
+  duration_ms: 4.617213
+  type: 'test'
+  ...
+# Subtest: rejects unrelated evidence
+ok 21 - rejects unrelated evidence
+  ---
+  duration_ms: 3.064312
+  type: 'test'
+  ...
+# Subtest: rejects unknown pool address
+ok 22 - rejects unknown pool address
+  ---
+  duration_ms: 3.071154
+  type: 'test'
+  ...
+# Subtest: rejects unknown pool venue
+ok 23 - rejects unknown pool venue
+  ---
+  duration_ms: 5.51782
+  type: 'test'
+  ...
+# Subtest: rejects incorrect captured fee
+ok 24 - rejects incorrect captured fee
+  ---
+  duration_ms: 3.171177
+  type: 'test'
+  ...
+# Subtest: rejects uint24 overflow
+ok 25 - rejects uint24 overflow
+  ---
+  duration_ms: 3.831034
+  type: 'test'
+  ...
+# Subtest: rejects incorrect captured spacing
+ok 26 - rejects incorrect captured spacing
+  ---
+  duration_ms: 2.780068
+  type: 'test'
+  ...
+# Subtest: rejects int24 overflow
+ok 27 - rejects int24 overflow
+  ---
+  duration_ms: 12.018389
+  type: 'test'
+  ...
+# Subtest: rejects nonpositive spacing
+ok 28 - rejects nonpositive spacing
+  ---
+  duration_ms: 4.147438
+  type: 'test'
+  ...
+# Subtest: rejects reversed token order
+ok 29 - rejects reversed token order
+  ---
+  duration_ms: 3.773936
+  type: 'test'
+  ...
+# Subtest: rejects capture without WETH
+ok 30 - rejects capture without WETH
+  ---
+  duration_ms: 6.720115
+  type: 'test'
+  ...
+# Subtest: rejects duplicate case-insensitive pool address
+ok 31 - rejects duplicate case-insensitive pool address
+  ---
+  duration_ms: 3.956537
+  type: 'test'
+  ...
+# Subtest: rejects over the pool cap
+ok 32 - rejects over the pool cap
+  ---
+  duration_ms: 3.542256
+  type: 'test'
+  ...
+# Subtest: rejects unknown factory
+ok 33 - rejects unknown factory
+  ---
+  duration_ms: 3.19137
+  type: 'test'
+  ...
+# Subtest: rejects factory and quoter from different generations
+ok 34 - rejects factory and quoter from different generations
+  ---
+  duration_ms: 4.316256
+  type: 'test'
+  ...
+# Subtest: rejects pools from different generations
+ok 35 - rejects pools from different generations
+  ---
+  duration_ms: 7.438348
+  type: 'test'
+  ...
+# Subtest: rejects unknown oracle
+ok 36 - rejects unknown oracle
+  ---
+  duration_ms: 7.142362
+  type: 'test'
+  ...
+# Subtest: rejects unknown multicall
+ok 37 - rejects unknown multicall
+  ---
+  duration_ms: 4.212358
+  type: 'test'
+  ...
+# Subtest: rejects unsupported loan fee
+ok 38 - rejects unsupported loan fee
+  ---
+  duration_ms: 5.232898
+  type: 'test'
+  ...
+# (node:28) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: settings: strict units, URL policy, duplicate and bound validation
+ok 39 - settings: strict units, URL policy, duplicate and bound validation
+  ---
+  duration_ms: 22.075762
+  type: 'test'
+  ...
+# Subtest: usage and invalid config return 2 without a journal
+ok 40 - usage and invalid config return 2 without a journal
+  ---
+  duration_ms: 2.55234
+  type: 'test'
+  ...
+# Subtest: preflight rejects wrong chain before state reads
+ok 41 - preflight rejects wrong chain before state reads
+  ---
+  duration_ms: 0.945306
+  type: 'test'
+  ...
+# Subtest: CLI preflight persists wrong-chain result and returns runtime exit 1
+ok 42 - CLI preflight persists wrong-chain result and returns runtime exit 1
+  ---
+  duration_ms: 6.922529
+  type: 'test'
+  ...
+# Subtest: preflight marks unavailable pinned reads and remains unready
+ok 43 - preflight marks unavailable pinned reads and remains unready
+  ---
+  duration_ms: 16.2663
+  type: 'test'
+  ...
+# Subtest: redactor removes provider credentials but preserves evidence links
+ok 44 - redactor removes provider credentials but preserves evidence links
+  ---
+  duration_ms: 0.86061
+  type: 'test'
+  ...
+# Subtest: batch facade dispatches each RPC item through the shared item limiter
+ok 45 - batch facade dispatches each RPC item through the shared item limiter
+  ---
+  duration_ms: 0.422111
+  type: 'test'
+  ...
+# Subtest: single writer lock rejects overlap and recovers a dead PID
+ok 46 - single writer lock rejects overlap and recovers a dead PID
+  ---
+  duration_ms: 0.815348
+  type: 'test'
+  ...
+# Subtest: scan dispatch binds execution provider, persists one run, attempts and pricing
+ok 47 - scan dispatch binds execution provider, persists one run, attempts and pricing
+  ---
+  duration_ms: 8.412981
+  type: 'test'
+  ...
+# Subtest: report reads local records, writes CSV, and records zero RPC attempts
+ok 48 - report reads local records, writes CSV, and records zero RPC attempts
+  ---
+  duration_ms: 5.187803
+  type: 'test'
+  ...
+# Subtest: fork-test dispatch emits one JSON object and persists simulation
+ok 49 - fork-test dispatch emits one JSON object and persists simulation
+  ---
+  duration_ms: 8.74384
+  type: 'test'
+  ...
+# Subtest: fork-test unavailable still emits one JSON object and exits 1
+ok 50 - fork-test unavailable still emits one JSON object and exits 1
+  ---
+  duration_ms: 8.304534
+  type: 'test'
+  ...
+# Subtest: runtime failures are redacted in stderr and persisted run, exit 1
+ok 51 - runtime failures are redacted in stderr and persisted run, exit 1
+  ---
+  duration_ms: 4.978171
+  type: 'test'
+  ...
+# (node:62) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: selectors
+ok 52 - selectors
+  ---
+  duration_ms: 10.099912
+  type: 'test'
+  ...
+# Subtest: signatures are canonicalized before hashing
+ok 53 - signatures are canonicalized before hashing
+  ---
+  duration_ms: 1.744823
+  type: 'test'
+  ...
+# Subtest: malformed signatures and types are rejected
+ok 54 - malformed signatures and types are rejected
+  ---
+  duration_ms: 1.77616
+  type: 'test'
+  ...
+# Subtest: ERC-20 transfer call
+ok 55 - ERC-20 transfer call
+  ---
+  duration_ms: 2.132525
+  type: 'test'
+  ...
+# Subtest: Multicall3 aggregate3 call (array of dynamic tuples)
+ok 56 - Multicall3 aggregate3 call (array of dynamic tuples)
+  ---
+  duration_ms: 1.996374
+  type: 'test'
+  ...
+# Subtest: Multicall3 aggregate3 call and return, captured from Base
+ok 57 - Multicall3 aggregate3 call and return, captured from Base
+  ---
+  duration_ms: 1.620874
+  type: 'test'
+  ...
+# Subtest: tuple parameter, with uint24 and with int24 in the same position
+ok 58 - tuple parameter, with uint24 and with int24 in the same position
+  ---
+  duration_ms: 2.162942
+  type: 'test'
+  ...
+# Subtest: negative int24
+ok 59 - negative int24
+  ---
+  duration_ms: 0.525528
+  type: 'test'
+  ...
+# Subtest: nested dynamic types: string, bytes, uint256[][], (uint8,string)[2], bytes4, bool
+ok 60 - nested dynamic types: string, bytes, uint256[][], (uint8,string)[2], bytes4, bool
+  ---
+  duration_ms: 0.963073
+  type: 'test'
+  ...
+# Subtest: nested tuple with an array of tuples, and a static fixed array
+ok 61 - nested tuple with an array of tuples, and a static fixed array
+  ---
+  duration_ms: 0.625039
+  type: 'test'
+  ...
+# Subtest: encoder rejects values that do not fit their type
+ok 62 - encoder rejects values that do not fit their type
+  ---
+  duration_ms: 1.713107
+  type: 'test'
+  ...
+# Subtest: decoder rejects malformed data
+ok 63 - decoder rejects malformed data
+  ---
+  duration_ms: 1.388415
+  type: 'test'
+  ...
+# Subtest: decoder refuses aliased offsets that expand beyond the data (ABI bomb)
+ok 64 - decoder refuses aliased offsets that expand beyond the data (ABI bomb)
+  ---
+  duration_ms: 0.354614
+  type: 'test'
+  ...
+# Subtest: round-trip at the edges of each width
+ok 65 - round-trip at the edges of each width
+  ---
+  duration_ms: 1.515941
+  type: 'test'
+  ...
+# (node:69) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: hexToBytes / bytesToHex round-trip and reject malformed hex
+ok 66 - hexToBytes / bytesToHex round-trip and reject malformed hex
+  ---
+  duration_ms: 2.437982
+  type: 'test'
+  ...
+# Subtest: integers are BigInt: quantities, bytes and coercion
+ok 67 - integers are BigInt: quantities, bytes and coercion
+  ---
+  duration_ms: 0.763873
+  type: 'test'
+  ...
+# Subtest: UTF-8 helpers are strict
+ok 68 - UTF-8 helpers are strict
+  ---
+  duration_ms: 0.356097
+  type: 'test'
+  ...
+# Subtest: EIP-55 checksum
+ok 69 - EIP-55 checksum
+  ---
+  duration_ms: 1.810585
+  type: 'test'
+  ...
+# Subtest: address validation rejects malformed input and wrong checksums
+ok 70 - address validation rejects malformed input and wrong checksums
+  ---
+  duration_ms: 0.547333
+  type: 'test'
+  ...
+# (node:78) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: keccak256 of the empty string
+ok 71 - keccak256 of the empty string
+  ---
+  duration_ms: 3.087984
+  type: 'test'
+  ...
+# Subtest: keccak256 of text
+ok 72 - keccak256 of text
+  ---
+  duration_ms: 1.984212
+  type: 'test'
+  ...
+# Subtest: keccak256 around the 136-byte rate boundary
+ok 73 - keccak256 around the 136-byte rate boundary
+  ---
+  duration_ms: 6.385285
+  type: 'test'
+  ...
+# Subtest: permutation agrees with node:crypto sha3-256 for every length 0..300
+ok 74 - permutation agrees with node:crypto sha3-256 for every length 0..300
+  ---
+  duration_ms: 91.788493
+  type: 'test'
+  ...
+# Subtest: keccak256 reads strings as hex only and rejects malformed input
+ok 75 - keccak256 reads strings as hex only and rejects malformed input
+  ---
+  duration_ms: 0.638958
+  type: 'test'
+  ...
+# (node:84) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RLP standard examples
+ok 76 - RLP standard examples
+  ---
+  duration_ms: 1.43339
+  type: 'test'
+  ...
+# Subtest: RLP length forms at their boundaries
+ok 77 - RLP length forms at their boundaries
+  ---
+  duration_ms: 1.093401
+  type: 'test'
+  ...
+# Subtest: RLP encode rejects malformed items
+ok 78 - RLP encode rejects malformed items
+  ---
+  duration_ms: 0.820685
+  type: 'test'
+  ...
+# Subtest: RLP decode round-trips and is strict
+ok 79 - RLP decode round-trips and is strict
+  ---
+  duration_ms: 0.959626
+  type: 'test'
+  ...
+# (node:85) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: type-2 transactions mined on Base serialize to their exact raw bytes
+ok 80 - type-2 transactions mined on Base serialize to their exact raw bytes
+  ---
+  duration_ms: 7.073316
+  type: 'test'
+  ...
+# Subtest: without a signature a full-length placeholder is used
+ok 81 - without a signature a full-length placeholder is used
+  ---
+  duration_ms: 2.558604
+  type: 'test'
+  ...
+# Subtest: access list and placeholder signature: RLP layout cross-checked with cast
+ok 82 - access list and placeholder signature: RLP layout cross-checked with cast
+  ---
+  duration_ms: 6.85904
+  type: 'test'
+  ...
+# Subtest: contract creation and defaults
+ok 83 - contract creation and defaults
+  ---
+  duration_ms: 0.989486
+  type: 'test'
+  ...
+# Subtest: malformed transactions and signatures are rejected
+ok 84 - malformed transactions and signatures are rejected
+  ---
+  duration_ms: 2.685707
+  type: 'test'
+  ...
+# (node:102) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: serialize the exact unsigned Base envelope for short and long calldata
+ok 85 - serialize the exact unsigned Base envelope for short and long calldata
+  ---
+  duration_ms: 3.121389
+  type: 'test'
+  ...
+# Subtest: costs the 40-byte unsigned transaction with both markups and a nonzero operator fee
+ok 86 - costs the 40-byte unsigned transaction with both markups and a nonzero operator fee
+  ---
+  duration_ms: 5.415748
+  type: 'test'
+  ...
+# Subtest: costs the 102-byte unsigned transaction with both markups and a nonzero operator fee
+ok 87 - costs the 102-byte unsigned transaction with both markups and a nonzero operator fee
+  ---
+  duration_ms: 0.684133
+  type: 'test'
+  ...
+# Subtest: fee methods match the captured ABI
+ok 88 - fee methods match the captured ABI
+  ---
+  duration_ms: 0.363076
+  type: 'test'
+  ...
+# Subtest: price the captured 600-byte input with the recorded bound and zero operator fee
+ok 89 - price the captured 600-byte input with the recorded bound and zero operator fee
+  ---
+  duration_ms: 1.404553
+  type: 'test'
+  ...
+# Subtest: the oracle includes RLP prefix growth when the signed payload crosses 255 bytes
+ok 90 - the oracle includes RLP prefix growth when the signed payload crosses 255 bytes
+  ---
+  duration_ms: 1.074457
+  type: 'test'
+  ...
+# Subtest: prices the envelope tip including max-fee headroom and counts a nonzero loan fee once
+ok 91 - prices the envelope tip including max-fee headroom and counts a nonzero loan fee once
+  ---
+  duration_ms: 0.761857
+  type: 'test'
+  ...
+# Subtest: missing gas yields an incomplete cost
+ok 92 - missing gas yields an incomplete cost
+  ---
+  duration_ms: 0.338251
+  type: 'test'
+  ...
+# Subtest: zero gas yields an incomplete cost
+ok 93 - zero gas yields an incomplete cost
+  ---
+  duration_ms: 0.597819
+  type: 'test'
+  ...
+# Subtest: negative gas yields an incomplete cost
+ok 94 - negative gas yields an incomplete cost
+  ---
+  duration_ms: 0.730799
+  type: 'test'
+  ...
+# Subtest: gas below intrinsic yields an incomplete cost
+ok 95 - gas below intrinsic yields an incomplete cost
+  ---
+  duration_ms: 0.338345
+  type: 'test'
+  ...
+# Subtest: gas above intrinsic but below the calldata floor yields an incomplete cost
+ok 96 - gas above intrinsic but below the calldata floor yields an incomplete cost
+  ---
+  duration_ms: 0.271368
+  type: 'test'
+  ...
+# Subtest: diagnostic gas yields an incomplete cost
+ok 97 - diagnostic gas yields an incomplete cost
+  ---
+  duration_ms: 0.202876
+  type: 'test'
+  ...
+# Subtest: wrong gas block yields an incomplete cost
+ok 98 - wrong gas block yields an incomplete cost
+  ---
+  duration_ms: 0.270243
+  type: 'test'
+  ...
+# Subtest: missing envelope yields an incomplete cost
+ok 99 - missing envelope yields an incomplete cost
+  ---
+  duration_ms: 0.237276
+  type: 'test'
+  ...
+# Subtest: malformed envelope yields an incomplete cost
+ok 100 - malformed envelope yields an incomplete cost
+  ---
+  duration_ms: 0.271816
+  type: 'test'
+  ...
+# Subtest: wrong envelope chain yields an incomplete cost
+ok 101 - wrong envelope chain yields an incomplete cost
+  ---
+  duration_ms: 0.238047
+  type: 'test'
+  ...
+# Subtest: nonempty access list yields an incomplete cost
+ok 102 - nonempty access list yields an incomplete cost
+  ---
+  duration_ms: 0.278774
+  type: 'test'
+  ...
+# Subtest: nonzero transaction value yields an incomplete cost
+ok 103 - nonzero transaction value yields an incomplete cost
+  ---
+  duration_ms: 0.297926
+  type: 'test'
+  ...
+# Subtest: gas limit below padded gas yields an incomplete cost
+ok 104 - gas limit below padded gas yields an incomplete cost
+  ---
+  duration_ms: 0.222091
+  type: 'test'
+  ...
+# Subtest: gas limit below calldata floor with no trusted measurement yields an incomplete cost
+ok 105 - gas limit below calldata floor with no trusted measurement yields an incomplete cost
+  ---
+  duration_ms: 0.216501
+  type: 'test'
+  ...
+# Subtest: low priority cap yields an incomplete cost
+ok 106 - low priority cap yields an incomplete cost
+  ---
+  duration_ms: 0.39077
+  type: 'test'
+  ...
+# Subtest: priority cap above max fee yields an incomplete cost
+ok 107 - priority cap above max fee yields an incomplete cost
+  ---
+  duration_ms: 0.242689
+  type: 'test'
+  ...
+# Subtest: low max fee yields an incomplete cost
+ok 108 - low max fee yields an incomplete cost
+  ---
+  duration_ms: 0.240305
+  type: 'test'
+  ...
+# Subtest: missing base fee yields an incomplete cost
+ok 109 - missing base fee yields an incomplete cost
+  ---
+  duration_ms: 1.283666
+  type: 'test'
+  ...
+# Subtest: negative gas margin yields an incomplete cost
+ok 110 - negative gas margin yields an incomplete cost
+  ---
+  duration_ms: 0.184647
+  type: 'test'
+  ...
+# Subtest: negative L1 margin yields an incomplete cost
+ok 111 - negative L1 margin yields an incomplete cost
+  ---
+  duration_ms: 0.210186
+  type: 'test'
+  ...
+# Subtest: missing loan fee yields an incomplete cost
+ok 112 - missing loan fee yields an incomplete cost
+  ---
+  duration_ms: 0.24327
+  type: 'test'
+  ...
+# Subtest: missing verified oracle yields an incomplete cost
+ok 113 - missing verified oracle yields an incomplete cost
+  ---
+  duration_ms: 0.131081
+  type: 'test'
+  ...
+# Subtest: keep independent oracle components and report missing or malformed responses
+ok 114 - keep independent oracle components and report missing or malformed responses
+  ---
+  duration_ms: 3.129318
+  type: 'test'
+  ...
+# Subtest: propagate snapshot rejection from either oracle call
+ok 115 - propagate snapshot rejection from either oracle call
+  ---
+  duration_ms: 0.687389
+  type: 'test'
+  ...
+# (node:108) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: UNIT fixture: reproduction preserves exact journal route, snapshot and base units
+ok 116 - UNIT fixture: reproduction preserves exact journal route, snapshot and base units
+  ---
+  duration_ms: 1.919162
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: reproduction refuses missing quote data or unregistered pools
+ok 117 - UNIT fixture: reproduction refuses missing quote data or unregistered pools
+  ---
+  duration_ms: 1.78964
+  type: 'test'
+  ...
+# (node:118) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: UNIT fixture: full gas, exact envelope and constructor; no public writes
+ok 118 - UNIT fixture: full gas, exact envelope and constructor; no public writes
+  ---
+  duration_ms: 34.024256
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: incorrect source hash propagates ReorgError
+ok 119 - UNIT fixture: incorrect source hash propagates ReorgError
+  ---
+  duration_ms: 1.489813
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: incorrect local hash propagates ReorgError
+ok 120 - UNIT fixture: incorrect local hash propagates ReorgError
+  ---
+  duration_ms: 1.226086
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: source reorg after estimate propagates ReorgError
+ok 121 - UNIT fixture: source reorg after estimate propagates ReorgError
+  ---
+  duration_ms: 8.474613
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: source reorg after wrapper cleanup propagates ReorgError
+ok 122 - UNIT fixture: source reorg after wrapper cleanup propagates ReorgError
+  ---
+  duration_ms: 10.766933
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: bad fork metadata hash propagates ReorgError
+ok 123 - UNIT fixture: bad fork metadata hash propagates ReorgError
+  ---
+  duration_ms: 0.708606
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: changed timestamp invalidates measurement
+ok 124 - UNIT fixture: changed timestamp invalidates measurement
+  ---
+  duration_ms: 4.884826
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: changed storage invalidates measurement
+ok 125 - UNIT fixture: changed storage invalidates measurement
+  ---
+  duration_ms: 7.607537
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: changed simulation header invalidates measurement
+ok 126 - UNIT fixture: changed simulation header invalidates measurement
+  ---
+  duration_ms: 5.323761
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: changed pool storage without changed header invalidates measurement
+ok 127 - UNIT fixture: changed pool storage without changed header invalidates measurement
+  ---
+  duration_ms: 9.760065
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: setup restoration leaves pool storage behind invalidates measurement
+ok 128 - UNIT fixture: setup restoration leaves pool storage behind invalidates measurement
+  ---
+  duration_ms: 2.847554
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: failed repayment is identifiable incomplete
+ok 129 - UNIT fixture: failed repayment is identifiable incomplete
+  ---
+  duration_ms: 4.460203
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: missing Anvil tool is identifiable incomplete
+ok 130 - UNIT fixture: missing Anvil tool is identifiable incomplete
+  ---
+  duration_ms: 0.887996
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: missing offline artifact is identifiable incomplete
+ok 131 - UNIT fixture: missing offline artifact is identifiable incomplete
+  ---
+  duration_ms: 0.378459
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: remote mutation endpoint is identifiable incomplete
+ok 132 - UNIT fixture: remote mutation endpoint is identifiable incomplete
+  ---
+  duration_ms: 0.658885
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: nonzero executor inventory is identifiable incomplete
+ok 133 - UNIT fixture: nonzero executor inventory is identifiable incomplete
+  ---
+  duration_ms: 1.692219
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: insufficient lender balance is identifiable incomplete
+ok 134 - UNIT fixture: insufficient lender balance is identifiable incomplete
+  ---
+  duration_ms: 1.792041
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: deployment reverted is identifiable incomplete
+ok 135 - UNIT fixture: deployment reverted is identifiable incomplete
+  ---
+  duration_ms: 2.452862
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: deployment runtime mismatch is identifiable incomplete
+ok 136 - UNIT fixture: deployment runtime mismatch is identifiable incomplete
+  ---
+  duration_ms: 3.31201
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: snapshot restore fails is identifiable incomplete
+ok 137 - UNIT fixture: snapshot restore fails is identifiable incomplete
+  ---
+  duration_ms: 2.011154
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: incorrect EVM beneficiary with the correct RPC header is identifiable incomplete
+ok 138 - UNIT fixture: incorrect EVM beneficiary with the correct RPC header is identifiable incomplete
+  ---
+  duration_ms: 1.993178
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: gas is not full intrinsic gas is identifiable incomplete
+ok 139 - UNIT fixture: gas is not full intrinsic gas is identifiable incomplete
+  ---
+  duration_ms: 3.020332
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: gas exceeds bound is identifiable incomplete
+ok 140 - UNIT fixture: gas exceeds bound is identifiable incomplete
+  ---
+  duration_ms: 2.288772
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: gas margin exceeds bound is identifiable incomplete
+ok 141 - UNIT fixture: gas margin exceeds bound is identifiable incomplete
+  ---
+  duration_ms: 2.86318
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: warm call falls short of quoted return is identifiable incomplete
+ok 142 - UNIT fixture: warm call falls short of quoted return is identifiable incomplete
+  ---
+  duration_ms: 4.789779
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: final padded call exceeds quoted return is identifiable incomplete
+ok 143 - UNIT fixture: final padded call exceeds quoted return is identifiable incomplete
+  ---
+  duration_ms: 3.63127
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: final padded call falls short despite clearing configured margin is identifiable incomplete
+ok 144 - UNIT fixture: final padded call falls short despite clearing configured margin is identifiable incomplete
+  ---
+  duration_ms: 3.291445
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: RPC timeout is identifiable incomplete
+ok 145 - UNIT fixture: RPC timeout is identifiable incomplete
+  ---
+  duration_ms: 403.188803
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: malformed ABI and dynamic constructor storage fail closed
+ok 146 - UNIT fixture: malformed ABI and dynamic constructor storage fail closed
+  ---
+  duration_ms: 1.261617
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: authenticate header when Anvil metadata omits its optional hash
+ok 147 - UNIT fixture: authenticate header when Anvil metadata omits its optional hash
+  ---
+  duration_ms: 4.436981
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: exact registry route and configured bigint size are required before fork
+ok 148 - UNIT fixture: exact registry route and configured bigint size are required before fork
+  ---
+  duration_ms: 1.195481
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: gross-ineligible quote avoids artifact, RPC and fork work
+ok 149 - UNIT fixture: gross-ineligible quote avoids artifact, RPC and fork work
+  ---
+  duration_ms: 0.294183
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: stale and future input errors propagate
+ok 150 - UNIT fixture: stale and future input errors propagate
+  ---
+  duration_ms: 0.511259
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: each call uses a new fork, never cached gas
+ok 151 - UNIT fixture: each call uses a new fork, never cached gas
+  ---
+  duration_ms: 9.778396
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: peer pin errors retain category without credential-bearing text
+ok 152 - UNIT fixture: peer pin errors retain category without credential-bearing text
+  ---
+  duration_ms: 0.856278
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: wrapper startup has a deadline and cannot dispatch after it
+ok 153 - UNIT fixture: wrapper startup has a deadline and cannot dispatch after it
+  ---
+  duration_ms: 40.180482
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: wrapper cannot submit a transaction to upstream
+ok 154 - UNIT fixture: wrapper cannot submit a transaction to upstream
+  ---
+  duration_ms: 1.03446
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: a successful callback cannot publish gas after teardown exhausts the deadline
+ok 155 - UNIT fixture: a successful callback cannot publish gas after teardown exhausts the deadline
+  ---
+  duration_ms: 479.860327
+  type: 'test'
+  ...
+# Subtest: UNIT fixture: local verification does not spend the upstream archive-read ceiling
+ok 156 - UNIT fixture: local verification does not spend the upstream archive-read ceiling
+  ---
+  duration_ms: 8.675982
+  type: 'test'
+  ...
+# (node:126) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: archive bridge counts each allowed item, pins state, and denies mutations and unpinned reads
+ok 157 - archive bridge counts each allowed item, pins state, and denies mutations and unpinned reads
+  ---
+  duration_ms: 17.963352
+  type: 'test'
+  ...
+# Subtest: archive bridge rejects stale historical header ranges and malformed canonical references
+ok 158 - archive bridge rejects stale historical header ranges and malformed canonical references
+  ---
+  duration_ms: 0.404818
+  type: 'test'
+  ...
+# Subtest: archive work shares the existing invocation cap
+ok 159 - archive work shares the existing invocation cap
+  ---
+  duration_ms: 1.861322
+  type: 'test'
+  ...
+# Subtest: archive error details cannot leave the bridge
+ok 160 - archive error details cannot leave the bridge
+  ---
+  duration_ms: 0.326723
+  type: 'test'
+  ...
+# Subtest: origin checks fail on a changed hash and on an incorrect height with the same hash
+ok 161 - origin checks fail on a changed hash and on an incorrect height with the same hash
+  ---
+  duration_ms: 4.583163
+  type: 'test'
+  ...
+# Subtest: origin checks bind timestamp and base fee to quote context
+ok 162 - origin checks bind timestamp and base fee to quote context
+  ---
+  duration_ms: 0.360755
+  type: 'test'
+  ...
+# Subtest: managed fork checks both origins, rejects a reorg, and closes the child after callback completion
+ok 163 - managed fork checks both origins, rejects a reorg, and closes the child after callback completion # SKIP Set FLASHSCAN_TEST_LOOPBACK=1 where loopback sockets are permitted
+  ---
+  duration_ms: 0.11691
+  type: 'test'
+  ...
+# Subtest: quote reconstruction preserves pool order and floors final minimum at principal
+ok 164 - quote reconstruction preserves pool order and floors final minimum at principal
+  ---
+  duration_ms: 0.373462
+  type: 'test'
+  ...
+# Subtest: parser verifies a single result and validates identity and actual repayment balance
+ok 165 - parser verifies a single result and validates identity and actual repayment balance
+  ---
+  duration_ms: 2.314738
+  type: 'test'
+  ...
+# Subtest: collects a labelled harness marker from a subprocess
+ok 166 - collects a labelled harness marker from a subprocess
+  ---
+  duration_ms: 46.556531
+  type: 'test'
+  ...
+# Subtest: repayment failure differs from unavailable evidence and child diagnostics are redacted
+ok 167 - repayment failure differs from unavailable evidence and child diagnostics are redacted
+  ---
+  duration_ms: 0.710527
+  type: 'test'
+  ...
+# Subtest: merged Solidity MinimumOutput marker reports safe observed values
+ok 168 - merged Solidity MinimumOutput marker reports safe observed values
+  ---
+  duration_ms: 0.956699
+  type: 'test'
+  ...
+# Subtest: timeout stops a subprocess even if it ignores TERM
+ok 169 - timeout stops a subprocess even if it ignores TERM
+  ---
+  duration_ms: 1062.232358
+  type: 'test'
+  ...
+# (node:132) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, delayed checks and damaged journal
+not ok 170 - OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, delayed checks and damaged journal
+  ---
+  duration_ms: 179.192539
+  type: 'test'
+  location: '<repo>/test/integration/wire.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /,incomplete\r?\n/. Input:
+    
+    'kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status,qualifies,reported_qualifies,selected,exclusive_group_id,canonicality,missing_cost,validation_errors,error,first_amount_out,second_amount_out,loan_fee_wei,l2_base_fee_wei,l2_priority_fee_wei,l1_data_fee_wei,operator_fee_wei,total_cost_wei,fork_delta_weth_wei,original_quote_id,original_canonical,recheck_offset_blocks,recheck_target_block,recorded_at,coverage_first_recorded_at,coverage_last_recorded_at,coverage_observed_utc_days,coverage_distinct_block_count,coverage_distinct_snapshot_count,coverage_first_block,coverage_last_block,journal_first_recorded_at,journal_last_recorded_at,scan_distinct_block_count,scan_first_block,scan_last_block,rpc_attempts,rpc_priced_attempts,rpc_unpriced_attempts,rpc_spend_nano_usd,rpc_unpriced_run_count\r\n' +
+      'quote,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10003000,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:03.200Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10000100,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:05.950Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,80165063c61604fb29950cc1408c6794237e85aa6268efa56152433aff8b1dd9,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,9b0552d20ff6bf135d15d1874b3ec7d3d4711a446ecef81181b021e6684444fa,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,d62e02cd282f1c8dc38415c099157f910c40e331479364a5f43e9f3e0b8c3158,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,12948ac1a444639b25551b1530f2145f9cafae7b6e5dd928d1b0651dec2990a6,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:11.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,41904343d9f561b9fbb7a10f00aee9031c3005fabfc5dce8b4727192af5f7bb2,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,true,1,101,2026-12-10T10:00:09.900Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,551cba7f1f61b2f49411231d4c2b0a9543f8f4b7b8fbdd5cb8186af4c6ea2945,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,true,1,101,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,f7ea963b65b14eeeb34c4d3b4c69f9c7f8c0d08045a05a5e805588544886be88,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,fbea112e897ee4e67a2ac4d9943e2ad42e8f9586ff5bae4b68ce39d910917bd7,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'realized_live,,,,,,,0,no_live_trades,,,,,,,,,,,,,,,,,,,,,,,2026-12-10T10:00:03.200Z,2026-12-10T10:00:11.850Z,2026-12-10,3,3,100,106,2026-12-10T10:00:03.200Z,2026-12-10T10:00:12.600Z,3,100,106,72,61,11,183,1\r\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status,qualifies,reported_qualifies,selected,exclusive_group_id,canonicality,missing_cost,validation_errors,error,first_amount_out,second_amount_out,loan_fee_wei,l2_base_fee_wei,l2_priority_fee_wei,l1_data_fee_wei,operator_fee_wei,total_cost_wei,fork_delta_weth_wei,original_quote_id,original_canonical,recheck_offset_blocks,recheck_target_block,recorded_at,coverage_first_recorded_at,coverage_last_recorded_at,coverage_observed_utc_days,coverage_distinct_block_count,coverage_distinct_snapshot_count,coverage_first_block,coverage_last_block,journal_first_recorded_at,journal_last_recorded_at,scan_distinct_block_count,scan_first_block,scan_last_block,rpc_attempts,rpc_priced_attempts,rpc_unpriced_attempts,rpc_spend_nano_usd,rpc_unpriced_run_count
+    quote,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10003000,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:03.200Z,,,,,,,,,,,,,,,,,
+    quote,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10000100,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:05.950Z,,,,,,,,,,,,,,,,,
+    quote,80165063c61604fb29950cc1408c6794237e85aa6268efa56152433aff8b1dd9,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    quote,9b0552d20ff6bf135d15d1874b3ec7d3d4711a446ecef81181b021e6684444fa,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    quote,d62e02cd282f1c8dc38415c099157f910c40e331479364a5f43e9f3e0b8c3158,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    quote,12948ac1a444639b25551b1530f2145f9cafae7b6e5dd928d1b0651dec2990a6,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:11.850Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,41904343d9f561b9fbb7a10f00aee9031c3005fabfc5dce8b4727192af5f7bb2,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,true,1,101,2026-12-10T10:00:09.900Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,551cba7f1f61b2f49411231d4c2b0a9543f8f4b7b8fbdd5cb8186af4c6ea2945,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,true,1,101,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,f7ea963b65b14eeeb34c4d3b4c69f9c7f8c0d08045a05a5e805588544886be88,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,fbea112e897ee4e67a2ac4d9943e2ad42e8f9586ff5bae4b68ce39d910917bd7,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    realized_live,,,,,,,0,no_live_trades,,,,,,,,,,,,,,,,,,,,,,,2026-12-10T10:00:03.200Z,2026-12-10T10:00:11.850Z,2026-12-10,3,3,100,106,2026-12-10T10:00:03.200Z,2026-12-10T10:00:12.600Z,3,100,106,72,61,11,183,1
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/test/integration/wire.test.mjs:153:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: OFFLINE fee failures stay unpriced through new quotes and delayed rechecks
+ok 171 - OFFLINE fee failures stay unpriced through new quotes and delayed rechecks
+  ---
+  duration_ms: 103.734435
+  type: 'test'
+  ...
+# Subtest: OFFLINE default four-pool scan completes at default rate and freshness with no opportunities
+ok 172 - OFFLINE default four-pool scan completes at default rate and freshness with no opportunities
+  ---
+  duration_ms: 23.038943
+  type: 'test'
+  ...
+# Subtest: OFFLINE report groups otherwise disjoint qualifying routes through nonqualifying overlapping pools
+ok 173 - OFFLINE report groups otherwise disjoint qualifying routes through nonqualifying overlapping pools
+  ---
+  duration_ms: 41.921267
+  type: 'test'
+  ...
+# Subtest: OFFLINE rechecks respect a shared RPC cap and reserve the final read
+ok 174 - OFFLINE rechecks respect a shared RPC cap and reserve the final read
+  ---
+  duration_ms: 46.235098
+  type: 'test'
+  ...
+# Subtest: OFFLINE pinned call rejection is redacted, writer lock excludes a concurrent invocation
+ok 175 - OFFLINE pinned call rejection is redacted, writer lock excludes a concurrent invocation
+  ---
+  duration_ms: 6.760625
+  type: 'test'
+  ...
+# Subtest: OFFLINE final exact-height checks discard a reorg or aged-out snapshot before writing quotes
+ok 176 - OFFLINE final exact-height checks discard a reorg or aged-out snapshot before writing quotes
+  ---
+  duration_ms: 34.881984
+  type: 'test'
+  ...
+# Subtest: OFFLINE an unserved head is reacquired once within the same budget and never mixed into quotes
+ok 177 - OFFLINE an unserved head is reacquired once within the same budget and never mixed into quotes
+  ---
+  duration_ms: 19.366694
+  type: 'test'
+  ...
+# (node:160) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every configured and exported entry resolves to its own committed Base capture block
+ok 178 - every configured and exported entry resolves to its own committed Base capture block
+  ---
+  duration_ms: 12.822801
+  type: 'test'
+  ...
+# Subtest: older owner registry entries without explicit pins still export the actual capture pins
+ok 179 - older owner registry entries without explicit pins still export the actual capture pins
+  ---
+  duration_ms: 3.971611
+  type: 'test'
+  ...
+# Subtest: rejects mismatched token capture path
+ok 180 - rejects mismatched token capture path
+  ---
+  duration_ms: 2.211513
+  type: 'test'
+  ...
+# Subtest: rejects mismatched Morpho block number
+ok 181 - rejects mismatched Morpho block number
+  ---
+  duration_ms: 1.904499
+  type: 'test'
+  ...
+# Subtest: rejects mismatched chain block hash
+ok 182 - rejects mismatched chain block hash
+  ---
+  duration_ms: 1.934133
+  type: 'test'
+  ...
+# Subtest: rejects mismatched Uniswap venue block hash
+ok 183 - rejects mismatched Uniswap venue block hash
+  ---
+  duration_ms: 2.08882
+  type: 'test'
+  ...
+# Subtest: rejects mismatched Slipstream pool block number
+ok 184 - rejects mismatched Slipstream pool block number
+  ---
+  duration_ms: 1.829505
+  type: 'test'
+  ...
+# Subtest: rejects mismatched pool capture reference
+ok 185 - rejects mismatched pool capture reference
+  ---
+  duration_ms: 1.778372
+  type: 'test'
+  ...
+# Subtest: four retained one-leg quotes replay with their own venue keys and separate capture pins
+ok 186 - four retained one-leg quotes replay with their own venue keys and separate capture pins
+  ---
+  duration_ms: 4.665767
+  type: 'test'
+  ...
+# (node:172) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: deduplicates restarts and selects across transitive overlap, reverse routes and sizes
+ok 187 - deduplicates restarts and selects across transitive overlap, reverse routes and sizes
+  ---
+  duration_ms: 12.627931
+  type: 'test'
+  ...
+# Subtest: retains negative estimates and reports incomplete reasons while filtering by exact threshold
+ok 188 - retains negative estimates and reports incomplete reasons while filtering by exact threshold
+  ---
+  duration_ms: 2.377585
+  type: 'test'
+  ...
+# Subtest: preserves later rechecks and local fork losses or reverts while keeping live profit zero
+ok 189 - preserves later rechecks and local fork losses or reverts while keeping live profit zero
+  ---
+  duration_ms: 3.156218
+  type: 'test'
+  ...
+# Subtest: counts unique runs and stores priced spend separately from unpriced attempts
+ok 190 - counts unique runs and stores priced spend separately from unpriced attempts
+  ---
+  duration_ms: 0.966224
+  type: 'test'
+  ...
+# Subtest: integrates the real store reader, preserving decimal fields and final corruption stats
+ok 191 - integrates the real store reader, preserving decimal fields and final corruption stats
+  ---
+  duration_ms: 10.717893
+  type: 'test'
+  ...
+# Subtest: renders complete CSV including escaped values, exact integers, blanks and empty observation
+ok 192 - renders complete CSV including escaped values, exact integers, blanks and empty observation
+  ---
+  duration_ms: 1.274498
+  type: 'test'
+  ...
+# Subtest: rejects contradictory gross, net and cost while preserving every deduplicated CSV quote
+ok 193 - rejects contradictory gross, net and cost while preserving every deduplicated CSV quote
+  ---
+  duration_ms: 3.46577
+  type: 'test'
+  ...
+# Subtest: an orphan recheck against a quote alias excludes the snapshot even after recheck deduplication
+ok 194 - an orphan recheck against a quote alias excludes the snapshot even after recheck deduplication
+  ---
+  duration_ms: 2.907213
+  type: 'test'
+  ...
+# Subtest: CSV coverage and RPC spend distinguish priced and unpriced attempts without estimating missing prices
+ok 195 - CSV coverage and RPC spend distinguish priced and unpriced attempts without estimating missing prices
+  ---
+  duration_ms: 2.045312
+  type: 'test'
+  ...
+# Subtest: rejects unsafe numeric input rather than reporting a rounded value
+ok 196 - rejects unsafe numeric input rather than reporting a rounded value
+  ---
+  duration_ms: 0.87056
+  type: 'test'
+  ...
+# (node:184) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: strict call uses canonical EIP-1898 hash reference
+ok 197 - strict call uses canonical EIP-1898 hash reference
+  ---
+  duration_ms: 1.675977
+  type: 'test'
+  ...
+# Subtest: strict call refuses numeric fallback when hash pinning is unsupported
+ok 198 - strict call refuses numeric fallback when hash pinning is unsupported
+  ---
+  duration_ms: 0.717958
+  type: 'test'
+  ...
+# Subtest: numeric fallback checks canonicality on both sides of the read
+ok 199 - numeric fallback checks canonicality on both sides of the read
+  ---
+  duration_ms: 0.557495
+  type: 'test'
+  ...
+# Subtest: numeric fallback refuses replaced block before read
+ok 200 - numeric fallback refuses replaced block before read
+  ---
+  duration_ms: 0.270534
+  type: 'test'
+  ...
+# Subtest: numeric fallback refuses replaced block after read
+ok 201 - numeric fallback refuses replaced block after read
+  ---
+  duration_ms: 0.241052
+  type: 'test'
+  ...
+# Subtest: unclassified RPC errors and reverts do not trigger numeric fallback
+ok 202 - unclassified RPC errors and reverts do not trigger numeric fallback
+  ---
+  duration_ms: 0.275532
+  type: 'test'
+  ...
+# Subtest: actual transport classifies unsupported EIP-1898 without retaining provider text
+ok 203 - actual transport classifies unsupported EIP-1898 without retaining provider text
+  ---
+  duration_ms: 2.548061
+  type: 'test'
+  ...
+# Subtest: canonicality rejects missing, replaced, and wrong-height headers
+ok 204 - canonicality rejects missing, replaced, and wrong-height headers
+  ---
+  duration_ms: 0.418721
+  type: 'test'
+  ...
+# Subtest: header quantities remain exact above Number.MAX_SAFE_INTEGER
+ok 205 - header quantities remain exact above Number.MAX_SAFE_INTEGER
+  ---
+  duration_ms: 0.39243
+  type: 'test'
+  ...
+# Subtest: latest boundary checks freshness and future skew with exact milliseconds
+ok 206 - latest boundary checks freshness and future skew with exact milliseconds
+  ---
+  duration_ms: 0.611429
+  type: 'test'
+  ...
+# Subtest: historical acquisition does not impose live age but validates exact height
+ok 207 - historical acquisition does not impose live age but validates exact height
+  ---
+  duration_ms: 0.255459
+  type: 'test'
+  ...
+# Subtest: pending and malformed block tags are rejected before upstream calls
+ok 208 - pending and malformed block tags are rejected before upstream calls
+  ---
+  duration_ms: 0.332636
+  type: 'test'
+  ...
+# Subtest: rejects malformed header number=0x01
+ok 209 - rejects malformed header number=0x01
+  ---
+  duration_ms: 0.148934
+  type: 'test'
+  ...
+# Subtest: rejects malformed header number=16
+ok 210 - rejects malformed header number=16
+  ---
+  duration_ms: 0.08489
+  type: 'test'
+  ...
+# Subtest: rejects malformed header timestamp=-1
+ok 211 - rejects malformed header timestamp=-1
+  ---
+  duration_ms: 0.110812
+  type: 'test'
+  ...
+# Subtest: rejects malformed header timestamp=0x
+ok 212 - rejects malformed header timestamp=0x
+  ---
+  duration_ms: 0.109339
+  type: 'test'
+  ...
+# Subtest: rejects malformed header baseFeePerGas=0x1z
+ok 213 - rejects malformed header baseFeePerGas=0x1z
+  ---
+  duration_ms: 0.10699
+  type: 'test'
+  ...
+# Subtest: rejects malformed header hash=0xabc
+ok 214 - rejects malformed header hash=0xabc
+  ---
+  duration_ms: 0.084225
+  type: 'test'
+  ...
+# Subtest: rejects malformed header parentHash=null
+ok 215 - rejects malformed header parentHash=null
+  ---
+  duration_ms: 0.081303
+  type: 'test'
+  ...
+# Subtest: missing base fee remains unknown, zero quantity is accepted
+ok 216 - missing base fee remains unknown, zero quantity is accepted
+  ---
+  duration_ms: 0.139696
+  type: 'test'
+  ...
+# Subtest: parseQuantity enforces canonical uint256 without precision loss
+ok 217 - parseQuantity enforces canonical uint256 without precision loss
+  ---
+  duration_ms: 0.370234
+  type: 'test'
+  ...
+# Subtest: freshness accepts legacy safe numbers and Date clock; rejects unsafe numbers
+ok 218 - freshness accepts legacy safe numbers and Date clock; rejects unsafe numbers
+  ---
+  duration_ms: 0.280256
+  type: 'test'
+  ...
+# Subtest: freshness arithmetic stays exact at uint256 timestamps
+ok 219 - freshness arithmetic stays exact at uint256 timestamps
+  ---
+  duration_ms: 0.11779
+  type: 'test'
+  ...
+# Subtest: invalid snapshot identity cannot dispatch a strict read
+ok 220 - invalid snapshot identity cannot dispatch a strict read
+  ---
+  duration_ms: 0.250688
+  type: 'test'
+  ...
+# Subtest: strict read refuses a provider-reported noncanonical hash without any fallback
+ok 221 - strict read refuses a provider-reported noncanonical hash without any fallback
+  ---
+  duration_ms: 0.51814
+  type: 'test'
+  ...
+# (node:192) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: redacts entire URL, including host, query names, malformed and non-URL text
+ok 222 - redacts entire URL, including host, query names, malformed and non-URL text
+  ---
+  duration_ms: 1.517781
+  type: 'test'
+  ...
+# Subtest: single request preserves falsy results and detached API methods
+ok 223 - single request preserves falsy results and detached API methods
+  ---
+  duration_ms: 2.441952
+  type: 'test'
+  ...
+# Subtest: rate uses milliseconds even at epoch zero, not guessed seconds
+ok 224 - rate uses milliseconds even at epoch zero, not guessed seconds
+  ---
+  duration_ms: 1.957119
+  type: 'test'
+  ...
+# Subtest: batch above bucket capacity splits and debits every item without deadlock
+ok 225 - batch above bucket capacity splits and debits every item without deadlock
+  ---
+  duration_ms: 0.751693
+  type: 'test'
+  ...
+# Subtest: fractional token refill rounds up exactly at a non-divisor rate
+ok 226 - fractional token refill rounds up exactly at a non-divisor rate
+  ---
+  duration_ms: 0.81467
+  type: 'test'
+  ...
+# Subtest: clock rollback never credits tokens twice
+ok 227 - clock rollback never credits tokens twice
+  ---
+  duration_ms: 0.465439
+  type: 'test'
+  ...
+# Subtest: empty/oversized batches fail without dispatch; one-item batch returns array
+ok 228 - empty/oversized batches fail without dispatch; one-item batch returns array
+  ---
+  duration_ms: 0.73506
+  type: 'test'
+  ...
+# Subtest: cap counts items, rejects oversized run atomically before first chunk
+ok 229 - cap counts items, rejects oversized run atomically before first chunk
+  ---
+  duration_ms: 0.499804
+  type: 'test'
+  ...
+# Subtest: retry caps count each batch item and fail before a useless backoff
+ok 230 - retry caps count each batch item and fail before a useless backoff
+  ---
+  duration_ms: 0.762399
+  type: 'test'
+  ...
+# Subtest: retries are rate limited by item count, not HTTP operation count
+ok 231 - retries are rate limited by item count, not HTTP operation count
+  ---
+  duration_ms: 0.728896
+  type: 'test'
+  ...
+# Subtest: Retry-After: absent
+ok 232 - Retry-After: absent
+  ---
+  duration_ms: 1.261782
+  type: 'test'
+  ...
+# Subtest: Retry-After: empty
+ok 233 - Retry-After: empty
+  ---
+  duration_ms: 0.231278
+  type: 'test'
+  ...
+# Subtest: Retry-After: invalid
+ok 234 - Retry-After: invalid
+  ---
+  duration_ms: 0.555444
+  type: 'test'
+  ...
+# Subtest: Retry-After: negative
+ok 235 - Retry-After: negative
+  ---
+  duration_ms: 0.288782
+  type: 'test'
+  ...
+# Subtest: Retry-After: numeric seconds
+ok 236 - Retry-After: numeric seconds
+  ---
+  duration_ms: 0.329536
+  type: 'test'
+  ...
+# Subtest: Retry-After: zero
+ok 237 - Retry-After: zero
+  ---
+  duration_ms: 0.296157
+  type: 'test'
+  ...
+# Subtest: Retry-After: large numeric seconds
+ok 238 - Retry-After: large numeric seconds
+  ---
+  duration_ms: 0.265255
+  type: 'test'
+  ...
+# Subtest: Retry-After: HTTP date
+ok 239 - Retry-After: HTTP date
+  ---
+  duration_ms: 0.265823
+  type: 'test'
+  ...
+# Subtest: Retry-After: past HTTP date
+ok 240 - Retry-After: past HTTP date
+  ---
+  duration_ms: 0.32662
+  type: 'test'
+  ...
+# Subtest: Retry-After: fraction ceil
+ok 241 - Retry-After: fraction ceil
+  ---
+  duration_ms: 0.278886
+  type: 'test'
+  ...
+# Subtest: Retry-After: invalid numeric date
+ok 242 - Retry-After: invalid numeric date
+  ---
+  duration_ms: 0.38774
+  type: 'test'
+  ...
+# Subtest: exponential equal jitter is nonzero and bounded at every retry
+ok 243 - exponential equal jitter is nonzero and bounded at every retry
+  ---
+  duration_ms: 1.070496
+  type: 'test'
+  ...
+# Subtest: legacy maxRetries=0 means exactly one attempt; maxAttempts=1 also does
+ok 244 - legacy maxRetries=0 means exactly one attempt; maxAttempts=1 also does
+  ---
+  duration_ms: 0.479033
+  type: 'test'
+  ...
+# Subtest: validates all work bounds and rejects ambiguous retry options
+ok 245 - validates all work bounds and rejects ambiguous retry options
+  ---
+  duration_ms: 1.963117
+  type: 'test'
+  ...
+# Subtest: concurrency bound holds until response bodies finish, queue has a cap
+ok 246 - concurrency bound holds until response bodies finish, queue has a cap
+  ---
+  duration_ms: 15.991616
+  type: 'test'
+  ...
+# Subtest: concurrent callers cannot race past the run budget
+ok 247 - concurrent callers cannot race past the run budget
+  ---
+  duration_ms: 0.647696
+  type: 'test'
+  ...
+# Subtest: timeout covers response.text even when custom fetch ignores abort
+ok 248 - timeout covers response.text even when custom fetch ignores abort
+  ---
+  duration_ms: 2.61192
+  type: 'test'
+  ...
+# Subtest: timeout covers fetch itself and releases the queue slot
+ok 249 - timeout covers fetch itself and releases the queue slot
+  ---
+  duration_ms: 0.70989
+  type: 'test'
+  ...
+# Subtest: real native streamed response remains under deadline
+ok 250 - real native streamed response remains under deadline
+  ---
+  duration_ms: 13.4999
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: wrong id
+ok 251 - rejects malformed single reply: wrong id
+  ---
+  duration_ms: 0.318575
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: wrong ID type
+ok 252 - rejects malformed single reply: wrong ID type
+  ---
+  duration_ms: 0.183706
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: missing id
+ok 253 - rejects malformed single reply: missing id
+  ---
+  duration_ms: 0.20869
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: wrong version
+ok 254 - rejects malformed single reply: wrong version
+  ---
+  duration_ms: 0.19335
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: missing result
+ok 255 - rejects malformed single reply: missing result
+  ---
+  duration_ms: 0.21448
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: both result and error
+ok 256 - rejects malformed single reply: both result and error
+  ---
+  duration_ms: 0.171739
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: malformed error
+ok 257 - rejects malformed single reply: malformed error
+  ---
+  duration_ms: 0.171848
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: null response
+ok 258 - rejects malformed single reply: null response
+  ---
+  duration_ms: 0.151024
+  type: 'test'
+  ...
+# Subtest: rejects malformed single reply: array for single
+ok 259 - rejects malformed single reply: array for single
+  ---
+  duration_ms: 0.172241
+  type: 'test'
+  ...
+# Subtest: rejects malformed batch: missing
+ok 260 - rejects malformed batch: missing
+  ---
+  duration_ms: 0.261916
+  type: 'test'
+  ...
+# Subtest: rejects malformed batch: duplicate
+ok 261 - rejects malformed batch: duplicate
+  ---
+  duration_ms: 0.210167
+  type: 'test'
+  ...
+# Subtest: rejects malformed batch: unexpected
+ok 262 - rejects malformed batch: unexpected
+  ---
+  duration_ms: 0.236955
+  type: 'test'
+  ...
+# Subtest: rejects malformed batch: extra
+ok 263 - rejects malformed batch: extra
+  ---
+  duration_ms: 0.212684
+  type: 'test'
+  ...
+# Subtest: rejects malformed batch: object for batch
+ok 264 - rejects malformed batch: object for batch
+  ---
+  duration_ms: 0.267159
+  type: 'test'
+  ...
+# Subtest: invalid JSON fails as protocol error without parser text or cause
+ok 265 - invalid JSON fails as protocol error without parser text or cause
+  ---
+  duration_ms: 0.556021
+  type: 'test'
+  ...
+# Subtest: batch validates all IDs before surfacing provider errors
+ok 266 - batch validates all IDs before surfacing provider errors
+  ---
+  duration_ms: 0.472931
+  type: 'test'
+  ...
+# Subtest: permanent batch errors prevent retry of a mixed response
+ok 267 - permanent batch errors prevent retry of a mixed response
+  ---
+  duration_ms: 0.342664
+  type: 'test'
+  ...
+# Subtest: provider/network/parser messages and causes cannot escape even after retries
+ok 268 - provider/network/parser messages and causes cannot escape even after retries
+  ---
+  duration_ms: 1.117604
+  type: 'test'
+  ...
+# Subtest: HTTP errors never read provider bodies and nonretryable status fails once
+ok 269 - HTTP errors never read provider bodies and nonretryable status fails once
+  ---
+  duration_ms: 0.250831
+  type: 'test'
+  ...
+# Subtest: request and response sizes are bounded
+ok 270 - request and response sizes are bounded
+  ---
+  duration_ms: 1.433597
+  type: 'test'
+  ...
+# Subtest: serialization errors are sanitized and method counters resist prototype keys
+ok 271 - serialization errors are sanitized and method counters resist prototype keys
+  ---
+  duration_ms: 0.448143
+  type: 'test'
+  ...
+# Subtest: request params are snapshotted before a queued dispatch
+ok 272 - request params are snapshotted before a queued dispatch
+  ---
+  duration_ms: 0.357836
+  type: 'test'
+  ...
+# Subtest: stream timeout cancels the body reader, not just the fetch signal
+ok 273 - stream timeout cancels the body reader, not just the fetch signal
+  ---
+  duration_ms: 10.565932
+  type: 'test'
+  ...
+# Subtest: invalid UTF-8 is a nonretryable sanitized protocol failure
+ok 274 - invalid UTF-8 is a nonretryable sanitized protocol failure
+  ---
+  duration_ms: 0.664441
+  type: 'test'
+  ...
+# Subtest: late fetch completion after timeout cannot begin a body read or change stats
+ok 275 - late fetch completion after timeout cannot begin a body read or change stats
+  ---
+  duration_ms: 0.814871
+  type: 'test'
+  ...
+# Subtest: oversized Retry-After is ignored rather than parsed into an unbounded bigint
+ok 276 - oversized Retry-After is ignored rather than parsed into an unbounded bigint
+  ---
+  duration_ms: 0.338859
+  type: 'test'
+  ...
+# (node:200) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: enumerates ordered distinct pools by pair, including same-venue routes
+ok 277 - enumerates ordered distinct pools by pair, including same-venue routes
+  ---
+  duration_ms: 1.265799
+  type: 'test'
+  ...
+# Subtest: chains exact amounts in both venue orders, checks live liquidity and subtracts costs once
+ok 278 - chains exact amounts in both venue orders, checks live liquidity and subtracts costs once
+  ---
+  duration_ms: 23.750527
+  type: 'test'
+  ...
+# Subtest: keeps negative, below-margin and incompletely costed observations
+ok 279 - keeps negative, below-margin and incompletely costed observations
+  ---
+  duration_ms: 10.562145
+  type: 'test'
+  ...
+# Subtest: discards stale, future, reorged and wrong-chain snapshots
+ok 280 - discards stale, future, reorged and wrong-chain snapshots
+  ---
+  duration_ms: 8.180578
+  type: 'test'
+  ...
+# Subtest: rejects unsupported EIP-1898 and avoids persisting raw provider errors
+ok 281 - rejects unsupported EIP-1898 and avoids persisting raw provider errors
+  ---
+  duration_ms: 0.431455
+  type: 'test'
+  ...
+# Subtest: retains failed factory observations and makes no swaps
+ok 282 - retains failed factory observations and makes no swaps
+  ---
+  duration_ms: 0.897335
+  type: 'test'
+  ...
+# Subtest: groups connected alternatives across routes and sizes and caches directional quotes
+ok 283 - groups connected alternatives across routes and sizes and caches directional quotes
+  ---
+  duration_ms: 16.418354
+  type: 'test'
+  ...
+# Subtest: resumes later rechecks from decimal-string journal rows and deduplicates repeated heads
+ok 284 - resumes later rechecks from decimal-string journal rows and deduplicates repeated heads
+  ---
+  duration_ms: 15.827204
+  type: 'test'
+  ...
+# Subtest: detects an orphaned original and stops its later rechecks
+ok 285 - detects an orphaned original and stops its later rechecks
+  ---
+  duration_ms: 6.599955
+  type: 'test'
+  ...
+# Subtest: reserves final canonical verification and resumes after an interrupted append
+ok 286 - reserves final canonical verification and resumes after an interrupted append
+  ---
+  duration_ms: 4.824285
+  type: 'test'
+  ...
+# Subtest: reopens the foundation store after a partially written recheck batch
+ok 287 - reopens the foundation store after a partially written recheck batch
+  ---
+  duration_ms: 39.988293
+  type: 'test'
+  ...
+# Subtest: stops publication when the clock advances between journal writes
+ok 288 - stops publication when the clock advances between journal writes
+  ---
+  duration_ms: 2.218951
+  type: 'test'
+  ...
+# (node:206) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: quotes commas, quotes and line breaks, and nothing else
+ok 289 - quotes commas, quotes and line breaks, and nothing else
+  ---
+  duration_ms: 1.191012
+  type: 'test'
+  ...
+# Subtest: writes each type exactly and leaves missing values empty
+ok 290 - writes each type exactly and leaves missing values empty
+  ---
+  duration_ms: 0.784199
+  type: 'test'
+  ...
+# Subtest: columns take headers and dotted paths, and own keys win
+ok 291 - columns take headers and dotted paths, and own keys win
+  ---
+  duration_ms: 0.255831
+  type: 'test'
+  ...
+# Subtest: no rows gives the header, one empty field is not a blank line, bad columns throw
+ok 292 - no rows gives the header, one empty field is not a blank line, bad columns throw
+  ---
+  duration_ms: 0.208643
+  type: 'test'
+  ...
+# (node:220) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: KINDS is exactly the agreed list
+ok 293 - KINDS is exactly the agreed list
+  ---
+  duration_ms: 2.099975
+  type: 'test'
+  ...
+# Subtest: round trip: quote
+ok 294 - round trip: quote
+  ---
+  duration_ms: 16.417759
+  type: 'test'
+  ...
+# Subtest: round trip: delayed_recheck
+ok 295 - round trip: delayed_recheck
+  ---
+  duration_ms: 2.685277
+  type: 'test'
+  ...
+# Subtest: round trip: fork_simulated
+ok 296 - round trip: fork_simulated
+  ---
+  duration_ms: 2.459422
+  type: 'test'
+  ...
+# Subtest: round trip: run
+ok 297 - round trip: run
+  ---
+  duration_ms: 4.892974
+  type: 'test'
+  ...
+# Subtest: round trip: preflight
+ok 298 - round trip: preflight
+  ---
+  duration_ms: 2.534949
+  type: 'test'
+  ...
+# Subtest: realized_live is refused and reads as nothing
+ok 299 - realized_live is refused and reads as nothing
+  ---
+  duration_ms: 1.224283
+  type: 'test'
+  ...
+# Subtest: unknown kinds throw on append and at the read call
+ok 300 - unknown kinds throw on append and at the read call
+  ---
+  duration_ms: 0.747647
+  type: 'test'
+  ...
+# Subtest: files rotate at UTC midnight and since/until select by time
+ok 301 - files rotate at UTC midnight and since/until select by time
+  ---
+  duration_ms: 7.500311
+  type: 'test'
+  ...
+# Subtest: reading without a kind covers every kind
+ok 302 - reading without a kind covers every kind
+  ---
+  duration_ms: 4.226395
+  type: 'test'
+  ...
+# Subtest: a truncated last line is skipped and counted, at any cut
+ok 303 - a truncated last line is skipped and counted, at any cut
+  ---
+  duration_ms: 60.429386
+  type: 'test'
+  ...
+# Subtest: a last line that lost only its newline is whole and is read
+ok 304 - a last line that lost only its newline is whole and is read
+  ---
+  duration_ms: 2.363927
+  type: 'test'
+  ...
+# Subtest: appending after a truncated line loses no new record and no old byte
+ok 305 - appending after a truncated line loses no new record and no old byte
+  ---
+  duration_ms: 1.957708
+  type: 'test'
+  ...
+# Subtest: lines that are not records of the kind are counted, another schema version throws
+ok 306 - lines that are not records of the kind are counted, another schema version throws
+  ---
+  duration_ms: 3.001401
+  type: 'test'
+  ...
+# Subtest: BigInt stays exact above 2^64, nested, negative and in arrays
+ok 307 - BigInt stays exact above 2^64, nested, negative and in arrays
+  ---
+  duration_ms: 2.555333
+  type: 'test'
+  ...
+# Subtest: restoring refuses what is not an exact integer
+ok 308 - restoring refuses what is not an exact integer
+  ---
+  duration_ms: 1.726304
+  type: 'test'
+  ...
+# Subtest: append refuses values JSON would alter, and writes nothing
+ok 309 - append refuses values JSON would alter, and writes nothing
+  ---
+  duration_ms: 0.966202
+  type: 'test'
+  ...
+# Subtest: a record cannot override what the store stamps
+ok 310 - a record cannot override what the store stamps
+  ---
+  duration_ms: 0.614253
+  type: 'test'
+  ...
+# Subtest: reopening appends to the same file under a new run id
+ok 311 - reopening appends to the same file under a new run id
+  ---
+  duration_ms: 2.429371
+  type: 'test'
+  ...
+# Subtest: records larger than a read chunk survive, and iteration can stop early
+ok 312 - records larger than a read chunk survive, and iteration can stop early
+  ---
+  duration_ms: 7.624507
+  type: 'test'
+  ...
+1..312
+# tests 312
+# suites 0
+# pass 310
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2002.060383
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

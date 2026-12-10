@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:31.867Z
+command=sha256sum -c - 
+end_utc=2026-12-10T11:53:31.903Z
+exit=0

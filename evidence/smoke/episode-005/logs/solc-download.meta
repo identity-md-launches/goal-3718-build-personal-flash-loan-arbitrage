@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:52:56.727Z
+command=curl -fsSL --max-time 45 -o test/scratch/episode-005/solc-0.8.30 https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.30+commit.73712a01 
+end_utc=2026-12-10T11:52:57.000Z
+exit=0

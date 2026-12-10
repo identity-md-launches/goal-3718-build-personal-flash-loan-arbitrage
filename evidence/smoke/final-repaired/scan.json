@@ -1,0 +1,1 @@
+{"command":"scan","status":"ok","quoteCount":12,"qualifiedCount":0,"recheckCount":0,"forkSimulationCount":0,"snapshot":{"number":"68566961","hash":"0x066a6101fab69370f17e4e90aab95581b4e5a28791701fd0ff0e7afbfa46983a","parentHash":"0xf61015755e57639dadcffee26e3a9309262d1fc4baef116ae7444ea44669a7f8","timestamp":"1796903767","baseFeePerGas":"5000000"},"errors":[],"rpcAttempts":32}

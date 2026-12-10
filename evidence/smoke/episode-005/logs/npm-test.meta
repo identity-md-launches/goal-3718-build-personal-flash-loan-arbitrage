@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:52:56.600Z
+command=env TMPDIR=test/scratch/episode-005/tmp npm test 
+end_utc=2026-12-10T11:52:59.064Z
+exit=1

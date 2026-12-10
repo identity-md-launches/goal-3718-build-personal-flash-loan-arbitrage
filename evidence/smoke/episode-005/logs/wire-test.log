@@ -1,0 +1,103 @@
+(node:22) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:30) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, delayed checks and damaged journal
+not ok 1 - OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, delayed checks and damaged journal
+  ---
+  duration_ms: 165.894767
+  type: 'test'
+  location: '<repo>/test/integration/wire.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /,incomplete\r?\n/. Input:
+    
+    'kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status,qualifies,reported_qualifies,selected,exclusive_group_id,canonicality,missing_cost,validation_errors,error,first_amount_out,second_amount_out,loan_fee_wei,l2_base_fee_wei,l2_priority_fee_wei,l1_data_fee_wei,operator_fee_wei,total_cost_wei,fork_delta_weth_wei,original_quote_id,original_canonical,recheck_offset_blocks,recheck_target_block,recorded_at,coverage_first_recorded_at,coverage_last_recorded_at,coverage_observed_utc_days,coverage_distinct_block_count,coverage_distinct_snapshot_count,coverage_first_block,coverage_last_block,journal_first_recorded_at,journal_last_recorded_at,scan_distinct_block_count,scan_first_block,scan_last_block,rpc_attempts,rpc_priced_attempts,rpc_unpriced_attempts,rpc_spend_nano_usd,rpc_unpriced_run_count\r\n' +
+      'quote,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10003000,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:03.200Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10000100,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:05.950Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,80165063c61604fb29950cc1408c6794237e85aa6268efa56152433aff8b1dd9,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,9b0552d20ff6bf135d15d1874b3ec7d3d4711a446ecef81181b021e6684444fa,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,d62e02cd282f1c8dc38415c099157f910c40e331479364a5f43e9f3e0b8c3158,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'quote,12948ac1a444639b25551b1530f2145f9cafae7b6e5dd928d1b0651dec2990a6,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:11.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,41904343d9f561b9fbb7a10f00aee9031c3005fabfc5dce8b4727192af5f7bb2,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,true,1,101,2026-12-10T10:00:09.900Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,551cba7f1f61b2f49411231d4c2b0a9543f8f4b7b8fbdd5cb8186af4c6ea2945,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,true,1,101,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,f7ea963b65b14eeeb34c4d3b4c69f9c7f8c0d08045a05a5e805588544886be88,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'delayed_recheck,fbea112e897ee4e67a2ac4d9943e2ad42e8f9586ff5bae4b68ce39d910917bd7,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,\r\n' +
+      'realized_live,,,,,,,0,no_live_trades,,,,,,,,,,,,,,,,,,,,,,,2026-12-10T10:00:03.200Z,2026-12-10T10:00:11.850Z,2026-12-10,3,3,100,106,2026-12-10T10:00:03.200Z,2026-12-10T10:00:12.600Z,3,100,106,72,61,11,183,1\r\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status,qualifies,reported_qualifies,selected,exclusive_group_id,canonicality,missing_cost,validation_errors,error,first_amount_out,second_amount_out,loan_fee_wei,l2_base_fee_wei,l2_priority_fee_wei,l1_data_fee_wei,operator_fee_wei,total_cost_wei,fork_delta_weth_wei,original_quote_id,original_canonical,recheck_offset_blocks,recheck_target_block,recorded_at,coverage_first_recorded_at,coverage_last_recorded_at,coverage_observed_utc_days,coverage_distinct_block_count,coverage_distinct_snapshot_count,coverage_first_block,coverage_last_block,journal_first_recorded_at,journal_last_recorded_at,scan_distinct_block_count,scan_first_block,scan_last_block,rpc_attempts,rpc_priced_attempts,rpc_unpriced_attempts,rpc_spend_nano_usd,rpc_unpriced_run_count
+    quote,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10003000,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:03.200Z,,,,,,,,,,,,,,,,,
+    quote,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,100,0x0000000000000000000000000000000000000000000000000000000000000064,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,9999759996319928,orphaned,false,true,false,,orphaned,,,,10000100,110000000000000000,0,1680014,240002000000,50,8,240003680072,,,,,,2026-12-10T10:00:05.950Z,,,,,,,,,,,,,,,,,
+    quote,80165063c61604fb29950cc1408c6794237e85aa6268efa56152433aff8b1dd9,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    quote,9b0552d20ff6bf135d15d1874b3ec7d3d4711a446ecef81181b021e6684444fa,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    quote,d62e02cd282f1c8dc38415c099157f910c40e331479364a5f43e9f3e0b8c3158,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    quote,12948ac1a444639b25551b1530f2145f9cafae7b6e5dd928d1b0651dec2990a6,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,false,,not_flagged,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,,,,,2026-12-10T10:00:11.850Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,41904343d9f561b9fbb7a10f00aee9031c3005fabfc5dce8b4727192af5f7bb2,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10003000,110000000000000000,0,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,true,1,101,2026-12-10T10:00:09.900Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,551cba7f1f61b2f49411231d4c2b0a9543f8f4b7b8fbdd5cb8186af4c6ea2945,104,0x0000000000000000000000000000000000000000000000000000000000000068,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,10000000000000000,,incomplete,false,false,,,original_canonical,cost_incomplete|execution:artifact-unavailable|executionProvenance|execution_unavailable|fullTransactionGas|gasProvenance|gasUsed|gasWithMargin|l1FeeWei|l1FeeWithMarginWei|l2BaseFeeWei|l2PriorityFeeWei|net_unavailable|operatorFeeWei|priorityFeePerGasWei|serializedTxBytes|totalCostWei|txEnvelope,,Execution cost is incomplete,10000100,110000000000000000,0,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,true,1,101,2026-12-10T10:00:10.400Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,f7ea963b65b14eeeb34c4d3b4c69f9c7f8c0d08045a05a5e805588544886be88,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0x6c561b446416e1a00e8e93e221854d6ea4171372:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,ec86056645edabdf527c35d4c5e4d01d0793dd46d4268df14419cc35e83bddb5,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    delayed_recheck,fbea112e897ee4e67a2ac4d9943e2ad42e8f9586ff5bae4b68ce39d910917bd7,106,0x000000000000000000000000000000000000000000000000000000000000006a,8453:0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59:0x6c561b446416e1a00e8e93e221854d6ea4171372,100000000000000000,,,orphaned,false,false,,,original_orphaned,cost_unavailable|executionProvenance|execution_unavailable|net_unavailable,first_output_unavailable|gross_unavailable|second_output_unavailable,Original block was orphaned,,,,,,,,,,9c2c4dbdea5bd228a2c2f97ea5cca6acfca91be20c255f9196e12dc64343eb1e,false,3,103,2026-12-10T10:00:10.850Z,,,,,,,,,,,,,,,,,
+    realized_live,,,,,,,0,no_live_trades,,,,,,,,,,,,,,,,,,,,,,,2026-12-10T10:00:03.200Z,2026-12-10T10:00:11.850Z,2026-12-10,3,3,100,106,2026-12-10T10:00:03.200Z,2026-12-10T10:00:12.600Z,3,100,106,72,61,11,183,1
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/test/integration/wire.test.mjs:153:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: OFFLINE fee failures stay unpriced through new quotes and delayed rechecks
+ok 2 - OFFLINE fee failures stay unpriced through new quotes and delayed rechecks
+  ---
+  duration_ms: 106.190005
+  type: 'test'
+  ...
+# Subtest: OFFLINE default four-pool scan completes at default rate and freshness with no opportunities
+ok 3 - OFFLINE default four-pool scan completes at default rate and freshness with no opportunities
+  ---
+  duration_ms: 24.142772
+  type: 'test'
+  ...
+# Subtest: OFFLINE report groups otherwise disjoint qualifying routes through nonqualifying overlapping pools
+ok 4 - OFFLINE report groups otherwise disjoint qualifying routes through nonqualifying overlapping pools
+  ---
+  duration_ms: 45.306596
+  type: 'test'
+  ...
+# Subtest: OFFLINE rechecks respect a shared RPC cap and reserve the final read
+ok 5 - OFFLINE rechecks respect a shared RPC cap and reserve the final read
+  ---
+  duration_ms: 48.796523
+  type: 'test'
+  ...
+# Subtest: OFFLINE pinned call rejection is redacted, writer lock excludes a concurrent invocation
+ok 6 - OFFLINE pinned call rejection is redacted, writer lock excludes a concurrent invocation
+  ---
+  duration_ms: 6.802829
+  type: 'test'
+  ...
+# Subtest: OFFLINE final exact-height checks discard a reorg or aged-out snapshot before writing quotes
+ok 7 - OFFLINE final exact-height checks discard a reorg or aged-out snapshot before writing quotes
+  ---
+  duration_ms: 31.019751
+  type: 'test'
+  ...
+# Subtest: OFFLINE an unserved head is reacquired once within the same budget and never mixed into quotes
+ok 8 - OFFLINE an unserved head is reacquired once within the same budget and never mixed into quotes
+  ---
+  duration_ms: 24.134869
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 572.087871

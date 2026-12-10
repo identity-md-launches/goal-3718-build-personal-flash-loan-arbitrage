@@ -143,11 +143,13 @@ export async function runPreflight({ client, settings, registry, now = () => Dat
     feeVerified ? 'Committed Morpho source evidence records zero WETH flash-loan fee; repay principal.' : 'Missing or mismatched committed zero-fee WETH flash-loan evidence.', refs(registry.morpho));
   queue('feeOracle.l1Fee', 'eth_call', [{ to: registry.feeOracle.address, data: encodeCall('getL1Fee(bytes)', ['0x02']) }, pin],
     x => decodeOne('uint256', x) >= 0n, refs(registry.feeOracle));
+  queue('feeOracle.l1FeeUpperBound', 'eth_call', [{ to: registry.feeOracle.address,
+    data: encodeCall('getL1FeeUpperBound(uint256)', [600n]) }, pin],
+    x => decodeOne('uint256', x) >= 0n, refs(registry.feeOracle));
   queue('feeOracle.operatorFee', 'eth_call', [{ to: registry.feeOracle.address, data: encodeCall('getOperatorFee(uint256)', [200000n]) }, pin],
     x => decodeOne('uint256', x) >= 0n, refs(registry.feeOracle));
   if (snapshot.baseFeePerGas === null) add(checks, 'baseFeePerGas', 'failed', 'Header lacks Base L2 base fee.');
   else add(checks, 'baseFeePerGas', 'ok', `L2 base fee ${snapshot.baseFeePerGas} wei/gas; configured tip ${settings.priorityFee.wei} wei/gas.`);
-  add(checks, 'executionCost', 'unavailable', 'Full transaction gas and serialized envelope must come from the execution inputs provider; quotes alone are incomplete.');
 
   const codeTasks = tasks.filter(task => task.method === 'eth_getCode');
   const codeResponses = await many(client, codeTasks);
@@ -168,6 +170,10 @@ export async function runPreflight({ client, settings, registry, now = () => Dat
       add(checks, task.name, pass ? 'ok' : 'failed', pass ? 'Verified at canonical snapshot.' : 'Onchain value differs from registry or available liquidity is insufficient.', task.evidenceRefs);
     } catch (error) { add(checks, task.name, 'unavailable', detail(error), task.evidenceRefs); }
   }
+  const l1FeeBound = checks.find(check => check.name === 'feeOracle.l1FeeUpperBound');
+  add(checks, 'executionCost', 'unavailable', l1FeeBound.status !== 'ok'
+    ? 'Costing cannot be complete: the pinned getL1FeeUpperBound(uint256) probe failed.'
+    : 'Full transaction gas and serialized envelope must come from the execution inputs provider; quotes alone are incomplete.');
   try {
     const verified = await getPinnedBlock(client, `0x${snapshot.number.toString(16)}`);
     if (['hash', 'parentHash', 'timestamp', 'baseFeePerGas'].some(field => verified[field] !== snapshot[field])) {

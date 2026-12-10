@@ -36,6 +36,7 @@ For gas and fee markups, round up to whole units using
 
 ```text
 grossWei = secondAmountOutWei - principalWei
+effectiveTipPerGasWei = min(maxPriorityFeePerGas, maxFeePerGas - blockBaseFeePerGasWei)
 paddedGas = ceil(gasUsed × (10000 + gasSafetyMarginBps) / 10000)
 l2BaseWei = paddedGas × blockBaseFeePerGasWei
 l2TipWei = paddedGas × effectiveTipPerGasWei
@@ -52,34 +53,39 @@ netWei = grossWei - totalCostWei
   approvals, swaps and repayment. Record source and source block hash.
   Quoter gas estimates and gas used inside a Forge test function are
   diagnostics. For an eligible type-2 envelope, effective tip per gas
-  is `min(maxPriorityFeePerGas, maxFeePerGas - blockBaseFeePerGas)`.
-  Record both caps and the block base fee. A cap below base fee makes
-  the envelope ineligible. The owner-configured fixed tip is an assumption
-  that the envelope must model, and the gas limit must cover padded gas.
+  is the lesser of the priority cap and the fee cap less the block base
+  fee. Both caps must allow the owner-configured tip at that base fee.
+  Gas must be positive, have the same source block hash as the quote and
+  meet the calldata floor of 21,000 plus 10 per calldata token (one token
+  per zero byte and four per nonzero byte). The gas limit must cover the
+  calldata floor and padded gas. [Gas and fee cap checks](../src/cost.mjs#L117) ·
+  [Calldata floor](../src/cost.mjs#L55)
 - Budget L1 transaction data with a conservative allowance for the full
   type-2 envelope's signature and compression. The captured oracle
   `getL1FeeUpperBound(uint256)` takes the unsigned serialized byte count
   and includes its own signature allowance (68 bytes in the captured
-  implementation) and worst-case compression model. Record the pinned
-  oracle method, byte count and whether it is unsigned or includes
-  signature-sized bytes, returned bound, and any separate L1 margin.
-  The byte count of the keyless placeholder envelope recorded by the
-  execution provider is sizing metadata. The scanner at the documented
-  trunk passes unsigned bytes to `getL1Fee(bytes)` and adds a percentage.
-  Treat resulting net estimates as incomplete for feasibility until the
-  merged costing path verifies a conservative signature-aware bound.
-  [Captured fee methods](../evidence/chain.json#L411) ·
-  [Trunk costing path](../src/cost.mjs#L101) ·
-  [Execution provenance](../src/execution.mjs#L446)
+  implementation) and worst-case compression model. The scanner passes
+  only the unsigned byte count and applies the configured L1 safety margin
+  to the positive bound returned at the quote's block. The cost record
+  carries the method, unsigned length, signature allowance, size bound
+  and both fee values. The separate placeholder-signature length in
+  execution provenance is sizing metadata.
+  [Captured fee methods and synthetic sizing sample](../evidence/chain.json#L417) ·
+  [Pinned costing path](../src/cost.mjs#L169) ·
+  [Execution provenance](../src/execution.mjs#L458)
 - Query `getOperatorFee(paddedGas)` at the same block. In the historical
   capture, the active oracle returned zero at 200,000 gas and L1Block
   returned zero for both scalar and constant. Read the applicable value
-  for each estimate. [Chain fee evidence](../evidence/chain.json) ·
+  for each estimate. A returned zero is valid. An unavailable value leaves
+  the cost incomplete. [Operator fee read](../src/cost.mjs#L186) ·
+  [Chain fee evidence](../evidence/chain.json) ·
   [Oracle ABI provenance](../evidence/abi/opstack/SOURCES.md)
 
 A quote can have a gross result with **incomplete costs**. Missing full
-gas, envelope or fee inputs leave total cost and net unknown. A missing
-operator-fee method needs evidence of non-applicability before using zero.
+gas, envelope or fee inputs leave total cost and net null. A quote with
+nonpositive gross stops before execution costing and also has null cost
+and net. [Gross gate](../src/scan.mjs#L187) ·
+[Cost and net gate](../src/scan.mjs#L243)
 Qualifying estimates require complete costing, net strictly above zero and
 net at least the configured `minNetMarginWeth`. Fees and price impact
 inside the quote are counted once.
@@ -97,17 +103,21 @@ Use real historical pool and lender balances for the fork. Unit-test
 mocks are fixtures. Compare the route, principal, block hash and post-repayment WETH delta with
 the quotes at that pin. The standard result has no separate actual first-leg
 amount. An exact first-leg parity check needs an execution trace or
-instrumentation from the same local fork. The executor feeds actual intermediate proceeds to the second swap.
-The managed harness floors the legs at the first quote and the greater
-of the second quote and principal. A successful floor check allows
-above-quote output. Establish exact parity with measured output and the
-quoted final amount, or record the discrepancy. When the separate Anvil
-gas measurement succeeds, the wrapper also compares its post-repayment
-balance with Forge's, and rejects a mismatch. A matching balance between
-those simulations covers execution parity; compare against the quote
-separately. A repaid fork can still have missing gas, and its WETH delta
-excludes network fees. [Harness inputs](../src/fork/result.mjs#L61) ·
-[Forge–Anvil parity check](../src/fork/index.mjs#L182)
+instrumentation from the same local fork. The executor feeds actual
+intermediate proceeds to the second swap. Scan execution costing requires
+zero starting WETH and intermediate inventory. Its first minimum is the
+first quoted output, and its final minimum is the greater of the second
+quoted output and principal plus the configured margin. The returned WETH
+after repayment must equal the second quoted output minus principal.
+The managed `fork-test` uses the same floors and validates zero starting
+WETH and exact final parity in the Forge result. When the separate Anvil
+gas measurement succeeds, the wrapper also requires its post-repayment
+balance to match Forge's. A repaid fork can still have missing gas, and
+its WETH delta excludes network fees. [Execution floors](../src/execution.mjs#L194) ·
+[Inventory check](../src/execution.mjs#L398) ·
+[Post-repayment check](../src/execution.mjs#L429) ·
+[Harness inputs and result checks](../src/fork/result.mjs#L59) ·
+[Forge and Anvil comparison](../src/fork/index.mjs#L186)
 
 A revert records a failed local execution, with unknown post-repayment
 balance. An unavailable outcome can instead reflect archive reads,
@@ -126,18 +136,13 @@ Track upstream RPC attempts, including retries, and apply the optional USD
 price per request separately from per-trade net. Null pricing means the
 spend is unknown. Track the actual server bill and provider charges
 separately for the observation window. The dated captures establish the
-recorded state and calls only. Passing tests validates behavior within
-the exercised cases. Use the owner's actual recorded coverage and results
-for any subsequent economic assessment. [Observation procedure](OPERATIONS.md#run-the-observation-period)
+recorded state and calls. Use the owner's actual recorded coverage and
+results for any subsequent economic assessment. Passing tests establishes
+no profitability. [Observation procedure](OPERATIONS.md#run-the-observation-period)
 
 
 ## Dated evidence
 
-The 2026-12-10 smoke bundle covers commit
-`9668de7b6d94ed09462a2d2c8b33e5964512a5ac`. It recorded a ready
-instrumented preflight with incomplete costing and an archive read. Scan
-appends failed, leaving no stored quotes, delayed rechecks or fork
-outcomes. That is missing coverage. The offline unit revert used mocks.
-Realized live profit was zero. Validate the final merged revision with
-new dated evidence before drawing conclusions about feasible routes or
-persistence. [Smoke commands, limits and provenance](../evidence/smoke/episode-003/SMOKE.md)
+Realized live profit is zero. There is no multi-day observation history.
+Use the [smoke evidence index](SMOKE-EVIDENCE.md) for each capture's UTC
+date, tested commit, and limits.

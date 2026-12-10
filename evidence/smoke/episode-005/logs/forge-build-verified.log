@@ -1,0 +1,161 @@
+Compiling 23 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.87s
+Compiler run successful!
+warning[missing-events-access-control]: `loanAmount` is changed without an event but is used for access control
+   ╭▸ contracts/src/FlashArb.sol:95:9
+   │
+95 │         loanAmount = amountIn;
+   │         ━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-events-access-control
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/FlashArb.sol:66:49
+   │
+66 │     constructor(address morpho_, address weth_, address intermediate_, address firstPool_, address secondPool_) {
+   │                                                 ━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/FlashArb.sol:66:34
+   │
+66 │     constructor(address morpho_, address weth_, address intermediate_, address firstPool_, address secondPool_) {
+   │                                  ━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/FlashArb.sol:66:92
+   │
+66 │     constructor(address morpho_, address weth_, address intermediate_, address firstPool_, address secondPool_) {
+   │                                                                                            ━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/FlashArb.sol:66:72
+   │
+66 │     constructor(address morpho_, address weth_, address intermediate_, address firstPool_, address secondPool_) {
+   │                                                                        ━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ contracts/src/FlashArb.sol:66:17
+   │
+66 │     constructor(address morpho_, address weth_, address intermediate_, address firstPool_, address secondPool_) {
+   │                 ━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[reentrancy-no-eth]: external call can be reentered before `phase` is updated
+    ╭▸ contracts/src/FlashArb.sol:100:9
+    │
+100 │         IFlashMorpho(morpho).flashLoan(weth, amountIn, "");
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ contracts/src/FlashArb.sol:89:41
+   │
+89 │         if (amountIn == 0 || amountIn > uint256(type(int256).max) || minFirst == 0 || minFinal < amountIn) {
+   │                                         ━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint256' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[reentrancy-no-eth]: external call can be reentered before `phase` is updated
+    ╭▸ contracts/src/FlashArb.sol:154:42
+    │
+154 │           (int256 delta0, int256 delta1) = IFlashSwapPool(pool)
+    │ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+155 │ ┃             .swap(address(this), zeroForOne, int256(input), zeroForOne ? MIN_PRICE_LIMIT : MAX_PRICE_LIMIT, "");
+    │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-no-eth
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ contracts/src/FlashArb.sol:138:26
+    │
+138 │         if (owed <= 0 || uint256(owed) != exactInput || received >= 0 || received == type(int256).min) {
+    │                          ━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint256' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ contracts/src/FlashArb.sol:142:26
+    │
+142 │         callbackOutput = uint256(-received);
+    │                          ━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint256' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ contracts/src/FlashArb.sol:155:46
+    │
+155 │             .swap(address(this), zeroForOne, int256(input), zeroForOne ? MIN_PRICE_LIMIT : MAX_PRICE_LIMIT, "");
+    │                                              ━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'int256' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ contracts/src/FlashArb.sol:160:52
+    │
+160 │             phase != Phase.CallbackPaid || paid != int256(input) || received != -int256(amountOut)
+    │                                                    ━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'int256' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ contracts/src/FlashArb.sol:160:82
+    │
+160 │             phase != Phase.CallbackPaid || paid != int256(input) || received != -int256(amountOut)
+    │                                                                                  ━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'int256' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[incorrect-strict-equality]: dangerous strict equality check on an externally-influenced value
+    ╭▸ contracts/src/FlashArb.sol:161:20
+    │
+161 │                 || IFlashToken(output).balanceOf(address(this)) != beforeSwap + amountOut
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/incorrect-strict-equality
+

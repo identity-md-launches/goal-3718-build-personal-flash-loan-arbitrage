@@ -16,6 +16,23 @@ const header = { number: '0x2a', hash: snapshot.hash };
 const expectedRef = { blockHash: snapshot.hash, requireCanonical: true };
 const settings = { requestTimeoutMs: 2000 };
 
+test('fork child receives the optional compiler override through the restricted environment', async t => {
+  const original = process.env.FOUNDRY_SOLC;
+  t.after(() => {
+    if (original === undefined) delete process.env.FOUNDRY_SOLC;
+    else process.env.FOUNDRY_SOLC = original;
+  });
+  const args = ['-e', 'console.log(JSON.stringify(process.env.FOUNDRY_SOLC ?? null))'];
+  process.env.FOUNDRY_SOLC = '/fixture/solc-0.8.30';
+  const configured = await childProcess(process.execPath, args).done;
+  assert.equal(configured.code, 0);
+  assert.equal(JSON.parse(configured.output), '/fixture/solc-0.8.30');
+  delete process.env.FOUNDRY_SOLC;
+  const unset = await childProcess(process.execPath, args).done;
+  assert.equal(unset.code, 0);
+  assert.equal(JSON.parse(unset.output), null);
+});
+
 function fixtureClient(maxRequests = 20) {
   let canonical = header;
   const calls = [];

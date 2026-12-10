@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:00.243Z
+command=timeout 90s env -u BASE_RPC_URL NODE_USE_ENV_PROXY=1 node bin/flashscan.mjs scan --once --config evidence/smoke/episode-005/config.json 
+end_utc=2026-12-10T11:53:07.380Z
+exit=0

@@ -1,0 +1,29 @@
+2026-12-10T11:54:23Z forge build --offline --extra-output storageLayout (exit 0)
+Compiling 23 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.42s
+Compiler run successful!
+
+2026-12-10T11:54:25Z forge test --offline (exit 0)
+Ran 1 test for contracts/test/BaseFork.t.sol:BaseForkTest
+[SKIP: set FLASHSCAN_FORK=1 for the Base archive fork] testPinnedFlashLoanRoundTrip() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 5.04ms (1.39ms CPU time)
+Ran 14 tests for contracts/test/FlashArb.unit.t.sol:FlashArbOfflineUnitTest
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 7.22ms (8.23ms CPU time)
+Ran 3 tests for contracts/test/BaseForkInputs.unit.t.sol:BaseForkInputsOfflineUnitTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 13.73ms (21.48ms CPU time)
+Ran 3 test suites in 15.53ms (25.99ms CPU time): 17 tests passed, 0 failed, 1 skipped (18 total tests)
+
+2026-12-10T11:54 UTC npm test (exit 0)
+✔ fork-test dispatch emits one JSON object and journals missing gas reasons (7.1955ms)
+✔ fork child receives the optional compiler override through the restricted environment (125.20125ms)
+﹣ managed fork checks both origins, rejects a reorg, and closes the child after callback completion (0.0675ms) # Set FLASHSCAN_TEST_LOOPBACK=1 where loopback sockets are permitted
+✔ OFFLINE production CLI lifecycle with priced/unpriced attempts, restart, delayed checks and damaged journal (163.518333ms)
+✔ OFFLINE preflight requires the pricing oracle bound at the canonical snapshot (13.460916ms)
+ℹ tests 314
+ℹ suites 0
+ℹ pass 313
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1595.916333

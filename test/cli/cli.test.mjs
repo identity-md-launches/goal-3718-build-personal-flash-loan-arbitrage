@@ -194,7 +194,7 @@ test('report reads local records, writes CSV, and records zero RPC attempts', as
   assert.equal((await records(join(cwd, 'data'))).find(x => x.kind === 'run').rpcAttempts, 0);
 });
 
-test('fork-test dispatch emits one JSON object and persists simulation', async () => {
+test('fork-test dispatch emits one JSON object and journals missing gas reasons', async () => {
   const cwd = workspace(), directory = join(cwd, 'data');
   openStore(directory, { runId: 'earlier' }).append('quote', {
     id: 'selected', chainId: 8453, recordedAt: new Date().toISOString(), snapshot,
@@ -211,14 +211,18 @@ test('fork-test dispatch emits one JSON object and persists simulation', async (
       assert.equal(quote.amountInWei, 10n);
       return { schemaVersion: 1, chainId: 8453, blockNumber: '100', blockHash: hash,
         firstPool: addr(10), secondPool: addr(11), amountInWei: '10', status: 'repaid',
-        initialWethWei: '0', afterRepayWethWei: '1', deltaWethWei: '1', gasUsed: null, gasSource: null, error: null };
+        initialWethWei: '0', afterRepayWethWei: '1', deltaWethWei: '1', gasUsed: null, gasSource: null,
+        gasMissing: ['execution:artifact-unavailable'], error: null };
     },
   });
   assert.equal(await main(['fork-test', '--quote-id', 'selected', '--config', 'config.json'], capture), 0);
   assert.equal(capture.output().out.trim().split('\n').length, 1);
   assert.equal(JSON.parse(capture.output().out).status, 'repaid');
   const lines = await records(directory);
-  assert.equal(lines.filter(x => x.kind === 'fork_simulated').length, 1);
+  const simulations = lines.filter(x => x.kind === 'fork_simulated');
+  assert.equal(simulations.length, 1);
+  assert.equal(simulations[0].gas, null);
+  assert.deepEqual(simulations[0].gasMissing, ['execution:artifact-unavailable']);
   assert.equal(lines.filter(x => x.kind === 'run').length, 1);
 });
 

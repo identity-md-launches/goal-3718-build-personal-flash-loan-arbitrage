@@ -1,0 +1,4 @@
+start_utc=2026-12-10T11:53:31.911Z
+command=timeout 195s env -u BASE_RPC_URL NODE_USE_ENV_PROXY=1 PATH=<repo>/test/scratch/episode-005/tools:$PATH node bin/flashscan.mjs fork-test --config evidence/smoke/episode-005/config.json --quote-id 9d4d0d32c7ac794592ae59e32f61ec3aadd7242801a30b8ce9871a1ce3cdb01b 
+end_utc=2026-12-10T11:53:59.268Z
+exit=0
