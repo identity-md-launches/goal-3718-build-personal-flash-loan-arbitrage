@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule Flashscan Base 8453 observations
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1s
+Persistent=false
+Unit=flashscan.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,192 @@
+import { access, realpath } from 'node:fs/promises';
+import path from 'node:path';
+import { checkOrigin, ForkError, HOST, startBridge, validateSnapshot } from './bridge.mjs';
+import { childProcess, deadline, scope } from './process.mjs';
+import { forkInputs, parseForkResult, unavailable } from './result.mjs';
+
+const TOTAL_MS = 180_000;
+const START_MS = 45_000;
+const FORGE_MS = 120_000;
+const HARNESS = 'contracts/test/BaseFork.t.sol';
+
+function localRequester(url, signal, timeoutMs) {
+  let nextId = 0;
+  return async (method, params = []) => {
+    signal.throwIfAborted();
+    const id = ++nextId;
+    const timeout = scope(timeoutMs, 'Local Anvil request timed out', signal);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+        signal: timeout.signal,
+        redirect: 'error',
+      });
+      if (!response.ok) throw new Error();
+      const reply = await response.json();
+      if (reply?.jsonrpc !== '2.0' || reply.id !== id || reply.error || !('result' in reply)) {
+        throw new Error();
+      }
+      return reply.result;
+    } catch {
+      throw new ForkError('Local Anvil RPC request failed');
+    } finally {
+      timeout.dispose();
+    }
+  };
+}
+
+async function pinnedAnvil({ client, settings, snapshot }, fn) {
+  snapshot = validateSnapshot(snapshot);
+  if (typeof client?.request !== 'function' ||
+      !Number.isSafeInteger(settings?.requestTimeoutMs) || settings.requestTimeoutMs <= 0) {
+    throw new ForkError('Fork needs the invocation RPC client and a valid request timeout');
+  }
+  const timeoutMs = Math.min(settings.requestTimeoutMs, TOTAL_MS);
+  const total = scope(TOTAL_MS, 'Local fork deadline exceeded');
+  const interrupted = new AbortController();
+  const signal = AbortSignal.any([total.signal, interrupted.signal]);
+  const onInterrupt = () => interrupted.abort(new ForkError('Local fork interrupted'));
+  process.on('SIGINT', onInterrupt);
+  process.on('SIGTERM', onInterrupt);
+
+  const children = [];
+  const startChild = (...args) => {
+    signal.throwIfAborted();
+    const child = childProcess(...args);
+    children.push(child);
+    return child;
+  };
+  const upstream = currentSignal => (method, params) => {
+    currentSignal.throwIfAborted();
+    return client.request(method, params);
+  };
+  let bridge;
+  try {
+    const startup = scope(START_MS, 'Anvil startup deadline exceeded', signal);
+    let url, request, anvilExited;
+    try {
+      await deadline(checkOrigin(upstream(startup.signal), snapshot, 'Upstream'), startup.signal);
+      bridge = await startBridge({ client, snapshot, requestTimeoutMs: Math.max(timeoutMs, START_MS) });
+      let listening;
+      const ready = new Promise(resolve => { listening = resolve; });
+      const anvil = startChild('anvil', [
+        '--host', HOST, '--port', '0', '--accounts', '0', '--network', 'base',
+        '--disable-default-create2-deployer', '--no-storage-caching',
+        '--no-fork-node-info', '--no-bal', '--no-rate-limit', '--retries', '0',
+        '--timeout', String(START_MS), '--fork-url', bridge.url,
+        '--fork-block-number', snapshot.number.toString(),
+      ], {
+        onOutput(output) {
+          const match = output.match(/(?:^|\n)Listening on 127\.0\.0\.1:([1-9][0-9]{0,4})\r?\n/);
+          if (match && Number(match[1]) <= 65535) listening('http://' + HOST + ':' + match[1]);
+        },
+      });
+      anvilExited = anvil.done.then(({ failure }) => {
+        throw failure ?? new ForkError(bridge.failure() ?? 'Anvil exited before the fork completed');
+      });
+      url = await deadline(Promise.race([ready, anvilExited]), startup.signal);
+      request = localRequester(url, signal, timeoutMs);
+      await deadline(checkOrigin(request, snapshot, 'Anvil origin', true), startup.signal);
+    } finally {
+      startup.dispose();
+    }
+
+    let value, callbackFailure;
+    try {
+      value = await deadline(Promise.race([fn({ url, request }, { signal, startChild }), anvilExited]), signal);
+    } catch (error) {
+      callbackFailure = { error };
+    }
+    signal.throwIfAborted();
+    await deadline(checkOrigin(upstream(signal), snapshot, 'Upstream'), signal);
+    await deadline(Promise.race([checkOrigin(request, snapshot, 'Anvil origin'), anvilExited]), signal);
+    if (bridge.failure()) throw new ForkError(bridge.failure());
+    if (callbackFailure) throw callbackFailure.error;
+    return value;
+  } finally {
+    interrupted.abort(new ForkError('Local fork has closed'));
+    // Stop local execution before removing its only upstream transport.
+    try {
+      const stopped = await Promise.allSettled(children.reverse().map(child => child.stop()));
+      const failed = stopped.find(result => result.status === 'rejected');
+      if (failed) throw new ForkError('Local fork subprocess cleanup failed');
+    } finally {
+      try { await bridge?.close(); }
+      finally {
+        total.dispose();
+        process.off('SIGINT', onInterrupt);
+        process.off('SIGTERM', onInterrupt);
+      }
+    }
+  }
+}
+
+/** Run a trusted callback against an isolated, disposable local Base fork. */
+export function withPinnedAnvil(options, fn) {
+  return pinnedAnvil(options, local => fn(local));
+}
+
+async function harnessRegistry(settings) {
+  try {
+    await access(HARNESS);
+    const registryRoot = await realpath('src/registry');
+    const registry = await realpath(settings.registryPath);
+    const relative = path.relative(registryRoot, registry);
+    if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+      throw new Error();
+    }
+    return path.join('src/registry', relative);
+  } catch {
+    throw new ForkError('BaseFork.t.sol or a registry below src/registry is unavailable');
+  }
+}
+
+/** Simulate a journal quote using the offline Solidity harness. */
+export async function runForkTest({ client, settings, registry, quote }) {
+  let inputs;
+  try {
+    inputs = forkInputs(registry, quote);
+    const registryPath = await harnessRegistry(settings);
+    return await pinnedAnvil({ client, settings, snapshot: inputs.snapshot },
+      async ({ url }, { signal, startChild }) => {
+        const timeout = scope(FORGE_MS, 'Forge test deadline exceeded', signal);
+        const forge = startChild('forge', [
+          'test', '--offline', '--color', 'never', '--no-storage-caching',
+          '--match-path', HARNESS, '--match-test', '^testPinnedFlashLoanRoundTrip$', '-vv',
+        ], {
+          env: {
+            FLASHSCAN_FORK: '1',
+            BASE_RPC_URL: url,
+            FLASHSCAN_FORK_BLOCK_NUMBER: inputs.identity.blockNumber,
+            FLASHSCAN_FORK_BLOCK_HASH: inputs.identity.blockHash,
+            FLASHSCAN_FORK_FIRST_POOL: inputs.identity.firstPool,
+            FLASHSCAN_FORK_SECOND_POOL: inputs.identity.secondPool,
+            FLASHSCAN_FORK_AMOUNT_WEI: inputs.identity.amountInWei,
+            FLASHSCAN_FORK_MIN_FIRST_OUT: inputs.minFirstOut.toString(),
+            FLASHSCAN_FORK_MIN_FINAL_OUT: inputs.minFinalOut.toString(),
+            FLASHSCAN_FORK_REGISTRY_PATH: registryPath,
+          },
+        });
+        try {
+          const result = await deadline(forge.done, timeout.signal);
+          if (result.failure) throw result.failure;
+          if (result.code !== 0) {
+            if (/solc[^\n]*(?:not installed|not found)|can't install[^\n]*offline/i.test(result.stderr + result.output)) {
+              throw new ForkError('Pinned Solidity compiler is unavailable to offline Forge');
+            }
+            throw new ForkError('Forge failed to complete the offline pinned harness');
+          }
+          return parseForkResult(result.output, inputs);
+        } catch (error) {
+          await forge.stop();
+          throw error;
+        } finally {
+          timeout.dispose();
+        }
+      });
+  } catch (error) {
+    return unavailable(inputs?.identity, quote, error);
+  }
+}

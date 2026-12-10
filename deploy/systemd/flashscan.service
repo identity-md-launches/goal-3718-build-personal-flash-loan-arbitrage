@@ -1,0 +1,22 @@
+[Unit]
+Description=Flashscan Base 8453 observation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=flashscan
+Group=flashscan
+WorkingDirectory=/srv/flashscan
+EnvironmentFile=/etc/flashscan/rpc.env
+StateDirectory=flashscan
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/flock --nonblock /var/lib/flashscan/.writer.lock /usr/bin/node /srv/flashscan/bin/flashscan.mjs scan --config /etc/flashscan/config.json
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StandardOutput=journal
+StandardError=journal
