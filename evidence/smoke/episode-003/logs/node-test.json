@@ -1,0 +1,11 @@
+{
+  "label": "node-test",
+  "startedAt": "2026-12-10T11:06:18.401Z",
+  "finishedAt": "2026-12-10T11:06:20.816Z",
+  "command": "npm test",
+  "exitCode": 1,
+  "signal": null,
+  "logBytes": 38379,
+  "truncated": false,
+  "sanitized": true
+}

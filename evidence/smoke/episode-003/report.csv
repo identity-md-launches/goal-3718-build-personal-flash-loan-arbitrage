@@ -1,0 +1,2 @@
+kind,id,block_number,block_hash,route_key,amount_in_wei,gross_delta_wei,net_wei,status
+realized_live,,,,,,,0,no_live_trades

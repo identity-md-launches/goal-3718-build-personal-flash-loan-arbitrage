@@ -1,0 +1,10 @@
+{
+  "label": "abi-morpho",
+  "startedAt": "2026-12-10T11:08:36.108Z",
+  "finishedAt": "2026-12-10T11:08:36.330Z",
+  "command": "node --test evidence/abi/morpho/verify.mjs",
+  "exitCode": 0,
+  "signal": null,
+  "logBytes": 897,
+  "truncated": false
+}

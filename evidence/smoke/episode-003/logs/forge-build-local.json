@@ -1,0 +1,10 @@
+{
+  "label": "forge-build-local",
+  "startedAt": "2026-12-10T11:08:01.018Z",
+  "finishedAt": "2026-12-10T11:08:03.540Z",
+  "command": "forge build --offline --extra-output storageLayout",
+  "exitCode": 0,
+  "signal": null,
+  "logBytes": 8584,
+  "truncated": false
+}

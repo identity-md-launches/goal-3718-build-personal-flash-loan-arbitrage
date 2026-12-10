@@ -14,6 +14,11 @@ installPeerFixtures();
 const hash = n => `0x${BigInt(n).toString(16).padStart(64, '0')}`;
 const timestamp = 1796897935;
 const block = (number, override = {}) => ({ number, hash: hash(number), timestamp, baseFeePerGas: 7, ...override });
+const rpcBlock = header => ({
+  ...header, number: `0x${BigInt(header.number).toString(16)}`,
+  timestamp: `0x${BigInt(header.timestamp).toString(16)}`,
+  baseFeePerGas: `0x${BigInt(header.baseFeePerGas).toString(16)}`, parentHash: hash(BigInt(header.number) - 1n),
+});
 const encodeQuote = amount => encodeParameters(['uint256', 'uint160', 'uint32', 'uint256'], [amount, 1n, 0n, 101n]);
 const jsonRecord = row => JSON.parse(JSON.stringify(row, (_, value) => typeof value === 'bigint' ? String(value) : value));
 
@@ -45,8 +50,8 @@ function environment({ history = [], head = block(100), headers = new Map(), liq
       if (method === 'eth_chainId') return chainId;
       if (method === 'eth_getBlockByNumber') {
         assert.equal(params[1], false);
-        if (params[0] === 'latest') return head;
-        return headers.get(Number(params[0])) ?? (Number(params[0]) === Number(head.number) ? head : block(Number(params[0])));
+        if (params[0] === 'latest') return rpcBlock(head);
+        return rpcBlock(headers.get(Number(params[0])) ?? (Number(params[0]) === Number(head.number) ? head : block(Number(params[0]))));
       }
       assert.equal(method, 'eth_call');
       const [call, pin] = params;
@@ -97,7 +102,7 @@ test('chains exact amounts in both venue orders, checks live liquidity and subtr
   assert.equal(run.qualifiedCount, 2);
   assert.equal(run.quoteCount, 4);
   assert.equal(run.rpcSpendNanoUsd, BigInt(run.rpcAttempts) * 2n);
-  assert.deepEqual(run.snapshot, { ...block(100), number: 100n, timestamp: BigInt(timestamp), baseFeePerGas: 7n });
+  assert.deepEqual(run.snapshot, { ...block(100), number: 100n, timestamp: BigInt(timestamp), baseFeePerGas: 7n, parentHash: hash(99) });
   assert.deepEqual(swaps.map(swap => [swap.venue, swap.amountIn, swap.tokenIn]), [
     ['uniswapV3', 10n, weth], ['slipstream', 7n, usdc],
     ['slipstream', 10n, weth], ['uniswapV3', 7n, usdc],
@@ -259,4 +264,20 @@ test('reopens the foundation store after a partially written recheck batch', asy
     const matching = later.filter(row => row.originalQuoteId === original.originalQuoteId);
     assert.deepEqual(matching.map(row => [row.offsetBlocks, row.snapshot.number]), [[1, '104'], [3, '106']]);
   }
+});
+
+test('stops publication when the clock advances between journal writes', async () => {
+  let clock = timestamp;
+  const history = [];
+  const { ctx } = environment({
+    history, clock: () => clock, append: async row => {
+      history.push(jsonRecord(row));
+      if (row.kind === 'quote') clock = timestamp + 31;
+    },
+  });
+  const run = await runScan(ctx);
+  assert.equal(run.status, 'partial');
+  assert.equal(run.quoteCount, 1);
+  assert.match(run.errors.join(' '), /stale/);
+  assert.deepEqual(history.map(row => row.kind), ['quote', 'run']);
 });

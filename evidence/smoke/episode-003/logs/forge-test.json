@@ -1,0 +1,10 @@
+{
+  "label": "forge-test",
+  "startedAt": "2026-12-10T11:08:36.082Z",
+  "finishedAt": "2026-12-10T11:08:36.257Z",
+  "command": "forge test --offline",
+  "exitCode": 0,
+  "signal": null,
+  "logBytes": 1681,
+  "truncated": false
+}

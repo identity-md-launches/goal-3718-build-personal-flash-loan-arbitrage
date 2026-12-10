@@ -6,14 +6,20 @@
  * The optional second argument is dependency injection for OFFLINE UNIT TESTS.
  */
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   encodeCall, encodeParameters, decodeResult, normalizeAddress, keccak256,
-  rlpEncode, bytesToHex,
+  rlpEncode, bytesToHex, serializeEip1559,
 } from './codec/index.mjs';
+import { archiveParams } from './fork/bridge.mjs';
 import { ReorgError, StaleError } from './rpc/client.mjs';
 
 const EXECUTE = 'execute(uint256,address,address,uint256,uint256)';
+const CONSTRUCTOR = ['morpho_', 'weth_', 'intermediate_', 'firstPool_', 'secondPool_'];
+// Init code for a read-only eth_call. Returns NUMBER, TIMESTAMP, BASEFEE,
+// CHAINID, GASLIMIT, COINBASE and PREVRANDAO from the EVM, independently of RPC headers.
+const CONTEXT_PROBE = '0x43600052426020524860405246606052456080524160a0524460c05260e06000f3';
 const ARTIFACT = 'out/FlashArb.sol/FlashArb.json';
 const GAS_CAP = 5_000_000n;
 const SETUP_GAS_CAP = 8_000_000n;
@@ -41,7 +47,7 @@ function quantity(v) {
 }
 function pinFailure(error) {
   return error instanceof ReorgError || error instanceof StaleError ||
-    /reorg|stale/i.test(`${error?.name ?? ''} ${error?.code ?? ''}`);
+    /reorg|stale/i.test(`${error?.name ?? ''} ${error?.code ?? ''} ${error?.kind ?? ''}`);
 }
 function incomplete(reason) {
   return { gas: null, tx: null, incomplete: true, missing: [`execution:${reason}`] };
@@ -88,8 +94,8 @@ function artifactData(artifact) {
   const signature = x => `${x.name}(${(x.inputs ?? []).map(i => i.type).join(',')})`;
   requireThat(Array.isArray(artifact?.abi), 'invalid-artifact');
   const constructors = artifact.abi.filter(x => x.type === 'constructor');
-  requireThat(constructors.length === 1 && constructors[0].inputs.map(i => i.type).join(',') ===
-    'address,address,address,address,address', 'artifact-abi-mismatch');
+  requireThat(constructors.length === 1 && constructors[0].inputs?.length === CONSTRUCTOR.length &&
+    constructors[0].inputs.every((input, i) => input.type === 'address' && input.name === CONSTRUCTOR[i]), 'artifact-abi-mismatch');
   requireThat(artifact.abi.some(x => x.type === 'function' && signature(x) === EXECUTE &&
     x.stateMutability === 'nonpayable' && x.outputs?.length === 1 && x.outputs[0].type === 'uint256'), 'artifact-abi-mismatch');
   const creation = artifact.bytecode?.object;
@@ -119,7 +125,12 @@ function artifactData(artifact) {
   for (const range of immutableRanges) requireThat(Number.isSafeInteger(range.start) &&
     Number.isSafeInteger(range.length) && range.start >= 0 && range.length === 32 &&
     2 + 2 * (range.start + range.length) <= runtime.length, 'invalid-artifact-immutables');
-  return { creation, runtime, slots: [...slots], immutableRanges };
+  const getters = ['caller', ...CONSTRUCTOR.map(name => name.slice(0, -1))];
+  const addressGetters = getters.filter(name => artifact.abi.some(entry =>
+    entry.type === 'function' && entry.name === name && entry.stateMutability === 'view' &&
+    entry.inputs?.length === 0 && entry.outputs?.length === 1 && entry.outputs[0].type === 'address'));
+  requireThat(immutableRanges.length === 0 || addressGetters.length === getters.length, 'artifact-immutable-abi-mismatch');
+  return { creation, runtime, slots: [...slots], immutableRanges, addressGetters };
 }
 function checkRuntime(code, artifact) {
   requireThat(validBytes(code) && code.length === artifact.runtime.length, 'deployed-code-mismatch');
@@ -135,10 +146,28 @@ function checkRuntime(code, artifact) {
  * Build once offline with: forge build --offline --extra-output storageLayout
  * No build subprocess or archive discovery is performed by a scan invocation.
  */
-export function makeExecutionInputsProvider({ client, settings, registry }, dependencies = {}) {
+export function makeExecutionInputsProvider(options, dependencies = {}) {
+  return executionInputsProvider(options, dependencies, false);
+}
+
+/** Reproduce a historical journal quote using exactly the harness floors. */
+export function measureHistoricalExecution({ client, settings, registry, inputs, quote }) {
+  const find = address => registry.pools.find(pool => pool.address.toLowerCase() === address);
+  const measure = executionInputsProvider({ client, registry, settings: {
+    ...settings, loanSizesWei: [quote.amountInWei],
+    minNetMarginWei: inputs.minFinalOut - quote.amountInWei,
+  } }, {}, true);
+  return measure({ route: { tokenIn: registry.tokens.WETH.address, intermediateToken: quote.intermediateToken,
+    firstPool: find(inputs.identity.firstPool), secondPool: find(inputs.identity.secondPool) },
+  snapshot: inputs.snapshot, amountIn: quote.amountInWei, firstQuote: quote.firstQuote,
+  secondQuote: quote.secondQuote });
+}
+
+function executionInputsProvider({ client, settings, registry }, dependencies, historical) {
   settings = structuredClone(settings);
   registry = structuredClone(registry);
   const now = dependencies.now ?? Date.now;
+  const monotonic = () => performance.now();
   const loadArtifact = dependencies.loadArtifact ?? (async () => JSON.parse(await readFile(ARTIFACT, 'utf8')));
   const openFork = dependencies.withPinnedAnvil ?? (async (args, fn) => {
     let module;
@@ -154,56 +183,69 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
       validate(input, settings, registry);
       // Detach mutable scan objects across all await points.
       const { route, snapshot, amountIn, firstQuote, secondQuote } = structuredClone(input);
+      snapshot.hash = snapshot.hash.toLowerCase();
       const fresh = () => {
+        if (historical) return;
         const age = BigInt(Math.floor(now() / 1000)) - snapshot.timestamp;
         if (age > BigInt(settings.maxSnapshotAgeSeconds) || age < -2n) throw new StaleError('execution snapshot is stale or future dated');
       };
       fresh();
-      if (secondQuote.amountOut - amountIn <= 0n || secondQuote.amountOut - amountIn < settings.minNetMarginWei) {
+      if (!historical && (secondQuote.amountOut - amountIn <= 0n || secondQuote.amountOut - amountIn < settings.minNetMarginWei)) {
         return incomplete('gross-below-margin');
       }
       stage = 'artifact-unavailable';
       const artifact = artifactData(await loadArtifact());
-      const started = now();
+      const started = monotonic();
       const deadline = started + Math.min(60_000, settings.requestTimeoutMs * 8);
-      let calls = 0;
+      let localCalls = 0;
+      let upstreamCalls = 0;
       let expired = false;
+      const controller = new AbortController();
+      const timeoutError = () => {
+        const error = new Unavailable('measurement-timeout');
+        expired = true;
+        controller.abort(error);
+        return error;
+      };
       // Both upstream and fork traffic is bounded. After timeout no further RPC
       // is dispatched; the wrapper owns process/proxy cleanup on callback exit.
-      const bounded = request => async (method, params = []) => {
+      const bounded = (request, local = false) => async (method, params = []) => {
         fresh();
-        const remaining = deadline - now();
-        requireThat(!expired && remaining > 0 && ++calls <= MAX_CALLS, 'measurement-budget');
+        const remaining = deadline - monotonic();
+        requireThat(!expired && remaining > 0, 'measurement-budget');
+        const calls = local ? ++localCalls : ++upstreamCalls;
+        requireThat(calls <= MAX_CALLS, 'measurement-budget');
         let timer;
         try {
           return await Promise.race([
             Promise.resolve().then(() => request(method, params)),
             new Promise((_, reject) => { timer = setTimeout(() => {
-              expired = true;
-              reject(new Unavailable('measurement-timeout'));
-            }, Math.min(remaining, settings.requestTimeoutMs)); }),
+              reject(timeoutError());
+            }, Math.min(remaining, settings.requestTimeoutMs * (local ? 4 : 1))); }),
           ]);
         } finally { clearTimeout(timer); }
       };
       const upstream = bounded(client.request.bind(client));
-      const forkClient = { ...client, request: (method, params) => {
-        requireThat(/^eth_get/.test(method) || ['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_gasPrice',
-          'eth_feeHistory', 'eth_maxPriorityFeePerGas', 'net_version', 'web3_clientVersion'].includes(method), 'upstream-write-refused');
-        return upstream(method, params);
+      const forkClient = { request: (method, params = []) => {
+        const allowed = archiveParams(method, params, snapshot);
+        requireThat(allowed, 'upstream-write-refused');
+        return upstream(method, allowed);
       } };
       // Do not leave the original client's batching method as a write/budget
       // bypass for a peer that elects to batch its archive reads.
       forkClient.batch = requests => Promise.all(requests.map(({ method, params }) => forkClient.request(method, params)));
       const withinDeadline = async work => {
         let timer;
+        const operation = Promise.resolve().then(work);
         try {
-          return await Promise.race([Promise.resolve().then(work), new Promise((_, reject) => {
-            timer = setTimeout(() => {
-              expired = true;
-              reject(new Unavailable('measurement-timeout'));
-            }, Math.max(1, deadline - now()));
+          return await Promise.race([operation, new Promise((_, reject) => {
+            timer = setTimeout(() => reject(timeoutError()), Math.max(1, deadline - monotonic()));
           })]);
-        } finally { clearTimeout(timer); }
+        } finally {
+          clearTimeout(timer);
+          // The production wrapper observes the signal and joins its children.
+          if (controller.signal.aborted && !dependencies.withPinnedAnvil) await operation.catch(() => {});
+        }
       };
       const tag = hex(snapshot.number);
       const checkHeader = b => {
@@ -221,18 +263,32 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
       stage = 'origin-unavailable';
       const origin = await checkOrigin(upstream);
       stage = 'fork-unavailable';
-      const result = await withinDeadline(() => openFork({ client: forkClient, settings, snapshot }, async ({ url, request }) => {
+      const result = await withinDeadline(() => openFork({ client: forkClient, settings, snapshot, signal: controller.signal }, async ({ url, request, reset }) => {
         // Authenticate the isolated peer before sending ANY mutation. Do not
         // use url for network access: the wrapper's bounded request owns it.
         const endpoint = new URL(url);
         requireThat(endpoint.protocol === 'http:' && ['127.0.0.1', '[::1]', 'localhost'].includes(endpoint.hostname) &&
           !endpoint.username && !endpoint.password && typeof request === 'function', 'unsafe-fork-endpoint');
-        const local = bounded(request);
-        const stateDigest = async () => {
+        const local = bounded(request, true);
+        const stateDigest = async ({ ignorePendingMining = false } = {}) => {
           const dump = await local('anvil_dumpState');
           requireThat(validBytes(dump) && dump.length <= 8_388_610, 'state-fingerprint-unavailable');
-          // Hash offchain, never persist the chain-state dump or nodeInfo URL.
-          return `0x${createHash('sha256').update(Buffer.from(dump.slice(2), 'hex')).digest('hex')}`;
+          const bytes = Buffer.from(dump.slice(2), 'hex');
+          let state;
+          try {
+            state = JSON.parse(bytes[0] === 31 ? gunzipSync(bytes, { maxOutputLength: 16 * 1024 * 1024 }) : bytes);
+          } catch { throw new Unavailable('state-fingerprint-unavailable'); }
+          // The RPC serializes Rust maps in arbitrary key order.
+          // Anvil's dump includes pending mining metadata that evm_revert does
+          // not restore. The canonical header and pinned EVM context are checked
+          // separately. Difficulty is replaced by PREVRANDAO on post-Merge Base.
+          if (ignorePendingMining && state.block) {
+            delete state.block.basefee;
+            delete state.block.difficulty;
+          }
+          const canonical = JSON.stringify(state, (_, value) => value && typeof value === 'object' && !Array.isArray(value)
+            ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+          return `0x${createHash('sha256').update(canonical).digest('hex')}`;
         };
         const info = await local('anvil_nodeInfo');
         requireThat(info?.forkConfig, 'unauthenticated-fork');
@@ -267,28 +323,42 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
         requireThat((await balances()).every(b => b === 0n), 'nonzero-executor-inventory');
         requireThat(await callUint(registry.tokens.WETH.address, encodeCall('balanceOf(address)', [registry.morpho.address])) >= amountIn, 'insufficient-lender-liquidity');
         stage = 'executor-setup-unavailable';
-        const originState = await stateDigest();
+        const originState = await stateDigest({ ignorePendingMining: true });
         const checkpoint = await local('evm_snapshot');
         const tip = settings.priorityFee.wei;
         const feeCap = snapshot.baseFeePerGas * 2n + tip;
         uint(feeCap);
         const funding = (SETUP_GAS_CAP + GAS_CAP) * feeCap + 10n ** 18n;
         uint(funding);
-        const constructorData = artifact.creation + encodeParameters(Array(5).fill('address'), [
-          registry.morpho.address, registry.tokens.WETH.address, route.intermediateToken,
-          route.firstPool.address, route.secondPool.address,
-        ]).slice(2);
+        const constructorArgs = [registry.morpho.address, registry.tokens.WETH.address, route.intermediateToken,
+          route.firstPool.address, route.secondPool.address];
+        const constructorData = artifact.creation + encodeParameters(Array(5).fill('address'), constructorArgs).slice(2);
+        const verifyImmutables = async block => {
+          for (const [i, getter] of ['caller', ...CONSTRUCTOR.map(name => name.slice(0, -1))].entries()) {
+            if (!artifact.addressGetters.includes(getter)) continue;
+            const actual = await callUint(executor, encodeCall(getter + '()', []), block);
+            requireThat(actual === BigInt([caller, ...constructorArgs][i]), 'executor-immutable-mismatch');
+          }
+        };
         await local('anvil_setBalance', [caller, hex(funding)]);
         await local('anvil_impersonateAccount', [caller]);
-        await local('evm_setAutomine', [true]);
+        await local('evm_setAutomine', [false]);
         const setupHash = await local('eth_sendTransaction', [{ from: caller, data: constructorData,
           nonce: '0x0', gas: hex(SETUP_GAS_CAP), value: '0x0', maxFeePerGas: hex(feeCap), maxPriorityFeePerGas: hex(tip) }]);
         requireThat(hash(setupHash), 'invalid-setup-transaction');
-        // Automining gives a receipt immediately; never poll on a timer.
+        // Mine one setup block explicitly. Hash submission alone does not prove
+        // that Anvil has imported the constructor transaction into a block.
+        await local('evm_mine');
+        const setupBlock = await local('eth_getBlockByNumber', ['latest', false]);
+        requireThat(quantity(setupBlock?.number) === snapshot.number + 1n &&
+          setupBlock.transactions?.includes(setupHash), 'executor-deployment-not-mined');
         const receipt = await local('eth_getTransactionReceipt', [setupHash]);
-        requireThat(receipt?.status === '0x1' && addr(receipt.contractAddress) === executor, 'executor-deployment-failed');
+        requireThat(receipt?.status === '0x1' && addr(receipt.contractAddress) === executor &&
+          receipt.transactionHash === setupHash && receipt.blockHash === setupBlock.hash &&
+          addr(receipt.from) === caller, 'executor-deployment-failed');
         const code = await local('eth_getCode', [executor, 'latest']);
         checkRuntime(code, artifact);
+        await verifyImmutables('latest');
         const storage = [];
         for (const slot of artifact.slots) {
           const value = await local('eth_getStorageAt', [executor, hex(slot), 'latest']);
@@ -300,8 +370,19 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
         // avoids quoting at N but estimating against a mined N+1 timestamp.
         requireThat(await local('evm_revert', [checkpoint]) === true, 'setup-revert-failed');
         await checkOrigin(local);
-        if (await stateDigest() !== originState) throw new StaleError('execution setup failed to restore origin state');
+        if (await stateDigest({ ignorePendingMining: true }) !== originState) throw new StaleError('execution setup failed to restore origin state');
+        if (reset) {
+          // Anvil 1.9 evm_revert restores the header and accounts but leaves
+          // the mined block's next-base-fee env in eth_call. Reset through the
+          // same bridge and prove the EVM context again before measuring.
+          await reset(local);
+          await checkOrigin(local);
+          if (await stateDigest({ ignorePendingMining: true }) !== originState) throw new StaleError();
+        }
         await local('evm_setAutomine', [false]);
+        // Fork headers retain Base's fee vault as miner, but the EVM
+        // beneficiary defaults to Anvil's zero address.
+        await local('anvil_setCoinbase', [originalHeader.miner]);
         await local('anvil_setBalance', [caller, hex(funding)]);
         await local('anvil_setNonce', [caller, '0x1']);
         await local('anvil_setCode', [executor, code]);
@@ -310,13 +391,14 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
         requireThat((await balances()).every(b => b === 0n), 'nonzero-executor-inventory');
         const minFinalOut = amountIn + settings.minNetMarginWei;
         uint(minFinalOut);
-        const tx = { to: executor, nonce: 1n, gasLimit: GAS_CAP, maxFeePerGas: feeCap,
+        await verifyImmutables(tag);
+        const tx = { chainId: 8453n, accessList: [], to: executor, nonce: 1n, gasLimit: GAS_CAP, maxFeePerGas: feeCap,
           maxPriorityFeePerGas: tip, value: 0n, data: encodeCall(EXECUTE, [
             amountIn, route.firstPool.address, route.secondPool.address, firstQuote.amountOut, minFinalOut,
           ]) };
-        const rpcTx = () => ({ from: caller, to: tx.to, nonce: hex(tx.nonce), gas: hex(tx.gasLimit),
+        const rpcTx = () => ({ from: caller, to: tx.to, chainId: hex(tx.chainId), nonce: hex(tx.nonce), gas: hex(tx.gasLimit),
           maxFeePerGas: hex(tx.maxFeePerGas), maxPriorityFeePerGas: hex(tx.maxPriorityFeePerGas),
-          value: '0x0', data: tx.data, type: '0x2', accessList: [] });
+          value: '0x0', data: tx.data, type: '0x2', accessList: tx.accessList });
         const state = async (verifySetup = false) => {
           const header = await local('eth_getBlockByNumber', ['latest', false]);
           checkHeader(header);
@@ -332,15 +414,23 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
           return JSON.stringify(values);
         };
         requireThat(quantity(originalHeader.gasLimit) >= GAS_CAP, 'block-gas-limit');
+
+        const context = await local('eth_call', [{ ...rpcTx(), to: undefined, data: CONTEXT_PROBE }, tag]);
+        requireThat(typeof context === 'string' && /^0x[0-9a-fA-F]{448}$/.test(context) &&
+          decodeResult(Array(7).fill('uint256'), context).every((value, i) =>
+            value === [snapshot.number, snapshot.timestamp, snapshot.baseFeePerGas, 8453n,
+              quantity(originalHeader.gasLimit), BigInt(originalHeader.miner), BigInt(originalHeader.mixHash)][i]), 'evm-origin-context-mismatch');
+        const before = await state(true);
         stage = 'execution-or-repayment-failed';
         // Warm lazy fork reads through the complete real path before taking a
         // state fingerprint. No call commits balances or storage. If subsequent
         // cache growth changes the dump, fail closed rather than guessing.
         await local('eth_call', [rpcTx(), tag]);
-        const before = await state(true);
         const stateBefore = await stateDigest();
+        const intrinsicGas = 21_000n + Buffer.from(tx.data.slice(2), 'hex').reduce(
+          (total, byte) => total + (byte === 0 ? 4n : 16n), 0n);
         const gasUsed = quantity(await local('eth_estimateGas', [rpcTx(), tag]));
-        requireThat(gasUsed >= 21_000n && gasUsed <= GAS_CAP, 'gas-out-of-bounds');
+        requireThat(gasUsed >= intrinsicGas && gasUsed <= GAS_CAP, 'gas-out-of-bounds');
         tx.gasLimit = (gasUsed * (10_000n + BigInt(settings.gasSafetyMarginBps)) + 9_999n) / 10_000n;
         requireThat(tx.gasLimit <= GAS_CAP, 'gas-margin-exceeds-bound');
         // Check the exact FINAL envelope can complete, including repayment,
@@ -360,11 +450,13 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
             minFirstOut: firstQuote.amountOut, minFinalOut, artifact: ARTIFACT,
             creationCodeHash: keccak256(artifact.creation), runtimeCodeHash: keccak256(code),
             constructorStorage: storage.map(([slot, value]) => ({ slot: word(slot), value })),
-            setup: 'constructor-deploy-revert-executor-only-install', callerFundingWei: funding,
+            setup: 'constructor-deploy-revert-reset-executor-only-install', callerFundingWei: funding,
             simulationStateHash: keccak256(bytesToHex(Buffer.from(before))),
             forkStateHash: stateBefore,
-            forkStateHashAlgorithm: 'sha256-anvil-dumpState',
+            forkStateHashAlgorithm: 'sha256-canonical-anvil-dumpState',
             gasIncludesIntrinsic: true, setupGasExcluded: true, estimateGasCeiling: GAS_CAP,
+            serializedEnvelopeBytes: serializeEip1559(tx).length,
+            envelopeSignature: 'placeholder-size-only', afterRepayWethWei: decodeResult(['uint256'], returned)[0],
             gasSafetyMarginBps: settings.gasSafetyMarginBps, measuredAt: new Date(now()).toISOString() },
         };
       }));
@@ -376,10 +468,15 @@ export function makeExecutionInputsProvider({ client, settings, registry }, depe
       if (pinFailure(error)) {
         // Preserve the error category, but never propagate peer error messages
         // or causes that may include an upstream URL or subprocess arguments.
-        if (/stale/i.test(`${error?.name} ${error?.code}`)) throw new StaleError('execution snapshot or simulation state changed');
+        if (/stale/i.test(`${error?.name} ${error?.code} ${error?.kind}`)) throw new StaleError('execution snapshot or simulation state changed');
         throw new ReorgError('execution origin is no longer canonical');
       }
       // Do not include RPC/subprocess error strings: they may contain secrets.
+      if (stage === 'execution-or-repayment-failed' && error?.minimumOutput) {
+        return incomplete(error.minimumOutput.leg === 2n ? 'second-leg-minimum-output' : 'first-leg-minimum-output');
+      }
+      if (error?.kind === 'local-rpc-timeout') return incomplete('measurement-timeout');
+      if (error?.kind === 'archive-read-unavailable') return incomplete('archive-read-unavailable');
       return incomplete(error instanceof Unavailable ? error.reason : stage);
     }
   };

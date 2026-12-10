@@ -165,7 +165,8 @@ test('scan dispatch binds execution provider, persists one run, attempts and pri
     },
     runScan: async ctx => {
       assert.equal(typeof ctx.getExecutionInputs, 'function');
-      assert.equal(ctx.getAttemptCount(), 1);
+      assert.equal(ctx.getAttemptCount(), 0);
+      await ctx.request('eth_chainId', []);
       await ctx.append({ kind: 'quote', id: 'quote-1', chainId: 8453, recordedAt: new Date().toISOString(),
         snapshot, firstPool: addr(10), secondPool: addr(11), amountInWei: 1n, qualifies: false });
       await ctx.append({ kind: 'run', id: 'ignored-peer-run' });

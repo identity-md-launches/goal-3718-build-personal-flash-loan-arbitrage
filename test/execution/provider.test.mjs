@@ -42,7 +42,11 @@ test('UNIT fixture: full gas, exact envelope and constructor; no public writes',
   assert.equal(sample.provenance.setupGasExcluded, true);
   assert.equal(f.calls.filter(c => c.method === 'eth_sendTransaction').length, 1);
   assert.ok(f.calls.filter(c => c.side === 'upstream').every(c => ['eth_chainId', 'eth_getBlockByNumber'].includes(c.method)));
-  assert.ok(f.calls.filter(c => c.method.startsWith('anvil_set')).every(c => [caller, executor].includes(c.params[0])));
+  assert.equal(sample.tx.chainId, 8453n);
+  assert.deepEqual(sample.tx.accessList, []);
+  assert.ok(sample.provenance.serializedEnvelopeBytes > 164);
+  assert.equal(f.calls.find(c => c.method === 'anvil_setCoinbase').side, 'local');
+  assert.ok(f.calls.filter(c => /^anvil_set(?:Balance|Nonce|Code|StorageAt)$/.test(c.method)).every(c => [caller, executor].includes(c.params[0])));
   assert.equal(f.stats().cleaned, 1);
 });
 
@@ -75,6 +79,7 @@ for (const [label, options, reason] of [
   ['deployment reverted', { deployFailure: true }, 'executor-deployment-failed'],
   ['deployment runtime mismatch', { badRuntime: true }, 'deployed-code-mismatch'],
   ['snapshot restore fails', { failedRevert: true }, 'setup-revert-failed'],
+  ['incorrect EVM beneficiary with the correct RPC header', { badCoinbase: true }, 'evm-origin-context-mismatch'],
   ['gas is not full intrinsic gas', { gasUsed: 20_999n }, 'gas-out-of-bounds'],
   ['gas exceeds bound', { gasUsed: 5_000_001n }, 'gas-out-of-bounds'],
   ['gas margin exceeds bound', { gasUsed: 4_900_000n }, 'gas-margin-exceeds-bound'],
@@ -95,6 +100,10 @@ test('UNIT fixture: malformed ABI and dynamic constructor storage fail closed', 
   const badAbi = structuredClone(artifact);
   badAbi.abi[1].inputs[1].type = 'uint256';
   missing(await provider({ artifact: badAbi }).get(input()), 'artifact-abi-mismatch');
+  const wrongConstructorOrder = structuredClone(artifact);
+  [wrongConstructorOrder.abi[0].inputs[0], wrongConstructorOrder.abi[0].inputs[1]] =
+    [wrongConstructorOrder.abi[0].inputs[1], wrongConstructorOrder.abi[0].inputs[0]];
+  missing(await provider({ artifact: wrongConstructorOrder }).get(input()), 'artifact-abi-mismatch');
   const dynamic = structuredClone(artifact);
   dynamic.storageLayout.types.t_uint256.encoding = 'mapping';
   missing(await provider({ artifact: dynamic }).get(input()), 'unsupported-constructor-storage');
@@ -182,4 +191,16 @@ test('UNIT fixture: wrapper cannot submit a transaction to upstream', async () =
     missing(await get(input()), 'upstream-write-refused');
     assert.ok(f.calls.every(c => c.method !== 'eth_sendTransaction'));
   }
+});
+
+test('UNIT fixture: local verification does not spend the upstream archive-read ceiling', async () => {
+  const f = fixture();
+  const open = f.dependencies.withPinnedAnvil;
+  f.dependencies.withPinnedAnvil = async (args, fn) => {
+    for (let i = 0; i < 220; i++) await args.client.request('eth_chainId', []);
+    return open(args, fn);
+  };
+  const get = makeExecutionInputsProvider({ client: f.client, settings, registry }, f.dependencies);
+  assert.ok((await get(input())).gas);
+  assert.ok(f.calls.length > 256);
 });

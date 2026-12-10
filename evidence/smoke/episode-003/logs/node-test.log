@@ -1,0 +1,660 @@
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> flashscan@0.0.0 test
+> node --test 'test/**/*.test.mjs'
+
+✔ replays uniswapV3 factory lookup and saved quote for 0x6c561B446416E1A00E8E93E221854d6eA4171372 (7.154385ms)
+✔ replays uniswapV3 factory lookup and saved quote for 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 (0.757756ms)
+✔ replays slipstream factory lookup and saved quote for 0xb2cc224c1c9feE385f8ad6a55b4d94E92359DC59 (2.844364ms)
+✔ replays slipstream factory lookup and saved quote for 0x70aCDF2Ad0bf2402C957154f944c19Ef4e1cbAE1 (0.440711ms)
+✔ cross-venue calldata and tampered selectors fail signature verification (0.811276ms)
+✔ builders encode an explicit price limit and distinguish a signed spacing word from a fee (1.38694ms)
+✔ quote and factory decoders reject malformed payloads (3.566956ms)
+✔ replays the captured WETH balanceOf(Morpho) read (1.482141ms)
+✔ oracle adapters use captured ABI signatures and preserve a valid zero fee (2.020779ms)
+✔ Multicall3 preserves caller order, failure flags and exact return bytes (2.752947ms)
+✔ default registry selects the ranked Uniswap pools and Initial Slipstream CL100 pools (71.154244ms)
+✔ accepts an owner selection using only Gauge Caps Slipstream pools (25.510388ms)
+✔ accepts an owner selection using only Gauges V3 Slipstream pools (7.479431ms)
+✔ rejects wrong chain (3.94225ms)
+✔ rejects unknown version (3.596911ms)
+✔ rejects mismatched capture block (5.380154ms)
+✔ rejects unknown asset (4.54352ms)
+✔ rejects unknown token field (4.244071ms)
+✔ rejects bad decimals (3.459184ms)
+✔ rejects missing evidence (6.349717ms)
+✔ rejects unrelated evidence (5.559353ms)
+✔ rejects unknown pool address (3.36894ms)
+✔ rejects unknown pool venue (3.950041ms)
+✔ rejects incorrect captured fee (2.526157ms)
+✔ rejects uint24 overflow (1.459597ms)
+✔ rejects incorrect captured spacing (2.030674ms)
+✔ rejects int24 overflow (1.400659ms)
+✔ rejects nonpositive spacing (3.063833ms)
+✔ rejects reversed token order (2.202992ms)
+✔ rejects capture without WETH (2.47466ms)
+✔ rejects duplicate case-insensitive pool address (1.529652ms)
+✔ rejects over the pool cap (1.420649ms)
+✔ rejects unknown factory (3.406456ms)
+✔ rejects factory and quoter from different generations (1.916593ms)
+✔ rejects pools from different generations (4.510862ms)
+✔ rejects unknown oracle (1.438768ms)
+✔ rejects unknown multicall (4.573655ms)
+✔ rejects unsupported loan fee (4.828829ms)
+✔ settings: strict units, URL policy, duplicate and bound validation (34.515166ms)
+✔ usage and invalid config return 2 without a journal (4.365503ms)
+✔ preflight rejects wrong chain before state reads (2.002982ms)
+✔ CLI preflight persists wrong-chain result and returns runtime exit 1 (18.682413ms)
+✔ preflight marks unavailable pinned reads and remains unready (12.739064ms)
+✔ redactor removes provider credentials but preserves evidence links (0.67327ms)
+✔ batch facade dispatches each RPC item through the shared item limiter (0.482052ms)
+✔ single writer lock rejects overlap and recovers a dead PID (1.273388ms)
+✔ scan dispatch binds execution provider, persists one run, attempts and pricing (5.455889ms)
+✔ report reads local records, writes CSV, and records zero RPC attempts (5.29773ms)
+✔ fork-test dispatch emits one JSON object and persists simulation (11.991715ms)
+✔ fork-test unavailable still emits one JSON object and exits 1 (12.367077ms)
+✔ runtime failures are redacted in stderr and persisted run, exit 1 (8.531008ms)
+✔ selectors (25.042838ms)
+✔ signatures are canonicalized before hashing (0.986248ms)
+✔ malformed signatures and types are rejected (5.224672ms)
+✔ ERC-20 transfer call (5.525722ms)
+✔ Multicall3 aggregate3 call (array of dynamic tuples) (1.24797ms)
+✔ Multicall3 aggregate3 call and return, captured from Base (4.090622ms)
+✔ tuple parameter, with uint24 and with int24 in the same position (0.702653ms)
+✔ negative int24 (0.457856ms)
+✔ nested dynamic types: string, bytes, uint256[][], (uint8,string)[2], bytes4, bool (2.907238ms)
+✔ nested tuple with an array of tuples, and a static fixed array (0.9209ms)
+✔ encoder rejects values that do not fit their type (2.634349ms)
+✔ decoder rejects malformed data (0.722242ms)
+✔ decoder refuses aliased offsets that expand beyond the data (ABI bomb) (3.926315ms)
+✔ round-trip at the edges of each width (0.829353ms)
+✔ hexToBytes / bytesToHex round-trip and reject malformed hex (4.675989ms)
+✔ integers are BigInt: quantities, bytes and coercion (2.448211ms)
+✔ UTF-8 helpers are strict (0.455933ms)
+✔ EIP-55 checksum (3.791923ms)
+✔ address validation rejects malformed input and wrong checksums (1.376603ms)
+✔ keccak256 of the empty string (7.310778ms)
+✔ keccak256 of text (1.496273ms)
+✔ keccak256 around the 136-byte rate boundary (4.726044ms)
+✔ permutation agrees with node:crypto sha3-256 for every length 0..300 (73.13875ms)
+✔ keccak256 reads strings as hex only and rejects malformed input (1.057084ms)
+✔ RLP standard examples (2.229261ms)
+✔ RLP length forms at their boundaries (2.625986ms)
+✔ RLP encode rejects malformed items (0.648381ms)
+✔ RLP decode round-trips and is strict (0.597445ms)
+✔ type-2 transactions mined on Base serialize to their exact raw bytes (6.336307ms)
+✔ without a signature a full-length placeholder is used (5.712863ms)
+✔ access list and placeholder signature: RLP layout cross-checked with cast (2.300878ms)
+✔ contract creation and defaults (0.357386ms)
+✔ malformed transactions and signatures are rejected (1.530213ms)
+✔ serialize the exact unsigned Base envelope for short and long calldata (2.418946ms)
+✔ costs the 40-byte unsigned transaction with both markups and a nonzero operator fee (5.300054ms)
+✔ costs the 102-byte unsigned transaction with both markups and a nonzero operator fee (3.144553ms)
+✔ fee methods match the captured ABI (0.579068ms)
+✔ accept zero measurements and include a supplied loan fee once (1.400438ms)
+✔ missing gas yields an incomplete cost (0.855151ms)
+✔ diagnostic gas yields an incomplete cost (0.604295ms)
+✔ wrong gas block yields an incomplete cost (0.339118ms)
+✔ missing envelope yields an incomplete cost (2.282101ms)
+✔ malformed envelope yields an incomplete cost (0.267711ms)
+✔ gas limit below padded gas yields an incomplete cost (0.398758ms)
+✔ low priority cap yields an incomplete cost (0.774491ms)
+✔ priority cap above max fee yields an incomplete cost (0.531607ms)
+✔ low max fee yields an incomplete cost (2.957663ms)
+✔ missing base fee yields an incomplete cost (0.394171ms)
+✔ missing loan fee yields an incomplete cost (0.221641ms)
+✔ missing verified oracle yields an incomplete cost (0.138438ms)
+✔ keep independent oracle components and report missing or malformed responses (0.436335ms)
+✔ propagate snapshot rejection from either oracle call (0.774951ms)
+✔ UNIT fixture: reproduction preserves exact journal route, snapshot and base units (2.055171ms)
+✔ UNIT fixture: reproduction refuses missing quote data or unregistered pools (1.810074ms)
+✔ UNIT fixture: full gas, exact envelope and constructor; no public writes (22.542639ms)
+✔ UNIT fixture: incorrect source hash propagates ReorgError (1.42847ms)
+✔ UNIT fixture: incorrect local hash propagates ReorgError (0.558137ms)
+✔ UNIT fixture: source reorg after estimate propagates ReorgError (2.739186ms)
+✔ UNIT fixture: source reorg after wrapper cleanup propagates ReorgError (5.836808ms)
+✔ UNIT fixture: bad fork metadata hash propagates ReorgError (0.544696ms)
+✔ UNIT fixture: changed timestamp invalidates measurement (2.919236ms)
+✔ UNIT fixture: changed storage invalidates measurement (2.471805ms)
+✔ UNIT fixture: changed simulation header invalidates measurement (5.593955ms)
+✔ UNIT fixture: changed pool storage without changed header invalidates measurement (3.857242ms)
+✔ UNIT fixture: setup restoration leaves pool storage behind invalidates measurement (2.008801ms)
+✔ UNIT fixture: failed repayment is identifiable incomplete (3.396061ms)
+✔ UNIT fixture: missing Anvil tool is identifiable incomplete (0.668492ms)
+✔ UNIT fixture: missing offline artifact is identifiable incomplete (0.637645ms)
+✔ UNIT fixture: remote mutation endpoint is identifiable incomplete (0.416855ms)
+✔ UNIT fixture: nonzero executor inventory is identifiable incomplete (1.343533ms)
+✔ UNIT fixture: insufficient lender balance is identifiable incomplete (4.365264ms)
+✔ UNIT fixture: deployment reverted is identifiable incomplete (1.172487ms)
+✔ UNIT fixture: deployment runtime mismatch is identifiable incomplete (4.792484ms)
+✔ UNIT fixture: snapshot restore fails is identifiable incomplete (2.245144ms)
+✔ UNIT fixture: gas is not full intrinsic gas is identifiable incomplete (3.898894ms)
+✔ UNIT fixture: gas exceeds bound is identifiable incomplete (3.452214ms)
+✔ UNIT fixture: gas margin exceeds bound is identifiable incomplete (2.02143ms)
+✔ UNIT fixture: returned repayment margin too low is identifiable incomplete (2.171185ms)
+✔ UNIT fixture: RPC timeout is identifiable incomplete (105.953876ms)
+✔ UNIT fixture: malformed ABI and dynamic constructor storage fail closed (0.691167ms)
+✔ UNIT fixture: authenticate header when Anvil metadata omits its optional hash (8.961743ms)
+✔ UNIT fixture: exact registry route and configured bigint size are required before fork (2.628329ms)
+✔ UNIT fixture: gross-ineligible quote avoids artifact, RPC and fork work (0.281993ms)
+✔ UNIT fixture: stale and future input errors propagate (0.384245ms)
+✔ UNIT fixture: each call uses a new fork, never cached gas (7.959591ms)
+✔ UNIT fixture: peer pin errors retain category without credential-bearing text (0.851217ms)
+✔ UNIT fixture: wrapper startup has a deadline and cannot dispatch after it (41.398302ms)
+✔ UNIT fixture: wrapper cannot submit a transaction to upstream (1.175442ms)
+✔ archive bridge counts each allowed item, pins state, and denies mutations and unpinned reads (13.491804ms)
+✔ archive work shares the existing invocation cap (4.227687ms)
+✔ archive error details cannot leave the bridge (0.254221ms)
+✔ origin checks fail on a changed hash and on an incorrect height with the same hash (5.963509ms)
+﹣ managed fork checks both origins, rejects a reorg, and closes the child after callback completion (0.121411ms) # Set FLASHSCAN_TEST_LOOPBACK=1 where loopback sockets are permitted
+✔ quote reconstruction preserves pool order and floors final minimum at principal (0.331497ms)
+✔ parser verifies a single result and validates identity and actual repayment balance (1.924354ms)
+✔ collects a labelled harness marker from a subprocess (74.992377ms)
+✔ repayment failure differs from unavailable evidence and child diagnostics are redacted (1.0142ms)
+✔ timeout stops a subprocess even if it ignores TERM (1066.077361ms)
+✔ deduplicates restarts and selects across transitive overlap, reverse routes and sizes (10.040009ms)
+✔ retains negative estimates and reports incomplete reasons while filtering by exact threshold (0.981081ms)
+✔ preserves later rechecks and local fork losses or reverts while keeping live profit zero (2.26901ms)
+✔ counts unique runs and stores priced spend separately from unpriced attempts (2.718826ms)
+✖ integrates the real store reader, preserving decimal fields and final corruption stats (9.445208ms)
+✔ renders documented CSV including escaped values, exact integers, blanks and empty observation (4.698453ms)
+✔ rejects unsafe numeric input rather than reporting a rounded value (0.981942ms)
+✔ strict call uses canonical EIP-1898 hash reference (2.185006ms)
+✔ strict call refuses numeric fallback when hash pinning is unsupported (0.788732ms)
+✔ numeric fallback checks canonicality on both sides of the read (0.556264ms)
+✔ numeric fallback refuses replaced block before read (0.483474ms)
+✔ numeric fallback refuses replaced block after read (0.358698ms)
+✔ unclassified RPC errors and reverts do not trigger numeric fallback (1.384985ms)
+✔ actual transport classifies unsupported EIP-1898 without retaining provider text (4.633375ms)
+✔ canonicality rejects missing, replaced, and wrong-height headers (2.209491ms)
+✔ header quantities remain exact above Number.MAX_SAFE_INTEGER (0.335974ms)
+✔ latest boundary checks freshness and future skew with exact milliseconds (0.585427ms)
+✔ historical acquisition does not impose live age but validates exact height (0.22685ms)
+✔ pending and malformed block tags are rejected before upstream calls (0.330706ms)
+✔ rejects malformed header number=0x01 (0.17454ms)
+✔ rejects malformed header number=16 (0.086811ms)
+✔ rejects malformed header timestamp=-1 (0.05304ms)
+✔ rejects malformed header timestamp=0x (0.031447ms)
+✔ rejects malformed header baseFeePerGas=0x1z (0.325318ms)
+✔ rejects malformed header hash=0xabc (0.100771ms)
+✔ rejects malformed header parentHash=null (0.102263ms)
+✔ missing base fee remains unknown, zero quantity is accepted (0.123395ms)
+✔ parseQuantity enforces canonical uint256 without precision loss (0.339479ms)
+✔ freshness accepts legacy safe numbers and Date clock; rejects unsafe numbers (0.401711ms)
+✔ freshness arithmetic stays exact at uint256 timestamps (0.13322ms)
+✔ invalid snapshot identity cannot dispatch a strict read (0.207842ms)
+✔ strict read refuses a provider-reported noncanonical hash without any fallback (0.5742ms)
+✔ redacts entire URL, including host, query names, malformed and non-URL text (1.855852ms)
+✔ single request preserves falsy results and detached API methods (4.331854ms)
+✔ rate uses milliseconds even at epoch zero, not guessed seconds (2.493608ms)
+✔ batch above bucket capacity splits and debits every item without deadlock (1.1473ms)
+✔ fractional token refill rounds up exactly at a non-divisor rate (0.83313ms)
+✔ clock rollback never credits tokens twice (0.466059ms)
+✔ empty/oversized batches fail without dispatch; one-item batch returns array (0.864706ms)
+✔ cap counts items, rejects oversized run atomically before first chunk (0.630985ms)
+✔ retry caps count each batch item and fail before a useless backoff (0.996364ms)
+✔ retries are rate limited by item count, not HTTP operation count (1.018817ms)
+✔ Retry-After: absent (0.344026ms)
+✔ Retry-After: empty (0.735584ms)
+✔ Retry-After: invalid (0.532208ms)
+✔ Retry-After: negative (0.425177ms)
+✔ Retry-After: numeric seconds (0.282132ms)
+✔ Retry-After: zero (0.188933ms)
+✔ Retry-After: large numeric seconds (0.552628ms)
+✔ Retry-After: HTTP date (0.337837ms)
+✔ Retry-After: past HTTP date (0.426779ms)
+✔ Retry-After: fraction ceil (1.877575ms)
+✔ Retry-After: invalid numeric date (0.134281ms)
+✔ exponential equal jitter is nonzero and bounded at every retry (0.446179ms)
+✔ legacy maxRetries=0 means exactly one attempt; maxAttempts=1 also does (0.506819ms)
+✔ validates all work bounds and rejects ambiguous retry options (2.191906ms)
+✔ concurrency bound holds until response bodies finish, queue has a cap (19.768731ms)
+✔ concurrent callers cannot race past the run budget (0.683555ms)
+✔ timeout covers response.text even when custom fetch ignores abort (1.212237ms)
+✔ timeout covers fetch itself and releases the queue slot (0.459178ms)
+✔ real native streamed response remains under deadline (14.681967ms)
+✔ rejects malformed single reply: wrong id (0.542584ms)
+✔ rejects malformed single reply: wrong ID type (0.276955ms)
+✔ rejects malformed single reply: missing id (0.25367ms)
+✔ rejects malformed single reply: wrong version (0.224716ms)
+✔ rejects malformed single reply: missing result (0.289034ms)
+✔ rejects malformed single reply: both result and error (0.36628ms)
+✔ rejects malformed single reply: malformed error (0.228542ms)
+✔ rejects malformed single reply: null response (0.210486ms)
+✔ rejects malformed single reply: array for single (0.159199ms)
+✔ rejects malformed batch: missing (0.264016ms)
+✔ rejects malformed batch: duplicate (0.205657ms)
+✔ rejects malformed batch: unexpected (0.222083ms)
+✔ rejects malformed batch: extra (0.221552ms)
+✔ rejects malformed batch: object for batch (0.209444ms)
+✔ invalid JSON fails as protocol error without parser text or cause (0.644645ms)
+✔ batch validates all IDs before surfacing provider errors (0.344806ms)
+✔ permanent batch errors prevent retry of a mixed response (0.323546ms)
+✔ provider/network/parser messages and causes cannot escape even after retries (1.523102ms)
+✔ HTTP errors never read provider bodies and nonretryable status fails once (0.288693ms)
+✔ request and response sizes are bounded (2.273186ms)
+✔ serialization errors are sanitized and method counters resist prototype keys (0.452188ms)
+✔ request params are snapshotted before a queued dispatch (0.460781ms)
+✔ stream timeout cancels the body reader, not just the fetch signal (11.028882ms)
+✔ invalid UTF-8 is a nonretryable sanitized protocol failure (1.076234ms)
+✔ late fetch completion after timeout cannot begin a body read or change stats (1.298396ms)
+✔ oversized Retry-After is ignored rather than parsed into an unbounded bigint (0.506108ms)
+✔ enumerates ordered distinct pools by pair, including same-venue routes (1.001531ms)
+✔ chains exact amounts in both venue orders, checks live liquidity and subtracts costs once (26.159161ms)
+✔ keeps negative, below-margin and incompletely costed observations (9.369465ms)
+✔ discards stale, future, reorged and wrong-chain snapshots (5.108358ms)
+✔ rejects unsupported EIP-1898 and avoids persisting raw provider errors (0.619718ms)
+✔ retains failed factory observations and makes no swaps (1.31412ms)
+✔ groups connected alternatives across routes and sizes and caches directional quotes (9.041513ms)
+✔ resumes later rechecks from decimal-string journal rows and deduplicates repeated heads (7.829445ms)
+✔ detects an orphaned original and stops its later rechecks (4.372103ms)
+✔ reserves final canonical verification and resumes after an interrupted append (5.173495ms)
+✖ reopens the foundation store after a partially written recheck batch (8.335012ms)
+✔ quotes commas, quotes and line breaks, and nothing else (1.088592ms)
+✔ writes each type exactly and leaves missing values empty (1.006739ms)
+✔ columns take headers and dotted paths, and own keys win (0.219319ms)
+✔ no rows gives the header, one empty field is not a blank line, bad columns throw (0.239199ms)
+✔ KINDS is exactly the agreed list (2.31529ms)
+✖ round trip: quote (0.611136ms)
+✖ round trip: delayed_recheck (0.284857ms)
+✖ round trip: fork_simulated (0.271848ms)
+✖ round trip: run (0.250536ms)
+✖ round trip: preflight (0.32023ms)
+✖ realized_live is refused and reads as nothing (0.416155ms)
+✖ unknown kinds throw on append and at the read call (0.213299ms)
+✖ files rotate at UTC midnight and since/until select by time (0.29347ms)
+✖ reading without a kind covers every kind (0.354091ms)
+✖ a truncated last line is skipped and counted, at any cut (0.269615ms)
+✖ a last line that lost only its newline is whole and is read (0.228573ms)
+✖ appending after a truncated line loses no new record and no old byte (0.180151ms)
+✖ lines that are not records of the kind are counted, another schema version throws (0.183384ms)
+✖ BigInt stays exact above 2^64, nested, negative and in arrays (0.311047ms)
+✖ restoring refuses what is not an exact integer (0.778026ms)
+✖ append refuses values JSON would alter, and writes nothing (0.23323ms)
+✖ a record cannot override what the store stamps (0.14017ms)
+✖ reopening appends to the same file under a new run id (0.224386ms)
+✖ records larger than a read chunk survive, and iteration can stop early (0.159539ms)
+ℹ tests 271
+ℹ suites 0
+ℹ pass 249
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1668.863655
+
+✖ failing tests:
+
+test at test/report/report.test.mjs:143:1
+✖ integrates the real store reader, preserving decimal fields and final corruption stats (9.445208ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-report-0nIZMD'
+      at async mkdtemp (node:internal/fs/promises:1902:10)
+      at async TestContext.<anonymous> (file://<checkout>/test/report/report.test.mjs:144:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-report-0nIZMD'
+  }
+
+test at test/scan/scan.test.mjs:232:1
+✖ reopens the foundation store after a partially written recheck batch (8.335012ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-resume-K6iAEK'
+      at async mkdtemp (node:internal/fs/promises:1902:10)
+      at async TestContext.<anonymous> (file://<checkout>/test/scan/scan.test.mjs:233:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-resume-K6iAEK'
+  }
+
+test at test/store/store.test.mjs:35:3
+✖ round trip: quote (0.611136ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:36:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:35:3
+✖ round trip: delayed_recheck (0.284857ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:36:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:35:3
+✖ round trip: fork_simulated (0.271848ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:36:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:35:3
+✖ round trip: run (0.250536ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:36:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:35:3
+✖ round trip: preflight (0.32023ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:36:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:50:1
+✖ realized_live is refused and reads as nothing (0.416155ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:51:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:60:1
+✖ unknown kinds throw on append and at the read call (0.213299ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:61:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:69:1
+✖ files rotate at UTC midnight and since/until select by time (0.29347ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:70:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:93:1
+✖ reading without a kind covers every kind (0.354091ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:94:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:99:1
+✖ a truncated last line is skipped and counted, at any cut (0.269615ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:100:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:115:1
+✖ a last line that lost only its newline is whole and is read (0.228573ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:116:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:126:1
+✖ appending after a truncated line loses no new record and no old byte (0.180151ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:127:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:138:1
+✖ lines that are not records of the kind are counted, another schema version throws (0.183384ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:139:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:149:1
+✖ BigInt stays exact above 2^64, nested, negative and in arrays (0.311047ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:150:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:167:1
+✖ restoring refuses what is not an exact integer (0.778026ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:172:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:178:1
+✖ append refuses values JSON would alter, and writes nothing (0.23323ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:179:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:189:1
+✖ a record cannot override what the store stamps (0.14017ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:190:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:198:1
+✖ reopening appends to the same file under a new run id (0.224386ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:199:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+
+test at test/store/store.test.mjs:209:1
+✖ records larger than a read chunk survive, and iteration can stop early (0.159539ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/flashscan-store-XXXXXX'
+      at mkdtempSync (node:fs:3134:18)
+      at setup (file://<checkout>/test/store/store.test.mjs:13:15)
+      at TestContext.<anonymous> (file://<checkout>/test/store/store.test.mjs:210:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/flashscan-store-XXXXXX'
+  }
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

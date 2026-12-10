@@ -1,0 +1,10 @@
+{
+  "label": "archive-smoke",
+  "startedAt": "2026-12-10T11:08:55.109Z",
+  "finishedAt": "2026-12-10T11:08:55.479Z",
+  "command": "node test/fork/smoke.mjs",
+  "exitCode": 0,
+  "signal": null,
+  "logBytes": 344,
+  "truncated": false
+}

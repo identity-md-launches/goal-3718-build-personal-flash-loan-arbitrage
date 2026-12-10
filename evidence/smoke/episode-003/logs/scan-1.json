@@ -1,0 +1,10 @@
+{
+  "label": "scan-1",
+  "startedAt": "2026-12-10T11:08:36.109Z",
+  "finishedAt": "2026-12-10T11:08:36.199Z",
+  "command": "node bin/flashscan.mjs scan --config evidence/smoke/episode-003/config.json --once",
+  "exitCode": 2,
+  "signal": null,
+  "logBytes": 41,
+  "truncated": false
+}

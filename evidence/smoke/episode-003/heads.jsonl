@@ -1,0 +1,3 @@
+{"observedAt":"2026-12-10T11:10:30.971Z","command":"scan","blockNumber":"68553277","blockHash":"0x141d64149e2a5d1b61bf171a0357e552f4cad5ab9ce65cd112e715ce1f8ac796","blockTimestamp":"1796901031"}
+{"observedAt":"2026-12-10T11:10:41.574Z","command":"scan","blockNumber":"68553330","blockHash":"0x195fcc73b8e79d73b4633fa9ccfc603b24507fbf1cfebeff081946868f2f70a8","blockTimestamp":"1796901041"}
+{"observedAt":"2026-12-10T11:10:52.718Z","command":"scan","blockNumber":"68553385","blockHash":"0xe3aab48f1b69964c2409dca052b214b63c2d40e462ee7c23ea3ebc376ace690c","blockTimestamp":"1796901052"}

@@ -1,8 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { getPinnedBlock, assertFresh, parseQuantity, RpcError, ReorgError, StaleError, FutureBlockError } from './rpc/index.mjs';
+import tokens from '../evidence/tokens.json' with { type: 'json' };
+import morpho from '../evidence/morpho.json' with { type: 'json' };
 
 const CHAIN_ID = 8453;
-const WETH = '0x4200000000000000000000000000000000000006';
-const MORPHO = '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb';
+const WETH = tokens.entries.find(entry => entry.name === 'WETH').address.toLowerCase();
+const zeroFeeLenders = new Set(morpho.entries.filter(entry => morpho.chainId === CHAIN_ID &&
+  entry.flashFeeBps === 0 && entry.flashLoan?.signature === 'flashLoan(address,uint256,bytes)' &&
+  entry.callback?.signature === 'onMorphoFlashLoan(uint256,bytes)').map(entry => entry.address.toLowerCase()));
 const hashPattern = /^0x[0-9a-f]{64}$/i;
 const adapterLoaders = {
   uniswapV3: () => import('./adapters/uniswapV3.mjs'),
@@ -11,6 +16,7 @@ const adapterLoaders = {
 
 class ScanError extends Error {}
 class ScanStop extends ScanError {}
+class SnapshotNotFound extends ScanError {}
 
 function uint(value) {
   if (typeof value === 'bigint' && value >= 0n) return value;
@@ -86,12 +92,16 @@ function exclusiveGroups(routes, hash) {
 }
 
 function checkFresh(snapshot, settings, now, reserveMs = 0) {
+  try {
+    // Two seconds permits wall-clock skew. It does not set the L2 block interval.
+    assertFresh(snapshot, settings.maxSnapshotAgeSeconds, now);
+  } catch (error) {
+    if (error instanceof FutureBlockError) throw new ScanStop('Snapshot timestamp is in the future');
+    if (error instanceof StaleError) throw new ScanStop('Snapshot is stale');
+    throw error;
+  }
   const age = BigInt(now().getTime()) - snapshot.timestamp * 1000n;
-  const maxAge = BigInt(settings.maxSnapshotAgeSeconds) * 1000n;
-  // Allow one Base L2 block interval of wall-clock skew.
-  if (age < -2000n) throw new ScanStop('Snapshot timestamp is in the future');
-  if (age > maxAge) throw new ScanStop('Snapshot is stale');
-  if (age + BigInt(reserveMs) > maxAge) {
+  if (age + BigInt(reserveMs) > BigInt(settings.maxSnapshotAgeSeconds) * 1000n) {
     throw new ScanStop('Snapshot work stopped to reserve time for canonicality verification');
   }
 }
@@ -182,9 +192,16 @@ function snapshotEvaluator(ctx, snapshot, ethCall, partial) {
       inputs = await ctx.getExecutionInputs?.({
         route, snapshot, amountIn, firstQuote: row.firstQuote, secondQuote: row.secondQuote,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof ReorgError || error instanceof StaleError) {
+        throw new ScanError('Execution provider rejected the pinned snapshot');
+      }
       partial('Execution inputs unavailable');
     }
+    const missing = Array.isArray(inputs?.missing)
+      ? inputs.missing.filter(reason => typeof reason === 'string' && reason.length) : [];
+    row.execution = { gas: inputs?.gas ?? null, tx: inputs?.tx ?? null, provenance: inputs?.provenance ?? null,
+      incomplete: inputs?.gas == null || inputs?.tx == null || inputs.incomplete === true || missing.length > 0, missing };
 
     let stopped;
     const costCall = async call => {
@@ -206,8 +223,16 @@ function snapshotEvaluator(ctx, snapshot, ethCall, partial) {
       partial('Cost estimation unavailable');
     }
     if (stopped) throw stopped;
+    if (row.execution.incomplete && row.cost) {
+      row.cost.incomplete = true;
+      row.cost.totalCostWei = null;
+      row.cost.missing = [...new Set([...row.cost.missing, ...missing])];
+    }
     if (row.cost?.incomplete !== false || typeof row.cost.totalCostWei !== 'bigint' ||
-        row.cost.totalCostWei < 0n) return failure(row, 'Execution cost is incomplete');
+        row.cost.totalCostWei < 0n) {
+      partial('Execution cost is incomplete');
+      return failure(row, 'Execution cost is incomplete');
+    }
 
     row.netWei = row.grossDeltaWei - row.cost.totalCostWei;
     if (row.netWei <= 0n) return failure(row, 'Net WETH delta is nonpositive');
@@ -217,33 +242,41 @@ function snapshotEvaluator(ctx, snapshot, ethCall, partial) {
   };
 }
 
+function quoteIdentity(row, snapshot) {
+  return idFor('quote', snapshot.hash.toLowerCase(),
+    `${CHAIN_ID}:${row.firstPool.toLowerCase()}:${row.secondPool.toLowerCase()}`, uint(row.amountInWei));
+}
+
 async function resumeState(ctx, snapshot, routes, partial) {
   const completed = new Map();
+  const orphaned = new Set();
   // Read outcomes before selecting originals; the store groups iteration by kind.
-  for await (const row of ctx.readRecords()) {
+  for await (const row of ctx.readRecords({ kind: 'delayed_recheck' })) {
     if (row.chainId !== CHAIN_ID || row.kind !== 'delayed_recheck') continue;
-    let state = completed.get(row.originalQuoteId);
+    const key = quoteIdentity(row, row.originalSnapshot);
+    let state = completed.get(key);
     if (!state) {
-      state = { offsets: new Set(), lastHeight: -1n, orphaned: false };
-      completed.set(row.originalQuoteId, state);
+      state = { offsets: new Set(), lastHeight: -1n };
+      completed.set(key, state);
     }
     state.offsets.add(row.offsetBlocks);
     const height = uint(row.snapshot.number);
     if (height > state.lastHeight) state.lastHeight = height;
-    if (row.originalCanonical === false) state.orphaned = true;
+    if (row.originalCanonical === false) orphaned.add(row.originalSnapshot.hash.toLowerCase());
   }
 
   const seen = new Set();
   const pending = new Map();
-  for await (const row of ctx.readRecords()) {
+  for await (const row of ctx.readRecords({ kind: 'quote' })) {
     if (row.chainId !== CHAIN_ID || row.kind !== 'quote') continue;
+    const key = quoteIdentity(row, row.snapshot);
     if (row.snapshot.hash.toLowerCase() === snapshot.hash) {
-      seen.add(idFor('quote', snapshot.hash, row.routeKey, uint(row.amountInWei)));
+      seen.add(key);
       continue;
     }
-    if (!row.qualifies || pending.has(row.id)) continue;
-    const state = completed.get(row.id);
-    if (state?.orphaned || state?.lastHeight >= snapshot.number) continue;
+    if (!row.qualifies || pending.has(key) || !Array.isArray(row.recheckBlockOffsets)) continue;
+    const state = completed.get(key);
+    if (orphaned.has(row.snapshot.hash.toLowerCase()) || state?.lastHeight >= snapshot.number) continue;
     const originalSnapshot = snapshotOf(row.snapshot);
     const offsetBlocks = row.recheckBlockOffsets.find(offset => !state?.offsets.has(offset));
     if (offsetBlocks === undefined) continue;
@@ -253,7 +286,7 @@ async function resumeState(ctx, snapshot, routes, partial) {
       partial('Due rechecks exceed the per-run work limit');
       continue;
     }
-    pending.set(row.id, {
+    pending.set(key, {
       original: row, route: routes.get(row.routeKey), originalSnapshot, offsetBlocks, targetBlock,
     });
   }
@@ -287,16 +320,20 @@ export async function runScan(ctx) {
   const records = [];
 
   const attempts = settings.maxAttempts;
-  const request = async (method, params, reserve = 0) => {
+  const request = async (method, params, reserve = attempts) => {
     if (ctx.getAttemptCount() + attempts + reserve > settings.maxRequestsPerRun) {
       throw new ScanStop('RPC budget reserved for snapshot verification or exhausted');
     }
     try {
-      return await ctx.request(method, params);
+      return await (reserve === 0 ? ctx.verifySnapshotRequest ?? ctx.request : ctx.request)(method, params);
     } catch (error) {
       if (error?.kind === 'cap') throw new ScanStop('RPC budget exhausted');
-      // Provider exceptions can contain endpoint credentials or request contents.
-      throw new ScanError(`${method} failed`);
+      // Only include diagnostics sanitized by the shared transport.
+      if (!(error instanceof RpcError)) throw new ScanError(`${method} failed`);
+      if (error.unsupportedBlockHash) throw new ScanError(`${method} failed: canonical block-hash reads unsupported`);
+      const diagnostic = [error.message, error.code].filter(value => value != null).join(', ');
+      if (error.code === -32001) throw new SnapshotNotFound(`${method} failed: ${diagnostic}`);
+      throw new ScanError(`${method} failed: ${diagnostic}`);
     }
   };
   const blockAt = height => `0x${height.toString(16)}`;
@@ -305,28 +342,38 @@ export async function runScan(ctx) {
 
   try {
     if (registry.chainId !== CHAIN_ID || registry.tokens.WETH.address.toLowerCase() !== WETH ||
-        registry.morpho.wethFlashLoanFeeBps !== 0 || registry.morpho.address.toLowerCase() !== MORPHO ||
+        registry.morpho.wethFlashLoanFeeBps !== 0 || !zeroFeeLenders.has(registry.morpho.address.toLowerCase()) ||
         registry.pools.length > 20) {
       throw new ScanError('Registry is outside the verified Base WETH zero-fee scan scope');
     }
-    if (uint(await request('eth_chainId', [])) !== BigInt(CHAIN_ID)) {
+    if (parseQuantity(await request('eth_chainId', [])) !== BigInt(CHAIN_ID)) {
       throw new ScanError('RPC chain ID is not Base 8453');
     }
-    snapshot = snapshotOf(await request('eth_getBlockByNumber', ['latest', false], attempts));
-    checkFresh(snapshot, settings, now);
-    const selector = { blockHash: snapshot.hash, requireCanonical: true };
+    const { buildLiquidityCall, decodeLiquidity } = await import('./adapters/morpho.mjs');
+    const liquidityCall = buildLiquidityCall({ morpho: registry.morpho.address, weth: WETH });
     const ethCall = call => {
       checkWorkTime();
-      return request('eth_call', [call, selector], attempts);
+      return request('eth_call', [call, { blockHash: snapshot.hash, requireCanonical: true }]);
     };
+    const capture = async () => {
+      snapshot = await getPinnedBlock({ request }, 'latest', {
+        maxAgeSeconds: settings.maxSnapshotAgeSeconds, now,
+      });
+      return decodeLiquidity(await ethCall(liquidityCall));
+    };
+    let liquidity;
+    try { liquidity = await capture(); }
+    catch (error) {
+      // A provider can announce a head before its state is available on every
+      // backend. Reacquire once before any candidate work, with the same budget.
+      if (!(error instanceof SnapshotNotFound)) throw error;
+      liquidity = await capture();
+    }
     const routes = enumerateRoutes(registry);
+    if (routes.length === 0) partial('Registry has no eligible two-pool WETH round trips');
     const routeIndex = new Map(routes.map(route => [routeKey(route), route]));
     const groupIds = exclusiveGroups(routes, snapshot.hash);
     const { seen, pending } = await resumeState(ctx, snapshot, routeIndex, partial);
-    const { buildLiquidityCall, decodeLiquidity } = await import('./adapters/morpho.mjs');
-    const liquidity = decodeLiquidity(await ethCall(buildLiquidityCall({
-      morpho: registry.morpho.address, weth: WETH,
-    })));
     const evaluate = snapshotEvaluator(ctx, snapshot, ethCall, partial);
 
     try {
@@ -390,16 +437,21 @@ export async function runScan(ctx) {
       partial(error.message);
     }
 
-    const canonical = snapshotOf(await request('eth_getBlockByNumber', [blockAt(snapshot.number), false]));
+    const canonical = await getPinnedBlock({
+      request: (method, params) => request(method, params, 0),
+    }, blockAt(snapshot.number));
     if (canonical.hash !== snapshot.hash || canonical.number !== snapshot.number) {
       throw new ScanError('Snapshot block is no longer canonical');
     }
     checkFresh(canonical, settings, now);
-    if (canonical.timestamp !== snapshot.timestamp || canonical.baseFeePerGas !== snapshot.baseFeePerGas) {
+    if (canonical.timestamp !== snapshot.timestamp || canonical.baseFeePerGas !== snapshot.baseFeePerGas ||
+        canonical.parentHash !== snapshot.parentHash) {
       throw new ScanError('Snapshot header changed during canonicality verification');
     }
   } catch (error) {
-    partial(error instanceof ScanError ? error.message : 'Snapshot setup, liquidity, or journal read unavailable');
+    if (error instanceof FutureBlockError) partial('Snapshot timestamp is in the future');
+    else if (error instanceof StaleError) partial('Snapshot is stale');
+    else partial(error instanceof ScanError ? error.message : 'Snapshot setup, liquidity, or journal read unavailable');
     snapshot = null;
     failed = true;
   }
@@ -407,6 +459,13 @@ export async function runScan(ctx) {
   if (!failed) {
     // An append error interrupts the invocation. IDs and persisted rows remain the resume checkpoints.
     for (const row of records) {
+      try { checkFresh(snapshot, settings, now); }
+      catch (error) {
+        if (!(error instanceof ScanStop)) throw error;
+        partial(error.message);
+        if (quoteCount + recheckCount === 0) { failed = true; snapshot = null; }
+        break;
+      }
       await ctx.append(row);
       if (row.kind === 'quote') {
         quoteCount++;

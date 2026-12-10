@@ -1,0 +1,10 @@
+{
+  "label": "production-scan-A",
+  "startedAt": "2026-12-10T11:10:30.741Z",
+  "finishedAt": "2026-12-10T11:10:38.134Z",
+  "command": "node evidence/smoke/episode-003/authorized-cli.mjs scan --config evidence/smoke/episode-003/config.json --once",
+  "exitCode": 1,
+  "signal": null,
+  "logBytes": 40,
+  "truncated": false
+}

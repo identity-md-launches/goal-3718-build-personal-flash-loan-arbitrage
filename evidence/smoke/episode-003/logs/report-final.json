@@ -1,0 +1,10 @@
+{
+  "label": "report-final",
+  "startedAt": "2026-12-10T11:11:07.548Z",
+  "finishedAt": "2026-12-10T11:11:07.639Z",
+  "command": "node bin/flashscan.mjs report --config evidence/smoke/episode-003/config.json --csv evidence/smoke/episode-003/report.csv",
+  "exitCode": 0,
+  "signal": null,
+  "logBytes": 630,
+  "truncated": false
+}

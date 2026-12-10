@@ -1,0 +1,16 @@
+✔ Keccak uses Ethereum padding and agrees with independent cast-derived values (3.663552ms)
+✔ snapshot has one finalized Base block and matching canonical header checks (1.222652ms)
+✔ every contract read is read-only and pinned by the same canonical block hash (6.966603ms)
+✔ raw ABI words reproduce WETH liquidity, decimals, owner and the observed unset recipient (0.985387ms)
+✔ runtime sizes, SHA-256 and Ethereum code hashes agree with captured bytes (19.493019ms)
+✔ WETH metadata mismatch is preserved instead of silently claiming exact verification (0.826779ms)
+✔ only requested ABI functions/event are included, with correct selectors and indexing (1.650343ms)
+✔ complete source excerpt supports principal-only repayment and unconditional callback (0.444988ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.46805

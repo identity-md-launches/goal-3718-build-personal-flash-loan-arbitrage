@@ -1,0 +1,29 @@
+No files changed, compilation skipped
+
+Ran 1 test for contracts/test/BaseFork.t.sol:BaseForkTest
+[SKIP: set FLASHSCAN_FORK=1 for the Base archive fork] testPinnedFlashLoanRoundTrip() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 3.31ms (1.91ms CPU time)
+
+Ran 13 tests for contracts/test/FlashArb.unit.t.sol:FlashArbOfflineUnitTest
+[PASS] testExactProceedsAndPrincipalPullAcrossRepeatedLoans() (gas: 636114)
+[PASS] testFirstMinimumReturnsActualOutput() (gas: 273628)
+[PASS] testLosingRoundTripRevertsAndRollsBackBalances() (gas: 1832001)
+[PASS] testOnlyCreatorCanExecute() (gas: 35829)
+[PASS] testRejectsCallbackOutsideLoan() (gas: 63233)
+[PASS] testRejectsMissingPrincipalPull() (gas: 452698)
+[PASS] testRejectsOutputBalanceMismatch() (gas: 425545)
+[PASS] testRejectsPartialInput() (gas: 271747)
+[PASS] testRejectsRepeatedSwapCallback() (gas: 319059)
+[PASS] testRejectsSamePoolAtConstruction() (gas: 177193)
+[PASS] testRejectsWrongLoanAmount() (gas: 211736)
+[PASS] testRejectsWrongOwedDirection() (gas: 399597)
+[PASS] testRouteIsOrderedAndBound() (gas: 35368)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 9.63ms (3.90ms CPU time)
+
+Ran 3 tests for contracts/test/BaseForkInputs.unit.t.sol:BaseForkInputsOfflineUnitTest
+[PASS] testRejectsFinalMinimumBelowPrincipalBeforeFork() (gas: 739711)
+[PASS] testRejectsWrongFactoryLookupEvenWithMatchingPoolMetadata() (gas: 794993)
+[PASS] testValidatesForkInputsAndDecodesCapturedRegistryKeys() (gas: 2441762)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 14.18ms (28.47ms CPU time)
+
+Ran 3 test suites in 15.58ms (27.13ms CPU time): 16 tests passed, 0 failed, 1 skipped (17 total tests)

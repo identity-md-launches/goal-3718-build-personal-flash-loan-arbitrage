@@ -2,26 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync, closeSync, statSync, fstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { createClient } from './rpc/index.mjs';
-import { openStore, restoreBigInts } from './store/index.mjs';
+import { createClient, RpcError } from './rpc/index.mjs';
+import { openStore, readJournal } from './store/index.mjs';
 import { loadSettings, SettingsError } from './settings.mjs';
 import { runPreflight } from './preflight.mjs';
 
 const USAGE = 'Usage: flashscan preflight|scan|report|fork-test [--config path] [--once] [--csv path] [--quote-id id]';
-const BIGINT_FIELDS = [
-  'rpcChainId', 'lenderLiquidityWei', 'rpcSpendNanoUsd', 'amountInWei', 'grossDeltaWei', 'netWei',
-  'minNetMarginWei', 'targetBlock', 'initialWethWei', 'afterRepayWethWei', 'deltaWethWei',
-  'snapshot.number', 'snapshot.timestamp', 'snapshot.baseFeePerGas',
-  'originalSnapshot.number', 'originalSnapshot.timestamp', 'originalSnapshot.baseFeePerGas',
-  'firstQuote.amountOut', 'firstQuote.sqrtPriceX96After', 'firstQuote.quoterGasEstimate',
-  'secondQuote.amountOut', 'secondQuote.sqrtPriceX96After', 'secondQuote.quoterGasEstimate',
-  'cost.loanFeeWei', 'cost.gasUsed', 'cost.gasWithMargin', 'cost.baseFeePerGasWei',
-  'cost.priorityFeePerGasWei', 'cost.l2BaseFeeWei', 'cost.l2PriorityFeeWei',
-  'cost.l1FeeWei', 'cost.l1FeeWithMarginWei', 'cost.operatorFeeWei', 'cost.totalCostWei',
-  'cost.txEnvelope.nonce', 'cost.txEnvelope.gasLimit', 'cost.txEnvelope.maxFeePerGas',
-  'cost.txEnvelope.maxPriorityFeePerGas', 'cost.txEnvelope.value', 'gas.gasUsed',
-];
-
 export class UsageError extends Error { constructor(message) { super(message); this.name = 'UsageError'; } }
 
 export function parseArgs(argv) {
@@ -128,8 +114,28 @@ export function makeRedactor(rpcUrl) {
   return { string, value };
 }
 
-function fromStore(record) { return restoreBigInts(record, BIGINT_FIELDS); }
-function readRecords(store) { return (async function* () { for await (const record of store.read()) yield fromStore(record); })(); }
+// The execution provider can issue parallel archive reads and retries. Serialize
+// scan requests so every budget check includes completed attempts. Work always
+// leaves a full request's retry allowance for the final canonicality read.
+function scanRequests(client, settings) {
+  let tail = Promise.resolve();
+  const enqueue = (method, params, reserve) => {
+    const pending = tail.then(() => {
+      if (client.stats().requests + settings.maxAttempts + reserve > settings.maxRequestsPerRun) {
+        throw new RpcError('', { kind: 'cap' });
+      }
+      return client.request(method, params);
+    });
+    tail = pending.catch(() => {});
+    return pending;
+  };
+  const request = (method, params) => enqueue(method, params, settings.maxAttempts);
+  return {
+    request, verify: (method, params) => enqueue(method, params, 0),
+    executionClient: paceBatchItems({ ...client, request }),
+  };
+}
+
 function appendLogical(store, kind, payload, redactor) {
   if (!payload || typeof payload !== 'object') throw new Error('Cannot append an empty record.');
   if (payload.kind !== undefined && payload.kind !== kind) throw new Error('Record kind conflicts with store kind.');
@@ -187,6 +193,7 @@ function validateForkResult(result, quote) {
 /** Run one owner command. io.modules is a controlled offline injection seam for module interfaces. */
 export async function main(argv = process.argv.slice(2), io = {}) {
   const stdout = io.stdout ?? process.stdout, stderr = io.stderr ?? process.stderr;
+  const now = io.now ?? (() => new Date());
   let args;
   try { args = parseArgs(argv); }
   catch (error) { stderr.write(`${error.message}\n`); return 2; }
@@ -197,14 +204,14 @@ export async function main(argv = process.argv.slice(2), io = {}) {
   let unlock;
   try { unlock = acquireWriterLock(settings.dataDirectory); }
   catch (error) { stderr.write(`${redact.string(error.message)}\n`); return 1; }
-  const startedAt = new Date().toISOString(), runId = randomUUID();
+  const startedAt = now().toISOString(), runId = randomUUID();
   let store, client, status = 'ok', exitCode = 0, snapshot = null, counts = emptyCounts(), errors = [];
   let registry;
-  let forkOutput = null, quote = null, runAppended = false;
+  let forkOutput = null, quote = null;
   const log = (message) => stderr.write(`${redact.string(message)}\n`);
   const json = (value) => stdout.write(`${JSON.stringify(redact.value(value), (_k, v) => typeof v === 'bigint' ? v.toString() : v)}\n`);
   try {
-    store = (io.modules?.openStore ?? openStore)(settings.dataDirectory, { runId });
+    store = (io.modules?.openStore ?? openStore)(settings.dataDirectory, { runId, now });
     const append = (record) => {
       if (record?.kind === 'run') return; // the CLI owns exactly one invocation record
       const saved = appendLogical(store, record.kind, record, redact);
@@ -220,33 +227,31 @@ export async function main(argv = process.argv.slice(2), io = {}) {
       if (registry?.chainId !== 8453) throw new Error('Registry must be for Base mainnet (8453).');
     }
     if (args.command === 'preflight') {
-      const result = await (io.modules?.runPreflight ?? runPreflight)({ client, settings, registry });
+      const result = await (io.modules?.runPreflight ?? runPreflight)({ client, settings, registry, now });
       snapshot = result.snapshot;
-      appendLogical(store, 'preflight', { id: randomUUID(), chainId: 8453, recordedAt: new Date().toISOString(), ...result }, redact);
+      appendLogical(store, 'preflight', { id: randomUUID(), chainId: 8453, recordedAt: now().toISOString(), ...result }, redact);
       json(result);
       if (!result.ready) { status = 'failed'; exitCode = 1; errors = result.checks.filter(c => c.status !== 'ok' && c.name !== 'executionCost').map(c => `${c.name}: ${c.detail}`); }
       else if (result.checks.some(c => c.status !== 'ok')) status = 'partial';
     } else if (args.command === 'scan') {
-      const chain = await client.request('eth_chainId', []);
-      if (!isBaseChain(chain)) throw new Error('RPC chain ID is not Base mainnet (8453).');
       const scan = io.modules?.runScan ?? (await import('./scan.mjs')).runScan;
       const provider = io.modules?.makeExecutionInputsProvider ?? (await import('./execution.mjs')).makeExecutionInputsProvider;
-      const result = await scan({ settings, registry, request: client.request,
-        getAttemptCount: () => client.stats().requests, readRecords: () => readRecords(store),
-        append, now: () => new Date(), getExecutionInputs: provider({ client, settings, registry }) });
+      const { request, verify, executionClient } = scanRequests(client, settings);
+      const result = await scan({ settings, registry, runId: store.runId, request, verifySnapshotRequest: verify,
+        getAttemptCount: () => client.stats().requests, readRecords: options => readJournal(store, options),
+        append, now, getExecutionInputs: provider({ client: executionClient, settings, registry }) });
       snapshot = result?.snapshot ?? null;
-      counts = Object.fromEntries(Object.keys(counts).map(key => [key, result?.[key] ?? 0]));
       if (result?.status === 'failed') { status = 'failed'; exitCode = 1; }
       else if (result?.status === 'partial') status = 'partial';
       errors = result?.errors ?? [];
-      json({ command: 'scan', status, ...counts, snapshot, rpcAttempts: client.stats().requests });
+      json({ command: 'scan', status, ...counts, snapshot, errors, rpcAttempts: client.stats().requests });
     } else if (args.command === 'report') {
       const reportModule = io.modules?.report ?? await import('./report.mjs');
-      const report = await reportModule.buildReport(readRecords(store));
+      const report = await reportModule.buildReport(readJournal(store));
       if (args.csvPath) await writeFile(resolve(io.cwd ?? process.cwd(), args.csvPath), redact.string(reportModule.renderCsv(report)), 'utf8');
       json(report);
     } else if (args.command === 'fork-test') {
-      for await (const record of readRecords(store)) if (record.kind === 'quote' && record.id === args.quoteId) { quote = record; break; }
+      for await (const record of readJournal(store, { kind: 'quote' })) if (record.kind === 'quote' && record.id === args.quoteId) { quote = record; break; }
       if (!quote) throw new Error('Selected quote ID was not found in the journal.');
       const chain = await client.request('eth_chainId', []);
       if (!isBaseChain(chain)) throw new Error('RPC chain ID is not Base mainnet (8453).');
@@ -292,16 +297,16 @@ export async function main(argv = process.argv.slice(2), io = {}) {
       json(forkOutput);
     }
   } finally {
-    if (store && !runAppended) {
+    if (store) {
       try {
         const rpcAttempts = client?.stats?.().requests ?? 0;
         appendLogical(store, 'run', {
-          id: runId, chainId: 8453, recordedAt: new Date().toISOString(), command: args.command,
-          startedAt, finishedAt: new Date().toISOString(), status, snapshot,
-          rpcAttempts, rpcSpendNanoUsd: settings.rpcNanoUsdPerRequest === null ? null : BigInt(rpcAttempts) * settings.rpcNanoUsdPerRequest,
+          id: runId, chainId: 8453, recordedAt: now().toISOString(), command: args.command,
+          startedAt, finishedAt: now().toISOString(), status, snapshot,
+          rpcAttempts, rpcSpendNanoUsd: rpcAttempts === 0 ? 0n
+            : settings.rpcNanoUsdPerRequest === null ? null : BigInt(rpcAttempts) * settings.rpcNanoUsdPerRequest,
           ...counts, errors: redact.value(errors),
         }, redact);
-        runAppended = true;
       } catch (error) { exitCode = 1; log(`Could not record invocation: ${error.message}`); }
     }
     try { unlock(); } catch (error) { exitCode = 1; log(`Could not release data directory lock: ${error.message}`); }

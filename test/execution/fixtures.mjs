@@ -18,7 +18,7 @@ export const registry = { schemaVersion: 1, chainId: 8453,
   ],
 };
 export const artifact = {
-  abi: [{ type: 'constructor', inputs: Array.from({ length: 5 }, () => ({ type: 'address' })) },
+  abi: [{ type: 'constructor', inputs: ['morpho_', 'weth_', 'intermediate_', 'firstPool_', 'secondPool_'].map(name => ({ type: 'address', name })) },
     { type: 'function', name: 'execute', inputs: ['uint256', 'address', 'address', 'uint256', 'uint256'].map(type => ({ type })),
       outputs: [{ type: 'uint256' }], stateMutability: 'nonpayable' }],
   bytecode: { object: '0x60606040' }, deployedBytecode: { object: '0x6060604052', immutableReferences: {} },
@@ -31,7 +31,7 @@ export function input() {
 export function fixture(options = {}) {
   const calls = [];
   let block = { number: '0x64', hash: snapshot.hash, timestamp: quantity(snapshot.timestamp), baseFeePerGas: '0x64',
-    stateRoot: hash(101), gasLimit: quantity(30_000_000n), parentHash: hash(99), miner: address(50), extraData: '0x' };
+    stateRoot: hash(101), gasLimit: quantity(30_000_000n), parentHash: hash(99), mixHash: hash(42), miner: address(50), extraData: '0x' };
   let code = new Map(), balances = new Map(), nonces = new Map(), storage = new Map();
   let checkpoint;
   let estimates = 0, upstreamReads = 0, forkRuns = 0, cleaned = 0;
@@ -62,7 +62,7 @@ export function fixture(options = {}) {
       case 'anvil_setNonce': nonces.set(...params); return null;
       case 'anvil_setCode': code.set(...params); return null;
       case 'anvil_setStorageAt': storage.set(params[0], params[2]); return null;
-      case 'evm_setAutomine': case 'anvil_impersonateAccount': return null;
+      case 'anvil_setCoinbase': case 'evm_setAutomine': case 'anvil_impersonateAccount': return null;
       case 'evm_snapshot': checkpoint = { block: { ...block }, code: new Map(code), balances: new Map(balances), nonces: new Map(nonces), storage: new Map(storage) }; return '0x1';
       case 'evm_revert':
         if (options.failedRevert) return false;
@@ -72,9 +72,14 @@ export function fixture(options = {}) {
       case 'eth_sendTransaction':
         code.set(executor, options.badRuntime ? '0x6160604052' : artifact.deployedBytecode.object);
         storage.set(executor, hash(7));
-        block = { ...block, number: '0x65', hash: hash(200), timestamp: quantity(snapshot.timestamp + 2n) };
+
         return hash(500);
-      case 'eth_getTransactionReceipt': return { status: options.deployFailure ? '0x0' : '0x1', contractAddress: executor };
+      case 'evm_mine':
+        block = { ...block, number: '0x65', hash: hash(200), timestamp: quantity(snapshot.timestamp + 2n),
+          transactions: [hash(500)] };
+        return '0x0';
+      case 'eth_getTransactionReceipt': return { status: options.deployFailure ? '0x0' : '0x1',
+        contractAddress: executor, transactionHash: hash(500), blockHash: block.hash, from: caller };
       case 'eth_estimateGas':
         estimates++;
         if (options.failedRepayment) throw Error('TRANSFER_FROM_REVERTED https://secret.invalid/API-SECRET');
@@ -85,6 +90,10 @@ export function fixture(options = {}) {
         return quantity(options.gasUsed ?? 200_001n);
       case 'eth_call': {
         const tx = params[0];
+        if (!tx.to) return encodeParameters(Array(7).fill('uint256'), [
+          snapshot.number, snapshot.timestamp, snapshot.baseFeePerGas, 8453n, 30_000_000n,
+          options.badCoinbase ? 0n : 50n, 42n,
+        ]);
         if (tx.to === executor) {
           decodeCall('execute(uint256,address,address,uint256,uint256)', tx.data);
           return encodeParameters(['uint256'], [options.returnedBalance ?? 100n]);

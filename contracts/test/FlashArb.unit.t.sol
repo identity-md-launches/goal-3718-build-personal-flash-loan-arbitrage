@@ -78,6 +78,7 @@ contract UnitPool {
         (delta0, delta1) = zeroForOne ? (owed, received) : (received, owed);
 
         if (fault == 4) FlashArb(msg.sender).uniswapV3SwapCallback(delta1, delta0, data);
+        if (fault == 5) FlashArb(msg.sender).uniswapV3SwapCallback(delta0, delta1, hex"01");
         FlashArb(msg.sender).uniswapV3SwapCallback(delta0, delta1, data);
         if (fault == 2) FlashArb(msg.sender).uniswapV3SwapCallback(delta0, delta1, data);
     }
@@ -196,6 +197,12 @@ contract FlashArbOfflineUnitTest is Test {
 
     function testRejectsWrongOwedDirection() external {
         second.setFault(4);
+        vm.expectRevert(FlashArb.InvalidCallback.selector);
+        _execute(FIRST_OUT, PRINCIPAL);
+    }
+
+    function testRejectsCallbackWithUnexpectedData() external {
+        first.setFault(5);
         vm.expectRevert(FlashArb.InvalidCallback.selector);
         _execute(FIRST_OUT, PRINCIPAL);
     }

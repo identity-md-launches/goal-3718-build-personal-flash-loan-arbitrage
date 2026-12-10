@@ -1,11 +1,12 @@
 import { encodeCall, decodeResult } from './codec/abi.mjs';
 import { readFile } from 'node:fs/promises';
+import { assertFresh, getPinnedBlock, parseQuantity } from './rpc/index.mjs';
 
 const HASH = /^0x[0-9a-fA-F]{64}$/;
 const CODE = /^0x(?:[0-9a-fA-F]{2})+$/;
 const address = (x) => String(x).toLowerCase();
 const blockRef = (hash) => ({ blockHash: hash, requireCanonical: true });
-const hexQuantity = (x) => typeof x === 'string' && /^0x[0-9a-fA-F]+$/.test(x) ? BigInt(x) : null;
+const hexQuantity = value => { try { return parseQuantity(value); } catch { return null; } };
 
 function detail(error) { return String(error?.message ?? error).slice(0, 300); }
 function add(checks, name, status, message, evidenceRefs = []) {
@@ -80,11 +81,11 @@ export async function runPreflight({ client, settings, registry, now = () => Dat
       add(checks, 'snapshot', 'failed', 'Latest block header is incomplete.');
       return result();
     }
-    snapshot = { number: hexQuantity(b.number), hash: b.hash.toLowerCase(), timestamp: hexQuantity(b.timestamp),
-      baseFeePerGas: b.baseFeePerGas == null ? null : hexQuantity(b.baseFeePerGas) };
-    const age = Math.floor(now() / 1000) - Number(snapshot.timestamp);
-    if (age > settings.maxSnapshotAgeSeconds || age < -5) {
-      add(checks, 'snapshot', 'failed', `Block age ${age}s is outside the configured freshness window.`);
+    snapshot = { number: hexQuantity(b.number), hash: b.hash.toLowerCase(), parentHash: b.parentHash.toLowerCase(),
+      timestamp: hexQuantity(b.timestamp), baseFeePerGas: hexQuantity(b.baseFeePerGas) };
+    try { assertFresh(snapshot, settings.maxSnapshotAgeSeconds, now); }
+    catch (error) {
+      add(checks, 'snapshot', 'failed', detail(error));
       return result();
     }
     add(checks, 'snapshot', 'ok', `Complete latest L2 block ${snapshot.number} at ${snapshot.hash}.`);
@@ -168,12 +169,14 @@ export async function runPreflight({ client, settings, registry, now = () => Dat
     } catch (error) { add(checks, task.name, 'unavailable', detail(error), task.evidenceRefs); }
   }
   try {
-    const b = await client.request('eth_getBlockByNumber', [`0x${snapshot.number.toString(16)}`, false]);
-    if (address(b?.hash) !== address(snapshot.hash)) add(checks, 'canonical', 'failed', 'Snapshot hash changed; discard results.');
-    else add(checks, 'canonical', 'ok', 'Snapshot hash remains canonical.');
+    const verified = await getPinnedBlock(client, `0x${snapshot.number.toString(16)}`);
+    if (['hash', 'parentHash', 'timestamp', 'baseFeePerGas'].some(field => verified[field] !== snapshot[field])) {
+      add(checks, 'canonical', 'failed', 'Snapshot header changed; discard results.');
+    } else add(checks, 'canonical', 'ok', 'Snapshot header remains canonical.');
   } catch (error) { add(checks, 'canonical', 'unavailable', detail(error)); }
-  const age = Math.floor(now() / 1000) - Number(snapshot.timestamp);
-  if (age > settings.maxSnapshotAgeSeconds || age < -5) add(checks, 'freshAtPublish', 'failed', `Block age ${age}s is outside the configured freshness window.`);
-  else add(checks, 'freshAtPublish', 'ok', `Block age ${age}s.`);
+  try {
+    assertFresh(snapshot, settings.maxSnapshotAgeSeconds, now);
+    add(checks, 'freshAtPublish', 'ok', 'Snapshot is within the configured freshness window.');
+  } catch (error) { add(checks, 'freshAtPublish', 'failed', detail(error)); }
   return result();
 }

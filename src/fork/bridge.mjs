@@ -13,14 +13,25 @@ const stateMethods = new Map([
 const MAX_BODY = 64 * 1024;
 const MAX_BATCH = 64;
 
-export class ForkError extends Error {}
+export class ForkError extends Error {
+  constructor(message, kind) {
+    super(message);
+    this.kind = kind;
+  }
+}
 
 export function validateSnapshot(snapshot) {
   if (typeof snapshot?.number !== 'bigint' || snapshot.number < 0n ||
       snapshot.number > (1n << 64n) - 1n || !isHash(snapshot.hash)) {
     throw new ForkError('Invalid pinned block identity');
   }
-  return { number: snapshot.number, hash: snapshot.hash.toLowerCase() };
+  for (const field of ['timestamp', 'baseFeePerGas']) {
+    if (snapshot[field] !== undefined && (typeof snapshot[field] !== 'bigint' || snapshot[field] < 0n)) {
+      throw new ForkError('Invalid pinned block context');
+    }
+  }
+  return { number: snapshot.number, hash: snapshot.hash.toLowerCase(),
+    timestamp: snapshot.timestamp, baseFeePerGas: snapshot.baseFeePerGas };
 }
 
 export async function checkOrigin(request, snapshot, source, head = false) {
@@ -29,16 +40,24 @@ export async function checkOrigin(request, snapshot, source, head = false) {
   try {
     chain = await request('eth_chainId', []);
     header = await request('eth_getBlockByNumber', [tag, false]);
-  } catch {
-    throw new ForkError(source + ' chain or pinned header read failed');
+  } catch (error) {
+    const kind = ['rpc', 'http', 'network', 'timeout', 'cap', 'protocol', 'size', 'queue'].includes(error?.kind)
+      ? ' (' + error.kind + (Number.isInteger(error.status) ? ' HTTP ' + error.status : '') + ')' : '';
+    throw new ForkError(source + ' chain or pinned header read failed' + kind);
   }
   if (!isQuantity(chain) || BigInt(chain) !== CHAIN) {
     throw new ForkError(source + ' chain ID is not Base 8453');
   }
   if (!isQuantity(header?.number) || BigInt(header.number) !== snapshot.number ||
       !isHash(header.hash) || header.hash.toLowerCase() !== snapshot.hash) {
-    throw new ForkError(source + ' pinned block height or hash changed or is unavailable');
+    throw new ForkError(source + ' pinned block height or hash changed or is unavailable', header ? 'reorg' : undefined);
   }
+  for (const field of ['timestamp', 'baseFeePerGas']) {
+    if (snapshot[field] !== undefined && (!isQuantity(header[field]) || BigInt(header[field]) !== snapshot[field])) {
+      throw new ForkError(source + ' pinned block context changed or is unavailable', 'stale');
+    }
+  }
+  return header;
 }
 
 // Numeric state requests from Foundry are narrowed to canonical EIP-1898 reads.
@@ -46,15 +65,15 @@ function pinnedStateTag(tag, snapshot) {
   if (tag === 'latest' || tag === undefined || tag === blockTag(snapshot) ||
       (isHash(tag) && tag.toLowerCase() === snapshot.hash)) return true;
   if (!tag || typeof tag !== 'object' || Array.isArray(tag)) return false;
-  return (isHash(tag.blockHash) && tag.blockHash.toLowerCase() === snapshot.hash &&
+  return ((tag.requireCanonical === undefined || typeof tag.requireCanonical === 'boolean') && isHash(tag.blockHash) && tag.blockHash.toLowerCase() === snapshot.hash &&
     Object.keys(tag).every(key => key === 'blockHash' || key === 'requireCanonical'));
 }
 
-function archiveParams(method, params, snapshot) {
+export function archiveParams(method, params, snapshot) {
   if (method === 'eth_chainId' && params.length === 0) return [];
   if (method === 'eth_getBlockByNumber' && params.length === 2 && typeof params[1] === 'boolean') {
     const height = params[0] === 'latest' ? blockTag(snapshot) : params[0];
-    if (isQuantity(height) && BigInt(height) <= snapshot.number) return [height, params[1]];
+    if (isQuantity(height) && BigInt(height) <= snapshot.number && BigInt(height) + 256n >= snapshot.number) return [height, params[1]];
   }
   if (method === 'eth_getBlockByHash' && params.length === 2 && isHash(params[0]) &&
       typeof params[1] === 'boolean' && params[0].toLowerCase() === snapshot.hash) return params;
@@ -131,6 +150,7 @@ export function createArchiveReader({ client, snapshot }) {
       return { jsonrpc: '2.0', id, result };
     } catch (error) {
       failure ??= error?.kind === 'cap' ? 'Invocation RPC request cap reached' :
+        error?.unsupportedBlockHash === true ? 'Archive RPC refused a canonical EIP-1898 block reference' :
         'Archive read failed through the invocation RPC client';
       return rpcError(id, -32000, failure);
     } finally {

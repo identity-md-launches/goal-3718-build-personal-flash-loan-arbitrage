@@ -1,0 +1,10 @@
+{
+  "label": "preflight-authorized",
+  "startedAt": "2026-12-10T11:08:36.081Z",
+  "finishedAt": "2026-12-10T11:08:36.175Z",
+  "command": "node bin/flashscan.mjs preflight --config evidence/smoke/episode-003/config.json",
+  "exitCode": 2,
+  "signal": null,
+  "logBytes": 41,
+  "truncated": false
+}

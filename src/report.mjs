@@ -1,24 +1,5 @@
 import { createHash } from 'node:crypto';
-import { restoreBigInts, toCsv } from './store/index.mjs';
-
-const COST_INTEGERS = [
-  'loanFeeWei', 'gasUsed', 'gasWithMargin', 'baseFeePerGasWei',
-  'priorityFeePerGasWei', 'l2BaseFeeWei', 'l2PriorityFeeWei', 'l1FeeWei',
-  'l1FeeWithMarginWei', 'operatorFeeWei', 'totalCostWei',
-  'txEnvelope.nonce', 'txEnvelope.gasLimit', 'txEnvelope.maxFeePerGas',
-  'txEnvelope.maxPriorityFeePerGas', 'txEnvelope.value',
-];
-
-const INTEGER_FIELDS = [
-  'lenderLiquidityWei', 'amountInWei', 'grossDeltaWei', 'netWei', 'minNetMarginWei',
-  'originalSnapshot.number', 'originalSnapshot.timestamp', 'originalSnapshot.baseFeePerGas',
-  'snapshot.number', 'snapshot.timestamp', 'snapshot.baseFeePerGas', 'targetBlock',
-  'initialWethWei', 'afterRepayWethWei', 'deltaWethWei', 'gas.gasUsed',
-  'rpcChainId', 'rpcSpendNanoUsd',
-  ...['firstQuote', 'secondQuote'].flatMap((leg) =>
-    ['amountOut', 'sqrtPriceX96After', 'quoterGasEstimate'].map((field) => `${leg}.${field}`)),
-  ...COST_INTEGERS.map((field) => `cost.${field}`),
-];
+import { JOURNAL_BIGINT_FIELDS, restoreBigInts, toCsv } from './store/index.mjs';
 
 const CSV_COLUMNS = [
   'kind', 'id', 'block_number', 'block_hash', 'route_key', 'amount_in_wei',
@@ -65,6 +46,8 @@ function deduplicate(records, keyOf) {
 function incompleteReasons(quote) {
   const reasons = new Set(quote.cost?.missing ?? []);
   if (quote.error) reasons.add(quote.error);
+  // No execution estimate is needed when even the gross round trip loses WETH.
+  if (quote.cost == null && quote.grossDeltaWei != null && quote.grossDeltaWei <= 0n) return [];
   if (!quote.cost) reasons.add('cost_unavailable');
   else if ((quote.cost.incomplete !== false || quote.cost.totalCostWei == null) &&
            reasons.size === 0) reasons.add('cost_incomplete');
@@ -73,7 +56,8 @@ function incompleteReasons(quote) {
 }
 
 function isQualifying(quote) {
-  return quote.qualifies === true && incompleteReasons(quote).length === 0 &&
+  return quote.qualifies === true && quote.cost?.incomplete === false && quote.cost.totalCostWei != null &&
+    quote.execution?.incomplete !== true && incompleteReasons(quote).length === 0 &&
     quote.netWei > 0n && quote.minNetMarginWei != null &&
     quote.netWei >= quote.minNetMarginWei;
 }
@@ -109,7 +93,7 @@ function selectAlternatives(quotes) {
       if (eligible.length === 0) continue;
 
       const pools = [...new Set(group.flatMap(poolAddresses))].sort();
-      const exclusiveGroupId = createHash('sha256').update([blockHash, ...pools].join(':')).digest('hex');
+      const exclusiveGroupId = createHash('sha256').update(['group', blockHash, ...pools].join(':')).digest('hex');
       winners.push({ ...eligible[0], exclusiveGroupId });
     }
   }
@@ -141,7 +125,7 @@ export async function buildReport(records) {
   const byKind = new Map();
   for await (const record of records) {
     if (record.kind === 'realized_live') continue;
-    const normalized = restoreBigInts(structuredClone(record), INTEGER_FIELDS);
+    const normalized = restoreBigInts(structuredClone(record), JOURNAL_BIGINT_FIELDS);
     const group = byKind.get(record.kind) ?? [];
     group.push(normalized);
     byKind.set(record.kind, group);
@@ -156,6 +140,18 @@ export async function buildReport(records) {
 
   const rechecks = deduplicate(uniqueIds('delayed_recheck'), (record) =>
     JSON.stringify([aliases.get(record.originalQuoteId) ?? record.originalQuoteId, record.offsetBlocks]));
+  const orphanedHashes = new Set(ofKind('delayed_recheck').filter(row => row.originalCanonical === false)
+    .map(row => row.originalSnapshot?.hash).filter(Boolean));
+  const canonicalQuotes = quotes.filter(quote => !orphanedHashes.has(quote.snapshot.hash));
+  const checksByQuote = groupBy(rechecks, record => aliases.get(record.originalQuoteId) ?? record.originalQuoteId);
+  const unobservedRechecks = canonicalQuotes.filter(isQualifying).flatMap(quote => {
+    const observed = checksByQuote.get(quote.id) ?? [];
+    if (observed.some(check => check.originalCanonical === false)) return [];
+    const completedOffsets = new Set(observed.map(check => check.offsetBlocks));
+    return (quote.recheckBlockOffsets ?? []).filter(offset => !completedOffsets.has(offset)).map(offsetBlocks => ({
+      originalQuoteId: quote.id, offsetBlocks, targetBlock: quote.snapshot.number + BigInt(offsetBlocks),
+    }));
+  });
   const forkSimulations = uniqueIds('fork_simulated');
   const runs = deduplicate(uniqueIds('run'), (record) => record.runId);
 
@@ -180,6 +176,7 @@ export async function buildReport(records) {
       throw new RangeError('RPC attempts must be exact nonnegative safe integers');
     }
     rpcAttempts += run.rpcAttempts;
+    if (run.rpcAttempts === 0) continue;
     if (run.rpcSpendNanoUsd == null) unpricedRunCount += 1;
     else rpcSpendNanoUsd = (rpcSpendNanoUsd ?? 0n) + run.rpcSpendNanoUsd;
   }
@@ -191,12 +188,24 @@ export async function buildReport(records) {
     coverage: {
       journal: dateCoverage([...byKind.values()].flat()),
       quotes: quoteCoverage(quotes),
+      scans: quoteCoverage(runs.filter(run => run.command === 'scan' && run.snapshot)),
     },
+    scanRuns: runs.filter(run => run.command === 'scan').map(({ id, status, snapshot, quoteCount, errors }) => ({
+      id, status, snapshot, quoteCount, errors,
+    })),
+    orphanedSnapshotHashes: [...orphanedHashes].sort(),
+    rejectedQuotes: quotes.filter(quote => orphanedHashes.has(quote.snapshot.hash) || !isQualifying(quote)).map(quote => {
+      const reasons = incompleteReasons(quote);
+      if (quote.error && !reasons.includes(quote.error)) reasons.push(quote.error);
+      if (orphanedHashes.has(quote.snapshot.hash)) reasons.push('original_block_orphaned');
+      return { quoteId: quote.id, reasons: reasons.length ? reasons : ['does_not_meet_margin'] };
+    }),
     routeSightings,
     incompleteQuoteCount: incompleteQuotes.length,
     incompleteQuotes,
-    qualifyingAlternatives: selectAlternatives(quotes),
+    qualifyingAlternatives: selectAlternatives(canonicalQuotes),
     rechecks,
+    unobservedRechecks,
     forkSimulations,
     realizedTradeCount: 0,
     realizedProfitWei: 0n,

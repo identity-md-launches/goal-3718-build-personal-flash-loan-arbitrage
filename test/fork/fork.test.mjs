@@ -5,6 +5,7 @@ import { checkOrigin, createArchiveReader } from '../../src/fork/bridge.mjs';
 import { withPinnedAnvil } from '../../src/fork/index.mjs';
 import { childProcess, deadline, scope } from '../../src/fork/process.mjs';
 import { forkInputs, parseForkResult, unavailable } from '../../src/fork/result.mjs';
+import { encodeCall } from '../../src/codec/index.mjs';
 import { createClient } from '../../src/rpc/index.mjs';
 
 // Labelled synthetic transport and parser data. These are not economic observations.
@@ -71,6 +72,16 @@ test('archive bridge counts each allowed item, pins state, and denies mutations 
   assert.equal(client.stats().requests, 6);
 });
 
+test('archive bridge rejects stale historical header ranges and malformed canonical references', async () => {
+  const { client, calls } = fixtureClient();
+  const reader = createArchiveReader({ client, snapshot: { ...snapshot, number: 300n } });
+  for (const reply of await reader.dispatch([
+    item(1, 'eth_getBlockByNumber', ['0x2b', false]),
+    item(2, 'eth_getBalance', [address('1'), { ...expectedRef, requireCanonical: 'true' }]),
+  ])) assert.equal(reply.error.code, -32601);
+  assert.equal(calls.length, 0);
+});
+
 test('archive work shares the existing invocation cap', async () => {
   const { client, calls } = fixtureClient(2);
   await client.request('eth_chainId', []);
@@ -104,6 +115,13 @@ test('origin checks fail on a changed hash and on an incorrect height with the s
   await assert.rejects(checkOrigin(client.request, { ...snapshot, number: 41n }, 'Anvil origin'), /height or hash changed/);
 });
 
+test('origin checks bind timestamp and base fee to quote context', async () => {
+  const request = (method, params) => method === 'eth_chainId' ? '0x2105' :
+    { ...header, baseFeePerGas: '0xa', timestamp: '0x123' };
+  await checkOrigin(request, { ...snapshot, timestamp: 291n, baseFeePerGas: 10n }, 'Upstream');
+  await assert.rejects(checkOrigin(request, { ...snapshot, timestamp: 292n }, 'Upstream'), /context changed/);
+});
+
 test('managed fork checks both origins, rejects a reorg, and closes the child after callback completion', {
   skip: process.env.FLASHSCAN_TEST_LOOPBACK !== '1' && 'Set FLASHSCAN_TEST_LOOPBACK=1 where loopback sockets are permitted',
 }, async () => {
@@ -127,6 +145,18 @@ test('managed fork checks both origins, rejects a reorg, and closes the child af
       assert.ok(localUrl);
       await assert.rejects(fetch(localUrl));
     }
+
+    const controller = new AbortController();
+    let interruptedUrl;
+    const stopped = withPinnedAnvil({ client: fixtureClient().client, settings, snapshot, signal: controller.signal },
+      ({ url }) => {
+        interruptedUrl = url;
+        controller.abort(new Error('fixture caller cancelled'));
+        return new Promise(() => {});
+      });
+    await assert.rejects(stopped, /fixture caller cancelled/);
+    assert.ok(interruptedUrl);
+    await assert.rejects(fetch(interruptedUrl));
   } finally {
     process.env.PATH = oldPath;
   }
@@ -192,6 +222,15 @@ test('repayment failure differs from unavailable evidence and child diagnostics 
     'Pinned executor reverted in the harness');
   assert.equal(unavailable(inputs.identity, quote, Error('secret-fixture')).status, 'unavailable');
   assert.equal(unavailable(inputs.identity, quote, Error('secret-fixture')).error, 'Local fork wrapper failed');
+});
+
+test('merged Solidity MinimumOutput marker reports safe observed values', () => {
+  const minimum = encodeCall('MinimumOutput(uint8,uint256,uint256)', [2n, 99n, inputs.minFinalOut]);
+  const marker = { ...repaid, status: 'reverted', afterRepayWethWei: null, deltaWethWei: null,
+    error: 'execute reverted: ' + minimum };
+  assert.equal(parseForkResult(line(marker), inputs).error, 'Swap leg 2 returned 99 below minimum 101');
+  assert.equal(parseForkResult(line({ ...marker, error: marker.error + '00' }), inputs).error,
+    'Pinned executor reverted in the harness');
 });
 
 test('timeout stops a subprocess even if it ignores TERM', async () => {

@@ -37,6 +37,7 @@ const NEWLINE = 0x0a;
  * @property {string | number | Date} [since] earliest record time, inclusive
  * @property {string | number | Date} [until] record time to stop before, exclusive. Times are a Date,
  *   epoch milliseconds, `YYYY-MM-DD` (start of that UTC day) or an ISO date-time with `Z` or an offset
+ * @property {(record: object) => boolean} [validate] skip invalid payloads and count them as malformed
  * @property {Iterable<string>} [bigints] fields to restore to BigInt, as `restoreBigInts` takes them
  */
 
@@ -99,7 +100,7 @@ export function openStore(dir, { runId, now = Date.now } = {}) {
     return JSON.parse(line);
   }
 
-  function read({ kind, since, until, bigints = [] } = {}) {
+  function read({ kind, since, until, bigints = [], validate } = {}) {
     if (kind !== undefined) checkKind(kind);
     if (typeof bigints === 'string') throw new TypeError('read: bigints must be a list of field names');
     const query = {
@@ -107,7 +108,7 @@ export function openStore(dir, { runId, now = Date.now } = {}) {
       kinds: (kind === undefined ? KINDS : [kind]).filter((name) => name !== 'realized_live'),
       from: since === undefined ? -Infinity : toMillis(since, 'since'),
       to: until === undefined ? Infinity : toMillis(until, 'until'),
-      bigints: [...bigints],
+      bigints: [...bigints], validate,
     };
     const stats = { files: 0, records: 0, truncated: 0, malformed: 0, skipped: [] };
     return Object.assign(readRecords(query, stats), { stats });
@@ -153,7 +154,7 @@ function appendLine(path, line) {
   }
 }
 
-async function* readRecords({ dir, kinds, from, to, bigints }, stats) {
+async function* readRecords({ dir, kinds, from, to, bigints, validate }, stats) {
   const names = readdirSync(dir).sort();
   for (const kind of kinds) {
     for (const name of names) {
@@ -180,7 +181,13 @@ async function* readRecords({ dir, kinds, from, to, bigints }, stats) {
         if (time < from || time >= to) continue;
         try {
           restoreBigInts(record, bigints);
+          if (validate && !validate(record)) throw new TypeError('invalid record payload');
         } catch (error) {
+          if (validate) {
+            stats.malformed += 1;
+            stats.skipped.push({ file: name, line: number, reason: 'malformed' });
+            continue;
+          }
           throw new TypeError(`${name}:${number}: ${error.message}`, { cause: error });
         }
         stats.records += 1;

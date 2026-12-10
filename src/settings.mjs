@@ -57,8 +57,12 @@ export async function loadSettings({ configPath = 'config/config.example.json', 
   object(source, 'config'); exactKeys(source, FIELDS, 'config');
   const settings = { ...source };
   settings.rpcUrl = rpcUrl(typeof env?.BASE_RPC_URL === 'string' && env.BASE_RPC_URL !== '' ? env.BASE_RPC_URL : source.rpcUrl);
-  for (const key of ['requestsPerSecond', 'maxConcurrentRequests', 'requestTimeoutMs', 'maxAttempts',
-    'retryBaseDelayMs', 'retryMaxDelayMs', 'maxRequestsPerRun', 'maxSnapshotAgeSeconds']) integer(settings[key], key);
+  // Match the RPC client's supported range before opening the journal.
+  for (const [key, max] of Object.entries({
+    requestsPerSecond: 1_000_000, maxConcurrentRequests: 1024, requestTimeoutMs: 300_000,
+    maxAttempts: 20, retryBaseDelayMs: 300_000, retryMaxDelayMs: 300_000,
+    maxRequestsPerRun: 1_000_000, maxSnapshotAgeSeconds: Math.floor(Number.MAX_SAFE_INTEGER / 1000),
+  })) integer(settings[key], key, { max });
   for (const key of ['gasSafetyMarginBps', 'l1FeeSafetyMarginBps']) integer(settings[key], key, { min: 0 });
   if (settings.retryBaseDelayMs > settings.retryMaxDelayMs) invalid('retryBaseDelayMs', 'must not exceed retryMaxDelayMs');
   if (!Array.isArray(source.loanSizesWeth) || source.loanSizesWeth.length === 0) invalid('loanSizesWeth', 'must be a nonempty array');

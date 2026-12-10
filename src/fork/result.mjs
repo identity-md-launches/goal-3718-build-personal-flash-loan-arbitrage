@@ -1,3 +1,4 @@
+import { decodeResult, encodeCall } from '../codec/index.mjs';
 import { ForkError, isHash, validateSnapshot } from './bridge.mjs';
 
 const ADDRESS = /^0x[0-9a-f]{40}$/;
@@ -7,6 +8,17 @@ const positive = value => typeof value === 'bigint' && value > 0n && value <= UI
 const uint = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value) && BigInt(value) <= UINT_MAX;
 const signed = value => uint(value) || (typeof value === 'string' && value.startsWith('-') &&
   value !== '-0' && uint(value.slice(1)));
+const minimumOutputSelector = encodeCall('MinimumOutput(uint8,uint256,uint256)', [0n, 0n, 0n]).slice(0, 10);
+
+export function minimumOutput(data) {
+  if (typeof data !== 'string' || data.length !== 202 ||
+      data.slice(0, 10).toLowerCase() !== minimumOutputSelector) return null;
+  try {
+    const [leg, actual, minimum] = decodeResult(['uint8', 'uint256', 'uint256'], '0x' + data.slice(10));
+    return (leg === 1n || leg === 2n) && actual < minimum ? { leg, actual, minimum } : null;
+  } catch { return null; }
+}
+
 const marker = 'FLASHSCAN_FORK_RESULT ';
 
 function common(identity) { return { schemaVersion: 1, chainId: 8453, ...identity }; }
@@ -30,18 +42,18 @@ export function unavailable(identity, quote, error) {
 
 export function forkInputs(registry, quote) {
   const snapshot = validateSnapshot(quote?.snapshot);
-  const weth = registry?.tokens?.WETH?.address;
-  const intermediate = quote.intermediateToken;
-  const first = registry?.pools?.find(pool => pool.address === quote.firstPool);
-  const second = registry?.pools?.find(pool => pool.address === quote.secondPool);
-  const verifiedPair = pool => pool && isAddress(pool.address) &&
+  const weth = registry?.tokens?.WETH?.address?.toLowerCase();
+  const intermediate = quote?.intermediateToken?.toLowerCase();
+  const first = registry?.pools?.find(pool => pool.address?.toLowerCase() === quote?.firstPool?.toLowerCase());
+  const second = registry?.pools?.find(pool => pool.address?.toLowerCase() === quote?.secondPool?.toLowerCase());
+  const verifiedPair = pool => pool && isAddress(pool.address?.toLowerCase()) &&
     ['uniswapV3', 'slipstream'].includes(pool.venue) &&
-    ((pool.token0 === weth && pool.token1 === intermediate) ||
-     (pool.token1 === weth && pool.token0 === intermediate));
+    ((pool.token0?.toLowerCase() === weth && pool.token1?.toLowerCase() === intermediate) ||
+     (pool.token1?.toLowerCase() === weth && pool.token0?.toLowerCase() === intermediate));
   if (quote.kind !== 'quote' || quote.chainId !== 8453 || registry?.chainId !== 8453 ||
       registry?.morpho?.wethFlashLoanFeeBps !== 0 || !isAddress(weth) || !isAddress(intermediate) ||
-      intermediate === weth || ![registry.tokens.USDC?.address, registry.tokens.cbBTC?.address].includes(intermediate) ||
-      !verifiedPair(first) || !verifiedPair(second) || first.address === second.address ||
+      intermediate === weth || ![registry.tokens.USDC?.address?.toLowerCase(), registry.tokens.cbBTC?.address?.toLowerCase()].includes(intermediate) ||
+      !verifiedPair(first) || !verifiedPair(second) || first.address.toLowerCase() === second.address.toLowerCase() ||
       !positive(quote.amountInWei) || !positive(quote.firstQuote?.amountOut) ||
       !positive(quote.secondQuote?.amountOut)) {
     throw new ForkError('Quote does not identify a verified Base round trip with positive swap outputs');
@@ -50,7 +62,7 @@ export function forkInputs(registry, quote) {
     snapshot,
     identity: {
       blockNumber: snapshot.number.toString(), blockHash: snapshot.hash,
-      firstPool: first.address, secondPool: second.address, amountInWei: quote.amountInWei.toString(),
+      firstPool: first.address.toLowerCase(), secondPool: second.address.toLowerCase(), amountInWei: quote.amountInWei.toString(),
     },
     minFirstOut: quote.firstQuote.amountOut,
     minFinalOut: quote.secondQuote.amountOut > quote.amountInWei ? quote.secondQuote.amountOut : quote.amountInWei,
@@ -78,7 +90,7 @@ export function parseForkResult(output, inputs) {
       !((gasUsed === null && gasSource === null) ||
         (uint(gasUsed) && gasUsed !== '0' && ['forkTransaction', 'pinnedEstimateGas'].includes(gasSource)))) fail();
   if (status === 'repaid') {
-    if (error !== null || !uint(initialWethWei) || !uint(afterRepayWethWei) || !signed(deltaWethWei) ||
+    if (error !== null || initialWethWei !== '0' || !uint(initialWethWei) || !uint(afterRepayWethWei) || !signed(deltaWethWei) ||
         BigInt(afterRepayWethWei) - BigInt(initialWethWei) !== BigInt(deltaWethWei) ||
         BigInt(deltaWethWei) < inputs.minFinalOut - BigInt(expected.amountInWei)) fail();
   } else {
@@ -86,12 +98,19 @@ export function parseForkResult(output, inputs) {
         (initialWethWei !== null && !uint(initialWethWei))) fail();
   }
   // Free-form child diagnostics can contain credentials or provider response data.
-  const diagnostic = {
-    repaid: null,
-    reverted: /^(?:repayment failed|insufficient weth to repay|InsufficientRepayment)(?:\(\))?$/i.test(error ?? '')
-      ? 'Harness confirmed insufficient WETH for repayment' : 'Pinned executor reverted in the harness',
-    unavailable: 'Pinned harness reported unavailable',
-  }[status];
+  const minimum = status === 'reverted' && typeof error === 'string' &&
+    error.startsWith('execute reverted: ') ? minimumOutput(error.slice('execute reverted: '.length)) : null;
+  let diagnostic = null;
+  if (status === 'unavailable') diagnostic = 'Pinned harness reported unavailable';
+  if (status === 'reverted') {
+    if (minimum && minimum.minimum === (minimum.leg === 1n ? inputs.minFirstOut : inputs.minFinalOut)) {
+      diagnostic = `Swap leg ${minimum.leg} returned ${minimum.actual} below minimum ${minimum.minimum}`;
+    } else if (/^(?:repayment failed|insufficient weth to repay|InsufficientRepayment)(?:\(\))?$/i.test(error ?? '')) {
+      diagnostic = 'Harness confirmed insufficient WETH for repayment';
+    } else {
+      diagnostic = 'Pinned executor reverted in the harness';
+    }
+  }
   return {
     ...expected, status, initialWethWei, afterRepayWethWei, deltaWethWei,
     gasUsed: null, gasSource: null, error: diagnostic,

@@ -1,5 +1,7 @@
 import { access, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { measureHistoricalExecution } from '../execution.mjs';
+import { localRequester } from './local.mjs';
 import { checkOrigin, ForkError, HOST, startBridge, validateSnapshot } from './bridge.mjs';
 import { childProcess, deadline, scope } from './process.mjs';
 import { forkInputs, parseForkResult, unavailable } from './result.mjs';
@@ -9,42 +11,14 @@ const START_MS = 45_000;
 const FORGE_MS = 120_000;
 const HARNESS = 'contracts/test/BaseFork.t.sol';
 
-function localRequester(url, signal, timeoutMs) {
-  let nextId = 0;
-  return async (method, params = []) => {
-    signal.throwIfAborted();
-    const id = ++nextId;
-    const timeout = scope(timeoutMs, 'Local Anvil request timed out', signal);
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
-        signal: timeout.signal,
-        redirect: 'error',
-      });
-      if (!response.ok) throw new Error();
-      const reply = await response.json();
-      if (reply?.jsonrpc !== '2.0' || reply.id !== id || reply.error || !('result' in reply)) {
-        throw new Error();
-      }
-      return reply.result;
-    } catch {
-      throw new ForkError('Local Anvil RPC request failed');
-    } finally {
-      timeout.dispose();
-    }
-  };
-}
-
-async function pinnedAnvil({ client, settings, snapshot }, fn) {
+async function pinnedAnvil({ client, settings, snapshot, signal: parent }, fn) {
   snapshot = validateSnapshot(snapshot);
   if (typeof client?.request !== 'function' ||
       !Number.isSafeInteger(settings?.requestTimeoutMs) || settings.requestTimeoutMs <= 0) {
     throw new ForkError('Fork needs the invocation RPC client and a valid request timeout');
   }
   const timeoutMs = Math.min(settings.requestTimeoutMs, TOTAL_MS);
-  const total = scope(TOTAL_MS, 'Local fork deadline exceeded');
+  const total = scope(TOTAL_MS, 'Local fork deadline exceeded', parent);
   const interrupted = new AbortController();
   const signal = AbortSignal.any([total.signal, interrupted.signal]);
   const onInterrupt = () => interrupted.abort(new ForkError('Local fork interrupted'));
@@ -67,7 +41,7 @@ async function pinnedAnvil({ client, settings, snapshot }, fn) {
     const startup = scope(START_MS, 'Anvil startup deadline exceeded', signal);
     let url, request, anvilExited;
     try {
-      await deadline(checkOrigin(upstream(startup.signal), snapshot, 'Upstream'), startup.signal);
+      const origin = await deadline(checkOrigin(upstream(startup.signal), snapshot, 'Upstream'), startup.signal);
       bridge = await startBridge({ client, snapshot, requestTimeoutMs: Math.max(timeoutMs, START_MS) });
       let listening;
       const ready = new Promise(resolve => { listening = resolve; });
@@ -87,22 +61,33 @@ async function pinnedAnvil({ client, settings, snapshot }, fn) {
         throw failure ?? new ForkError(bridge.failure() ?? 'Anvil exited before the fork completed');
       });
       url = await deadline(Promise.race([ready, anvilExited]), startup.signal);
-      request = localRequester(url, signal, timeoutMs);
-      await deadline(checkOrigin(request, snapshot, 'Anvil origin', true), startup.signal);
+      // A single local EVM call may fan out into many bounded archive reads.
+      request = localRequester(url, signal, Math.max(timeoutMs, 60_000));
+      const localOrigin = await deadline(checkOrigin(request, snapshot, 'Anvil origin', true), startup.signal);
+      if (localOrigin.timestamp !== origin.timestamp || localOrigin.stateRoot !== origin.stateRoot ||
+          localOrigin.baseFeePerGas !== origin.baseFeePerGas) {
+        throw new ForkError('Anvil origin context does not match upstream');
+      }
     } finally {
       startup.dispose();
     }
 
+    const reset = local => {
+      const blockNumber = Number(snapshot.number);
+      if (!Number.isSafeInteger(blockNumber)) throw new ForkError('Anvil reset block number is out of range');
+      return local('anvil_reset', [{ forking: { jsonRpcUrl: bridge.url, blockNumber } }]);
+    };
     let value, callbackFailure;
     try {
-      value = await deadline(Promise.race([fn({ url, request }, { signal, startChild }), anvilExited]), signal);
+      const work = fn({ url, request, reset }, { signal, startChild });
+      value = await deadline(Promise.race([work, anvilExited]), signal);
     } catch (error) {
       callbackFailure = { error };
     }
     signal.throwIfAborted();
     await deadline(checkOrigin(upstream(signal), snapshot, 'Upstream'), signal);
     await deadline(Promise.race([checkOrigin(request, snapshot, 'Anvil origin'), anvilExited]), signal);
-    if (bridge.failure()) throw new ForkError(bridge.failure());
+    if (bridge.failure()) throw new ForkError(bridge.failure(), 'archive-read-unavailable');
     if (callbackFailure) throw callbackFailure.error;
     return value;
   } finally {
@@ -149,12 +134,12 @@ export async function runForkTest({ client, settings, registry, quote }) {
   try {
     inputs = forkInputs(registry, quote);
     const registryPath = await harnessRegistry(settings);
-    return await pinnedAnvil({ client, settings, snapshot: inputs.snapshot },
+    const result = await pinnedAnvil({ client, settings, snapshot: inputs.snapshot },
       async ({ url }, { signal, startChild }) => {
         const timeout = scope(FORGE_MS, 'Forge test deadline exceeded', signal);
         const forge = startChild('forge', [
           'test', '--offline', '--color', 'never', '--no-storage-caching',
-          '--match-path', HARNESS, '--match-test', '^testPinnedFlashLoanRoundTrip$', '-vv',
+          '--match-path', HARNESS, '--match-test', '^testPinnedFlashLoanRoundTrip\\(\\)$', '-vv',
         ], {
           env: {
             FLASHSCAN_FORK: '1',
@@ -176,7 +161,15 @@ export async function runForkTest({ client, settings, registry, quote }) {
             if (/solc[^\n]*(?:not installed|not found)|can't install[^\n]*offline/i.test(result.stderr + result.output)) {
               throw new ForkError('Pinned Solidity compiler is unavailable to offline Forge');
             }
-            throw new ForkError('Forge failed to complete the offline pinned harness');
+            const output = result.output + '\n' + result.stderr;
+            const known = ['wrong RPC block hash', 'fork header changed', 'insufficient lender WETH',
+              'wrong local fork chain or height', 'pinned RPC block unavailable', 'canonical RPC block unavailable'];
+            const reason = known.find(message => output.includes(message));
+            throw new ForkError(reason ? 'Forge harness failed: ' + reason :
+              'Forge failed to complete the offline pinned harness');
+          }
+          if (/no tests match|\[SKIP(?::|\])/i.test(result.output + result.stderr)) {
+            throw new ForkError('Forge did not run the pinned flash-loan test');
           }
           return parseForkResult(result.output, inputs);
         } catch (error) {
@@ -186,7 +179,24 @@ export async function runForkTest({ client, settings, registry, quote }) {
           timeout.dispose();
         }
       });
+    if (result.status !== 'repaid') return result;
+    const measured = await measureHistoricalExecution({ client, settings, registry, inputs, quote });
+    if (!measured.gas) return { ...result, gasMissing: measured.missing };
+    if (measured.provenance.afterRepayWethWei !== BigInt(result.afterRepayWethWei)) {
+      throw new ForkError('Forge and Anvil post-repayment balances disagree');
+    }
+    return { ...result, gasUsed: measured.gas.gasUsed.toString(), gasSource: measured.gas.source,
+      envelope: { type: 2, chainId: 8453, from: measured.provenance.from, to: measured.tx.to,
+        nonce: measured.tx.nonce.toString(), gasLimit: measured.tx.gasLimit.toString(),
+        maxFeePerGas: measured.tx.maxFeePerGas.toString(), maxPriorityFeePerGas: measured.tx.maxPriorityFeePerGas.toString(),
+        data: measured.tx.data, value: '0', accessList: [],
+        serializedBytesWithPlaceholderSignature: measured.provenance.serializedEnvelopeBytes } };
   } catch (error) {
+    if (error?.kind === 'reorg' && !(error instanceof ForkError)) {
+      error = new ForkError('Execution origin is no longer canonical');
+    } else if (error?.kind === 'stale' && !(error instanceof ForkError)) {
+      error = new ForkError('Execution origin context or fork state changed');
+    }
     return unavailable(inputs?.identity, quote, error);
   }
 }
